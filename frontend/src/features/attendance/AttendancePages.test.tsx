@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthContext, type AuthContextValue } from '../auth/authContext'
 import type { AuthUser } from '../auth/types'
 import { setAccessToken, setCsrfToken } from '../../lib/http'
+import { directSalesEventName, directSalesKey } from './directSalesStorage'
 import { SellPage, TabDetailsPage, TabsPage, OrdersPage } from './AttendancePages'
 import { MyCashPage } from './CashPage'
 import { OnlinePaymentRecoveryPage } from './OnlinePaymentRecoveryPage'
@@ -478,22 +479,27 @@ it('traduz todos os eventos de histórico enviados pela API de comandas',async()
   const kinds=['Opened','Requested','AccessRevoked','FeeReconciled']
   server({tab:{...makeTab(),history:kinds.map(kind=>({id:kind,kind,amount:0,createdAtUtc}))},pixEnabled:false});mount('/atendimento/comandas/tab-a')
   await screen.findByRole('heading',{name:'Comanda 104'})
-  fireEvent.click(screen.getByText('Histórico da comanda'))
+  fireEvent.click(screen.getByRole('tab',{name:'Histórico'}))
   for(const kind of kinds)expect(screen.queryByText(kind)).not.toBeInTheDocument()
   expect(screen.getByText('Comanda aberta')).toBeInTheDocument()
   expect(screen.getByText('Pedido recebido, aguardando aceite')).toBeInTheDocument()
   expect(screen.getByText('Acesso do cliente encerrado')).toBeInTheDocument()
   expect(screen.getByText('Taxa registrada')).toBeInTheDocument()
 })
-it('mostra Pagamento ao lado da autorização de desconto no fim dos detalhes',async()=>{
+it('mantém Receber no cabeçalho e autorização do Gestor na aba Pagamentos',async()=>{
  server({tab:makeTab(),pixEnabled:false});mount('/atendimento/comandas/tab-a',{...actor,roles:['Manager'],permissions:[...actor.permissions,'bar:supervise']});
  await screen.findByRole('heading',{name:'Comanda 104'});
- const discount=screen.getByRole('button',{name:'Autorizar desconto ou cortesia'});
- const payment=screen.getByRole('link',{name:'Pagamento'});
+ const payment=screen.getByRole('link',{name:'Receber'});
  expect(payment).toHaveAttribute('href','/atendimento/receber/tab-a');
- expect(payment.parentElement).toBe(discount.parentElement);
- expect(payment.parentElement).toHaveClass('lb-tab-payment-actions');
- expect(screen.queryByRole('link',{name:'Receber'})).not.toBeInTheDocument();
+ expect(screen.queryByRole('button',{name:'Autorizar desconto ou cortesia'})).not.toBeInTheDocument();
+ fireEvent.click(screen.getByRole('tab',{name:'Pagamentos'}));
+ const discount=screen.getByRole('button',{name:'Autorizar desconto ou cortesia'});
+ expect(discount).toBeVisible();expect(payment).toBeVisible();
+ fireEvent.click(discount);expect(screen.getByRole('heading',{name:'Autorização do Gestor'})).toBeVisible();
+ fireEvent.change(screen.getByLabelText('Motivo obrigatório'),{target:{value:'Ajuste autorizado'}});
+ fireEvent.click(screen.getByRole('tab',{name:'Consumo'}));
+ fireEvent.click(screen.getByRole('tab',{name:'Pagamentos'}));
+ expect(screen.getByLabelText('Motivo obrigatório')).toHaveValue('Ajuste autorizado');
 })
 
 it.each(['cliente'])('Pix parcial confirmado pelo POST bloqueia nova cobrança quando consulta falha: %s',async scene=>{
@@ -631,8 +637,8 @@ it('consulta encerradas preservando situação e busca na paginação e no retor
 it('filtra todas e com pedidos no servidor sem descartar a busca',async()=>{
  const requests=server({tab:makeTab(),pixEnabled:false});mount('/atendimento/comandas?busca=104');
  fireEvent.click(screen.getByRole('button',{name:'Todas'}));await waitFor(()=>expect(requests.mock.calls.some(([url])=>String(url).includes('state=&search=104&page=1'))).toBe(true));
- fireEvent.click(screen.getByRole('button',{name:'Com pendências'}));await waitFor(()=>expect(requests.mock.calls.some(([url])=>String(url).includes('state=Orders&search=104&page=1'))).toBe(true));
- expect(screen.getByRole('button',{name:'Com pendências'})).toHaveAttribute('aria-pressed','true');
+ fireEvent.click(screen.getByRole('button',{name:'Pedidos pendentes'}));await waitFor(()=>expect(requests.mock.calls.some(([url])=>String(url).includes('state=Orders&search=104&page=1'))).toBe(true));
+ expect(screen.getByRole('button',{name:'Pedidos pendentes'})).toHaveAttribute('aria-pressed','true');
 })
 
 it('fila mostra espera desde o aceite e retorna à mesma página',async()=>{
@@ -1137,13 +1143,29 @@ it('ao consultar outra comanda usa somente o DTO do destino, sem título do rasc
 
 it('abre venda e recebimento diretamente da lista e registra o produto ao tocar',async()=>{
  const calls=server({tab:makeTab(),pixEnabled:false,post:()=>json(makeTab())});mount('/atendimento/comandas')
- expect(await screen.findByRole('link',{name:'Adicionar produtos'})).toHaveAttribute('href','/atendimento/vender?comanda=tab-a')
+ expect(await screen.findByRole('link',{name:'Vender na Comanda 104'})).toHaveAttribute('href','/atendimento/vender?comanda=tab-a&retorno=%2Fatendimento%2Fcomandas')
  expect(screen.getByRole('link',{name:'Receber'})).toHaveAttribute('href','/atendimento/receber/tab-a')
- fireEvent.click(screen.getByRole('link',{name:'Adicionar produtos'}))
+ fireEvent.click(screen.getByRole('link',{name:'Vender na Comanda 104'}))
  const add=await screen.findByRole('button',{name:/Adicionar Água por/});await waitFor(()=>expect(add).toBeEnabled());fireEvent.click(add)
  await screen.findByText('Água adicionado à comanda.')
  expect(calls.mock.calls.filter(([,init])=>init?.method==='POST')).toHaveLength(1)
  expect(screen.queryByRole('button',{name:/Conferir pedido|Lançar e entregar/})).not.toBeInTheDocument()
+})
+
+it('indica consumo local em conferência na lista sem reenviar nem apagar a fila',async()=>{
+ const key=directSalesKey(actor.id,'tab-a')
+ const pending=JSON.stringify({version:1,paused:true,entries:[{operationId:'11111111-1111-4111-8111-111111111111',productId:'water',name:'Água',price:5,attempted:true}]})
+ localStorage.setItem(key,pending)
+ const calls=server({tab:makeTab(),pixEnabled:false});mount('/atendimento/comandas?busca=104&pagina=2')
+ expect(await screen.findByText('Consumo em conferência neste tablet')).toBeInTheDocument()
+ expect(screen.getByText('Saldo confirmado')).toBeInTheDocument()
+ expect(screen.queryByRole('link',{name:'Receber'})).not.toBeInTheDocument()
+ expect(screen.getByRole('link',{name:'Vender na Comanda 104'})).toHaveAttribute('href','/atendimento/vender?comanda=tab-a&retorno=%2Fatendimento%2Fcomandas%3Fbusca%3D104%26pagina%3D2')
+ expect(localStorage.getItem(key)).toBe(pending)
+ expect(calls.mock.calls.some(([,init])=>init?.method==='POST')).toBe(false)
+ act(()=>{localStorage.removeItem(key);window.dispatchEvent(new CustomEvent(directSalesEventName,{detail:key}))})
+ await waitFor(()=>expect(screen.queryByText('Consumo em conferência neste tablet')).not.toBeInTheDocument())
+ expect(screen.getByRole('link',{name:'Receber'})).toBeInTheDocument()
 })
 
 it('quitação com entrega pendente volta à lista e mostra paga aguardando entrega com comprovante opcional',async()=>{
@@ -1172,19 +1194,38 @@ it('resolve aceite e entrega da solicitação do cliente na própria comanda e r
  const tab=makeTab();tab.paid=5;tab.total=5;tab.due=0;tab.payable=0;tab.items=[{id:'pending-a',tabId:tab.id,productId:'water',name:'Água',quantity:1,unitPrice:5,total:5,state:'Requested',source:'Selfservice',createdAtUtc,allowedActions:['accept','reject']}]
  const state:Server={tab,pixEnabled:false,post:(path)=>{const accepted=path.endsWith('/accept');state.tab={...state.tab,version:(state.tab.version??0)+1,state:accepted?'Open':'Closed',items:state.tab.items.map(item=>({...item,state:accepted?'Accepted':'Fulfilled',allowedActions:accepted?['fulfill']:[]}))};return json(state.tab)}}
  const requests=server(state);mount('/atendimento/comandas/tab-a')
- const pending=within(await screen.findByRole('region',{name:'Pendências da comanda'}));expect(pending.getByText('1 × Água')).toBeInTheDocument();expect(screen.getAllByText('1 × Água')).toHaveLength(1)
+ const pending=within(await screen.findByRole('region',{name:'Pedidos pendentes da comanda'}));expect(pending.getByText('1 × Água')).toBeInTheDocument();expect(screen.getAllByText('1 × Água')).toHaveLength(1)
  fireEvent.click(pending.getByRole('button',{name:'Aceitar'}));const deliver=await screen.findByRole('button',{name:'Entregar'});await waitFor(()=>expect(deliver).toBeEnabled());fireEvent.click(deliver)
- await waitFor(()=>expect(screen.queryByRole('region',{name:'Pendências da comanda'})).not.toBeInTheDocument());expect(screen.getByText('Entregue')).toBeInTheDocument();expect(screen.getByText('Encerrada',{exact:true})).toBeInTheDocument()
+ await waitFor(()=>expect(screen.queryByRole('region',{name:'Pedidos pendentes da comanda'})).not.toBeInTheDocument());expect(screen.getByText('Entregue')).toBeInTheDocument();expect(screen.getByText('Encerrada',{exact:true})).toBeInTheDocument()
  expect(requests.mock.calls.filter(([,init])=>init?.method==='POST').map(([url])=>String(url))).toEqual(['/api/v1/bar/tabs/tab-a/items/pending-a/accept','/api/v1/bar/tabs/tab-a/items/pending-a/fulfill'])
  expect(screen.getByTestId('route')).toHaveTextContent('/atendimento/comandas/tab-a')
 })
 it('a lista encaminha pendências para a comanda e preserva os filtros de retorno',async()=>{
  const tab=makeTab();tab.items=[{id:'pending-a',tabId:tab.id,productId:'water',name:'Água',quantity:1,unitPrice:5,total:5,state:'Accepted',source:'Attendant',createdAtUtc,allowedActions:['fulfill']}];server({tab,pixEnabled:false});mount('/atendimento/comandas?situacao=Orders&busca=104&pagina=2')
- fireEvent.click(await screen.findByRole('link',{name:/Pendências da Comanda 104/}));await screen.findByRole('region',{name:'Pendências da comanda'})
+ fireEvent.click(await screen.findByRole('link',{name:/Detalhes da Comanda 104/}));await screen.findByRole('region',{name:'Pedidos pendentes da comanda'})
  const back=new URL(screen.getByRole('link',{name:'Voltar'}).getAttribute('href')!,'https://example.invalid');expect(back.searchParams.get('situacao')).toBe('Orders');expect(back.searchParams.get('busca')).toBe('104');expect(back.searchParams.get('pagina')).toBe('2')
 })
 it('a visualização de pendências não concede ações a quem não tem acesso operacional',async()=>{
  const tab=makeTab();tab.items=[{id:'pending-a',tabId:tab.id,productId:'water',name:'Água',quantity:1,unitPrice:5,total:5,state:'Requested',source:'Selfservice',createdAtUtc,allowedActions:['accept','reject']}]
- const requests=server({tab,pixEnabled:false});mount('/atendimento/comandas/tab-a',{...actor,permissions:['bar:sales:read']});await screen.findByRole('region',{name:'Pendências da comanda'})
+ const requests=server({tab,pixEnabled:false});mount('/atendimento/comandas/tab-a',{...actor,permissions:['bar:sales:read']});await screen.findByRole('region',{name:'Pedidos pendentes da comanda'})
  expect(screen.queryByRole('button',{name:'Aceitar'})).not.toBeInTheDocument();expect(screen.queryByRole('button',{name:'Excluir item'})).not.toBeInTheDocument();expect(requests.mock.calls.every(([,init])=>init?.method!=='POST')).toBe(true)
+})
+
+
+it('abas da comanda aceitam teclado e conservam busca e página no retorno',async()=>{
+ const path='/atendimento/comandas?busca=104&pagina=2&situacao=Open';
+ const requests=server({tab:makeTab(),pixEnabled:false});
+ mount(`/atendimento/comandas/tab-a?retorno=${encodeURIComponent(path)}`);
+ await screen.findByRole('heading',{name:'Comanda 104'});
+ const consumption=screen.getByRole('tab',{name:'Consumo'});
+ expect(consumption).toHaveAttribute('aria-selected','true');
+ fireEvent.keyDown(consumption,{key:'ArrowRight'});
+ const payments=screen.getByRole('tab',{name:'Pagamentos'});
+ expect(payments).toHaveFocus();expect(payments).toHaveAttribute('aria-selected','true');
+ expect(screen.getByRole('tabpanel',{name:'Pagamentos'})).toBeVisible();
+ fireEvent.keyDown(payments,{key:'End'});
+ expect(screen.getByRole('tab',{name:'Histórico'})).toHaveFocus();
+ expect(screen.getByRole('heading',{name:'Histórico da comanda'})).toBeVisible();
+ expect(screen.getByRole('link',{name:'Voltar'})).toHaveAttribute('href',path);
+ expect(requests.mock.calls.filter(([,init])=>init?.method==='POST')).toHaveLength(0);
 })

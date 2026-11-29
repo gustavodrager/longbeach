@@ -1,40 +1,120 @@
-.lb-direct-sale .lb-sale-workspace .lb-sale-summary { display:block; }
-.lb-direct-sale .lb-sale-catalog { min-width:0; }
+/* The counter layout is scoped to direct Bar sales. Client/catalog defaults
+   remain unchanged when the shared components do not request the Bar variant. */
+.lb-direct-sale .ux-page { padding:16px; }
+.lb-direct-sale .lb-direct-screen-title { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.lb-direct-sale .lb-direct-feedback:empty { display:none; }
+.lb-direct-sale .lb-direct-feedback .ux-panel { margin-bottom:12px; }
+.lb-direct-sale .lb-sale-workspace { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; }
+.lb-direct-sale .lb-sale-catalog { min-width:0; min-height:0; }
+.lb-direct-sale .lb-sale-workspace .lb-sale-summary { display:block; position:static; min-width:0; min-height:0; }
+.lb-direct-sale .lb-sale-summary>.lb-direct-account { display:flex; flex-direction:column; min-width:0; min-height:0; margin:0; padding:0; border-radius:14px; overflow:hidden; }
 
-/* The summary lives in a narrow sidebar even on a wide screen. Keep each
-   label and amount together instead of inheriting the four-column page grid. */
-.lb-direct-sale .lb-sale-summary>.ux-panel { padding:20px; border-radius:16px; }
-.lb-direct-sale .lb-sale-summary .ux-summary { grid-template-columns:minmax(0,1fr); gap:8px; }
-.lb-direct-sale .lb-sale-summary .ux-summary>div { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; min-width:0; padding:12px; border-radius:10px; }
-.lb-direct-sale .lb-sale-summary .ux-summary dt { flex:1 1 110px; font-size:14px; line-height:1.4; overflow-wrap:normal; }
-.lb-direct-sale .lb-sale-summary .ux-summary dd { font-size:22px; line-height:1.25; white-space:nowrap; overflow-wrap:normal; font-variant-numeric:tabular-nums; }
-.lb-direct-sale .lb-sale-summary .ux-summary .ux-total dd { white-space:normal; }
-.lb-direct-sale .lb-sale-summary .ux-list-row { flex-wrap:wrap; gap:8px 12px; }
-.lb-direct-sale .lb-sale-summary .ux-list-row>span { flex:1 1 160px; min-width:0; overflow-wrap:anywhere; }
-.lb-direct-sale .lb-sale-summary .ux-list-row>strong { white-space:nowrap; font-variant-numeric:tabular-nums; }
-.lb-direct-sale .lb-direct-pending { margin:16px 0; padding:12px; border:1px solid var(--ux-line); border-radius:12px; overflow-wrap:anywhere; }
-.lb-direct-sale .lb-direct-pending>div { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+.lb-direct-sale .lb-direct-identity { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--ux-line); }
+.lb-direct-sale .lb-direct-identity h2 { margin:0; min-width:0; font-size:20px; line-height:1.25; overflow-wrap:anywhere; }
+.lb-direct-sale .lb-direct-back { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; flex:0 0 44px; border:1px solid var(--ux-line); border-radius:10px; color:inherit; text-decoration:none; }
+.lb-direct-sale .lb-direct-account-body { min-height:0; padding:12px 14px; }
+.lb-direct-sale .lb-direct-identification { display:flex; flex-wrap:wrap; align-items:flex-start; gap:8px; margin-bottom:14px; }
+.lb-direct-sale .lb-direct-identification>.ux-button { flex:1 1 auto; }
+.lb-direct-sale .lb-direct-identification>.lb-sale-destination { display:block; flex:1 1 auto; min-width:0; padding:0; margin:0; border:0; border-radius:0; box-shadow:none; background:transparent; }
+.lb-direct-sale .lb-direct-identification>.lb-sale-destination>div:first-child { display:none; }
+.lb-direct-sale .lb-direct-identification>.lb-sale-destination>.ux-button { width:100%; }
+.lb-direct-sale .lb-direct-identification>.lb-sale-destination:has(.lb-destination-picker) { flex-basis:100%; }
+.lb-direct-sale .lb-direct-identification .lb-destination-picker { margin-top:10px; }
+.lb-direct-sale .lb-direct-identification>.lb-customer-identification { flex:1 0 100%; padding:12px; margin:0; border-radius:10px; }
+.lb-direct-sale .lb-direct-identification>.lb-customer-identification h2 { font-size:18px; }
+.lb-direct-sale .lb-direct-identification>.ux-notice { flex-basis:100%; margin:0; }
+.lb-direct-sale .lb-direct-consumption-title { margin:0 0 2px; font-size:14px; line-height:1.4; color:var(--ux-muted); }
+.lb-direct-sale .lb-direct-consumption-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--ux-line); }
+.lb-direct-sale .lb-direct-consumption-row:last-of-type { border-bottom:0; }
+.lb-direct-sale .lb-direct-item-description { display:grid; gap:4px; min-width:0; overflow-wrap:anywhere; }
+.lb-direct-sale .lb-direct-item-description>strong { font-size:14px; line-height:1.4; }
+.lb-direct-sale .lb-direct-item-description>small { font-size:12px; line-height:1.4; color:var(--ux-muted); }
+.lb-direct-sale .lb-direct-item-description>.lb-direct-delivery-pending { color:#76520c; }
+.lb-direct-sale .lb-direct-item-controls { display:grid; justify-items:end; gap:6px; }
+.lb-direct-sale .lb-direct-item-controls>strong { font-size:16px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.lb-direct-sale .lb-direct-minus { display:inline-flex; align-items:center; justify-content:center; width:44px; min-width:44px; min-height:44px; border:1px solid var(--ux-line); border-radius:9px; background:var(--ux-paper,#fffdf8); color:inherit; cursor:pointer; }
+.lb-direct-sale .lb-direct-minus:disabled { opacity:.4; cursor:default; }
+
+.lb-direct-sale .lb-direct-account-footer { flex:0 0 auto; padding:12px 14px; border-top:1px solid var(--ux-line); background:var(--ux-paper,#fffdf8); }
+.lb-direct-sale .lb-bar-summary dl { display:grid; gap:5px; margin:0; }
+.lb-direct-sale .lb-bar-summary dl>div { display:flex; align-items:baseline; justify-content:space-between; gap:8px; min-width:0; }
+.lb-direct-sale .lb-bar-summary dt { min-width:0; font-size:12px; line-height:1.4; color:var(--ux-muted); }
+.lb-direct-sale .lb-bar-summary dd { margin:0; font-size:13px; line-height:1.4; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.lb-direct-sale .lb-bar-summary .lb-bar-summary-total { margin-top:7px; align-items:center; flex-wrap:wrap; }
+.lb-direct-sale .lb-bar-summary-total dt { font-size:14px; font-weight:600; color:inherit; }
+.lb-direct-sale .lb-bar-summary .lb-bar-summary-total dd { font-size:26px; line-height:1.15; font-weight:750; white-space:nowrap; overflow-wrap:normal; text-align:right; }
+.lb-direct-sale .lb-bar-summary .lb-bar-summary-total.is-in-review dd { white-space:normal; }
+.lb-direct-sale .lb-bar-confirmed-balance { margin:8px 0 0; font-size:12px; }
+.lb-direct-sale .lb-bar-confirmed-balance strong { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.lb-direct-sale .lb-direct-queue-state { margin:8px 0 0; font-size:12px; color:var(--ux-muted); }
+.lb-direct-sale .lb-direct-actions { display:grid; gap:8px; margin:10px 0 0; }
+.lb-direct-sale .lb-direct-actions:not(:has(>.ux-button)) { margin:0; }
+.lb-direct-sale .lb-direct-mobile-balance { display:none; }
+.lb-direct-sale .lb-direct-actions .ux-button,.lb-direct-sale .lb-direct-details { width:100%; }
+.lb-direct-sale .lb-direct-details { margin-top:8px; }
+.lb-direct-sale .ux-button { min-height:44px; padding:10px 12px; font-size:14px; line-height:1.4; }
+.lb-direct-sale .lb-direct-actions>.ux-button.primary { min-height:48px; font-size:16px; }
+.lb-direct-sale .ux-field { font-size:14px; }
+.lb-direct-sale .ux-field input { min-height:48px; font-size:16px; }
+
+.lb-direct-sale .lb-bar-product-picker .ux-search { margin:0; min-height:50px; padding:0 14px; border-radius:11px; }
+.lb-direct-sale .lb-bar-product-picker .ux-search input { min-width:0; min-height:48px; font-size:16px; }
+.lb-direct-sale .lb-bar-product-picker .ux-categories { display:flex; flex-wrap:nowrap; align-items:center; gap:6px; max-width:100%; margin:12px 0; overflow-x:auto; scrollbar-width:thin; }
+.lb-direct-sale .lb-bar-product-picker .ux-categories button { flex:0 0 auto; min-height:44px; padding:10px 12px; border-radius:10px; font-size:14px; white-space:nowrap; }
+.lb-direct-sale .lb-bar-product-picker .ux-products { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-content:start; }
+.lb-direct-sale .lb-bar-product { display:flex; flex-direction:column; min-width:0; padding:0; border-radius:13px; overflow:hidden; }
+.lb-direct-sale .lb-bar-product-add { display:flex; flex:1; flex-direction:column; justify-content:space-between; gap:10px; width:100%; min-height:128px; padding:13px; text-align:left; }
+.lb-direct-sale .lb-bar-product-add>strong { font-size:16px; line-height:1.3; overflow-wrap:anywhere; }
+.lb-direct-sale .lb-bar-product-price { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; }
+.lb-direct-sale .lb-bar-product-price>strong { font-size:19px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.lb-direct-sale .lb-bar-product-price>.ux-product-plus { width:38px; height:38px; flex:0 0 38px; border-radius:9px; }
+.lb-direct-sale .lb-bar-product-meta { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 8px; width:100%; font-size:12px; line-height:1.4; color:var(--ux-muted); }
+.lb-direct-sale .lb-bar-product-meta output { font-weight:650; }
+.lb-direct-sale .lb-bar-product>.lb-bar-product-pending { margin:0; padding:0 12px 10px; font-size:12px; }
+.lb-direct-sale .lb-direct-help { margin:10px 0 0; font-size:12px; line-height:1.4; color:var(--ux-muted); }
+
+.lb-direct-sale .lb-direct-pending { margin:14px 0; padding:12px; border:1px solid var(--ux-line); border-radius:10px; overflow-wrap:anywhere; scroll-margin-top:12px; }
+.lb-direct-sale .lb-direct-pending>p { margin:0 0 10px; }
+.lb-direct-sale .lb-direct-pending>div { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
 .lb-direct-sale .lb-direct-pending>div>:is(p,small) { flex-basis:100%; margin:0; }
-.lb-direct-sale .lb-sale-summary .ux-notice { display:block; overflow-wrap:anywhere; }
+.lb-direct-sale .lb-sale-summary .ux-notice { display:block; margin:12px 0; padding:10px; font-size:13px; overflow-wrap:anywhere; }
+.lb-direct-sale .lb-sale-summary :is(.ux-note,.lb-direct-pending) { font-size:13px; }
 
-.lb-direct-sale .lb-direct-count { display:block; padding:8px 14px; font-size:14px; font-weight:600; }
-.lb-direct-sale .lb-direct-actions { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin:16px 0; }
-.lb-direct-sale .lb-direct-actions>span { display:grid; flex:1 1 220px; gap:4px; min-width:0; overflow-wrap:anywhere; }
-.lb-direct-sale .lb-direct-actions strong { overflow-wrap:normal; font-variant-numeric:tabular-nums; }
-.lb-direct-sale .lb-direct-actions>.ux-button { flex:1 1 220px; min-width:0; overflow-wrap:normal; }
-.lb-direct-sale .lb-direct-actions small { font-size:13px; }
-@media (max-width:800px), (max-width:1100px) and (orientation:portrait) {
-  .lb-direct-sale .lb-direct-actions { position:fixed; left:16px; right:16px; bottom:calc(92px + env(safe-area-inset-bottom)); z-index:10; margin:0; padding:12px; background:var(--ux-surface,#fffdf7); border:1px solid var(--ux-line); border-radius:12px; box-shadow:0 4px 18px #1717171a; }
+@media (min-width:56rem) {
+  .lb-direct-sale .lb-sale-workspace { grid-template-columns:minmax(0,1fr) 320px; align-items:stretch; }
+  .lb-direct-sale .lb-bar-product-picker .ux-products { grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); }
+  .lb-direct-sale .lb-direct-readonly { grid-template-columns:minmax(0,1fr); max-width:720px; margin-inline:auto; }
 }
 
-.lb-direct-minus { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; border:1px solid var(--ux-line); border-radius:10px; background:var(--ux-surface,#fffdf7); color:inherit; cursor:pointer; }
-.lb-direct-minus:disabled { opacity:.4; cursor:default; }
+/* Let the document scroll when the virtual keyboard reduces usable height.
+   On a landscape tablet the catalogue and confirmed consumption scroll on
+   their own while the account identity, total and receive action stay visible. */
+@media (min-width:56rem) and (min-height:37.5rem) {
+  .lb-direct-sale .lb-sale-workspace:not(.lb-direct-readonly) { height:calc(100dvh - var(--bar-header-height,72px) - 64px); min-height:360px; }
+  .lb-direct-sale .lb-sale-catalog { display:flex; flex-direction:column; overflow:hidden; }
+  .lb-direct-sale .lb-bar-product-picker { display:flex; flex:1; flex-direction:column; min-height:0; }
+  .lb-direct-sale .lb-bar-product-picker>:is(.ux-search,.ux-categories) { flex-shrink:0; }
+  .lb-direct-sale .lb-bar-product-picker .ux-products { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:1px 4px 4px 1px; }
+  .lb-direct-sale .lb-sale-workspace:not(.lb-direct-readonly) .lb-direct-account { height:100%; }
+  .lb-direct-sale .lb-direct-account-body { flex:1; overflow-y:auto; overscroll-behavior:contain; }
+}
 
-.lb-direct-sale .ux-product { display:flex; flex-direction:column; min-width:0; padding-bottom:12px; }
-.lb-direct-sale .ux-product-add { flex:1; align-content:start; }
-.lb-direct-sale .lb-direct-price-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:0 12px; }
-.lb-direct-sale .lb-direct-price-row>strong { font-size:18px; white-space:nowrap; }
-.lb-direct-stepper { display:flex; flex:0 0 auto; align-items:center; gap:6px; margin-left:auto; }
-.lb-direct-sale .lb-direct-plus { border:0; min-width:44px; min-height:44px; cursor:pointer; }
-.lb-direct-sale .lb-direct-plus:disabled { opacity:.4; cursor:default; }
-.lb-direct-sale .ux-product>.ux-note { display:block; padding:0 12px; margin:8px 0 0; }
+@media (max-width:55.999rem) {
+  .lb-direct-sale .lb-direct-screen-title { position:static; width:auto; height:auto; margin:0 0 16px; overflow:visible; clip-path:none; white-space:normal; font-size:24px; line-height:1.25; }
+  .lb-direct-sale .lb-direct-account-body { max-height:none; }
+}
+/* Retain the small-screen checkout shortcut above the existing bottom nav. */
+@media (max-width:47.999rem) {
+  .lb-direct-sale .ux-page { padding:16px 12px calc(230px + env(safe-area-inset-bottom)); }
+  .lb-direct-sale .lb-direct-actions { position:fixed; left:12px; right:12px; bottom:calc(92px + env(safe-area-inset-bottom)); z-index:10; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; margin:0; padding:12px; border:1px solid var(--ux-line); border-radius:12px; background:var(--ux-paper,#fffdf8); box-shadow:0 4px 18px #1717171a; }
+  .lb-direct-sale .lb-direct-mobile-balance { display:grid; gap:4px; min-width:0; }
+  .lb-direct-sale .lb-direct-mobile-balance small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
+  .lb-direct-sale .lb-direct-mobile-balance strong { font-size:14px; line-height:1.4; font-variant-numeric:tabular-nums; }
+  .lb-direct-sale .lb-direct-actions>.ux-button { max-width:160px; padding:10px; font-size:14px; }
+}
+@media (max-width:23rem) {
+  .lb-direct-sale .lb-bar-product-add { padding:10px; }
+  .lb-direct-sale .lb-bar-product-add>strong { font-size:15px; }
+  .lb-direct-sale .lb-bar-product-price>strong { font-size:17px; }
+  .lb-direct-sale .lb-bar-product-price>.ux-product-plus { width:32px; height:34px; flex-basis:32px; }
+}

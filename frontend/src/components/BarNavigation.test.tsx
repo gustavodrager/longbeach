@@ -17,7 +17,7 @@ function mount(user=owner,path='/bar/produtos'){
 }
 it('usa o mesmo menu em gestão e atendimento, com acessos móveis simplificados e secundários em Mais',async()=>{
  const router=mount();const nav=within(screen.getByRole('navigation',{name:'Atendimento para celular'}))
- expect(nav.getAllByRole('link').map(link=>link.textContent)).toEqual(['Vender','Comandas2','Caixa'])
+ expect(nav.getAllByRole('link').map(link=>link.textContent)).toEqual(['Vender','Comandas2','Receber','Caixa'])
  await userEvent.click(nav.getByRole('button',{name:'Mais'}))
  const dialog=within(screen.getByRole('dialog',{name:'Mais opções do Bar'}))
  expect(dialog.getByRole('link',{name:'Produtos e estoque'})).toHaveAttribute('href','/bar/produtos')
@@ -28,20 +28,21 @@ it('usa o mesmo menu em gestão e atendimento, com acessos móveis simplificados
 })
 it('não oferece cadastros ou gestão de caixa ao atendente',async()=>{
  const router=mount({...owner,roles:['Operations'],permissions:['bar:catalog:read','bar:sales:operate','bar:sales:read','bar:cash:operate']},'/atendimento/vender')
- const nav=within(screen.getByRole('navigation',{name:'Atendimento'}))
+ const nav=within(screen.getByRole('navigation',{name:'Atendimento para celular'}))
  expect(nav.queryByRole('link',{name:'Produtos e estoque'})).not.toBeInTheDocument()
  expect(nav.getByRole('link',{name:'Caixa'})).toHaveAttribute('href','/bar/caixa')
+ expect(nav.getByRole('link',{name:'Receber'})).toHaveAttribute('href','/atendimento/receber')
  await userEvent.click(screen.getByRole('button',{name:'Mais'}))
  const extras=within(screen.getByRole('dialog',{name:'Mais opções do Bar'}))
- expect(extras.getByRole('link',{name:'Receber'})).toHaveAttribute('href','/atendimento/receber')
+ expect(extras.queryByRole('link',{name:'Receber'})).not.toBeInTheDocument()
  expect(extras.queryByRole('link',{name:'Compras'})).not.toBeInTheDocument();router.dispose()
 })
 it('mantém acesso ao estoque sem liberar vendas ou cadastro de produtos',async()=>{
  const router=mount({...owner,roles:['Operations'],permissions:['bar:stock:read']})
- const nav=within(screen.getByRole('navigation',{name:'Atendimento'}))
- expect(nav.getAllByRole('link')).toHaveLength(1)
- expect(nav.getByRole('link',{name:'Produtos e estoque'})).toBeInTheDocument()
+ const nav=within(screen.getByRole('navigation',{name:'Atendimento para celular'}))
+ expect(nav.queryAllByRole('link')).toHaveLength(0)
  await userEvent.click(screen.getByRole('button',{name:'Mais'}))
+ expect(within(screen.getByRole('dialog')).getByRole('link',{name:'Produtos e estoque'})).toBeInTheDocument()
  expect(within(screen.getByRole('dialog')).queryByRole('link',{name:'Compras'})).not.toBeInTheDocument();router.dispose()
 })
 
@@ -104,15 +105,39 @@ it('mantém Pedidos fora dos menus e destaca as pendências em Comandas',async()
  expect(screen.queryByRole('link',{name:/^Pedidos/})).not.toBeInTheDocument()
  const mobile=within(screen.getByRole('navigation',{name:'Atendimento para celular'}))
  expect(mobile.getByLabelText('2 comandas com pendências')).toBeInTheDocument()
- expect(screen.getByRole('navigation',{name:'Atendimento para celular'})).toHaveStyle({gridTemplateColumns:'repeat(4, minmax(0, 1fr))'})
+ expect(screen.getByRole('navigation',{name:'Atendimento para celular'})).toHaveStyle({gridTemplateColumns:'repeat(5, minmax(0, 1fr))'})
  await userEvent.click(mobile.getByRole('button',{name:'Mais'}));expect(within(screen.getByRole('dialog')).queryByRole('link',{name:/Pedidos/})).not.toBeInTheDocument();router.dispose()
 })
 it('mantém a rota antiga com Comandas ativa para recuperar pedidos anteriores',()=>{
- const router=mount(owner,'/atendimento/pedidos');const nav=within(screen.getByRole('navigation',{name:'Atendimento'}))
+ const router=mount(owner,'/atendimento/pedidos');const nav=within(screen.getByRole('navigation',{name:'Atendimento para celular'}))
  expect(nav.getByRole('link',{name:/Comandas/})).toHaveAttribute('aria-current','page');expect(nav.queryByRole('link',{name:/Pedidos/})).not.toBeInTheDocument();router.dispose()
 })
 
 it('ocultar Pedidos preserva o escopo do atendente e o acesso de recuperação',()=>{
  const user:AuthUser={...owner,roles:['Operations'],permissions:['bar:sales:read','bar:sales:operate','bar:cash:operate'],staffAccess:{typeId:'bar',name:'Bar',role:'Operations',menus:['bar.sell','bar.tabs','bar.orders','bar.receive','bar.cash'],actions:['bar.sell','bar.tabs','bar.orders','bar.receive','bar.cash'],homePath:'/atendimento/vender'}}
  const router=mount(user,'/atendimento/vender');expect(screen.queryByRole('link',{name:/^Pedidos/})).not.toBeInTheDocument();expect(staffPathAllowed(user,'/atendimento/pedidos')).toBe(true);expect(user.staffAccess!.actions).toContain('bar.orders');expect(within(screen.getByRole('navigation',{name:'Atendimento para celular'})).getByRole('link',{name:'Vender'})).toBeInTheDocument();router.dispose()
+})
+
+it('abre o fluxo do Bar do gestor sem sidebar e conserva gestão e conta em Mais',async()=>{
+ const router=mount(owner,'/bar/compras')
+ expect(document.querySelector('.app-shell-attendance > .side-nav')).not.toBeInTheDocument()
+ const header=document.querySelector('.bar-workspace-header')!
+ expect(Array.from(header.querySelectorAll('nav a')).map(link=>link.textContent)).toEqual(['Vender','Comandas2','Receber','Caixa'])
+ expect(header.querySelector('button')).toHaveClass('is-active')
+ await userEvent.click(screen.getByRole('button',{name:'Mais'}))
+ const dialog=within(screen.getByRole('dialog'))
+ for(const name of ['Produtos e estoque','Cardápio','Compras','Resumo','Área de trabalho','Segurança'])expect(dialog.getByRole('link',{name})).toBeInTheDocument()
+ expect(dialog.getByRole('link',{name:'Compras'})).toHaveAttribute('aria-current','page')
+ router.dispose()
+})
+
+it('não oferece recebimento ao perfil de Bar sem o menu autorizado',()=>{
+ const user:AuthUser={...owner,roles:['Operations'],permissions:['bar:sales:operate','bar:sales:read','bar:cash:operate'],staffAccess:{typeId:'bar',name:'Bar',role:'Operations',menus:['bar.sell','bar.tabs'],actions:['bar.sell','bar.tabs'],homePath:'/atendimento/vender'}}
+ const router=mount(user,'/atendimento/vender')
+ const mobile=within(screen.getByRole('navigation',{name:'Atendimento para celular'}))
+ expect(mobile.queryByRole('link',{name:'Receber'})).not.toBeInTheDocument()
+ expect(mobile.queryByRole('link',{name:'Caixa'})).not.toBeInTheDocument()
+ expect(document.querySelector('.bar-workspace-header a[href="/atendimento/receber"]')).not.toBeInTheDocument()
+ expect(mobile.getByRole('button',{name:'Mais'})).toBeInTheDocument()
+ router.dispose()
 })
