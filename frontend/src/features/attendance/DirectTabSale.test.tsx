@@ -1,6 +1,6 @@
 import { testWebLocks } from '../../test/webLocks'
 import { StrictMode } from 'react'
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AuthContext, type AuthContextValue } from '../auth/authContext'
@@ -14,7 +14,7 @@ const product = {id:'water',name:'Água',shortName:'Água',categoryId:'drink',ca
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), {status,headers:{'Content-Type':'application/json'}})
 const key = directSalesKey('operator','tab-direct');const clients:QueryClient[]=[]
 const auth:AuthContextValue={user:{id:'operator',name:'Teste',email:'test@example.invalid',roles:['Operations'],permissions:['bar:sales:operate','bar:sales:read']},isBootstrapping:false,signIn:async()=>{},signInWithGoogle:async()=>{},signOut:async()=>{},changePassword:async()=>{},completeFirstAccessWithGoogle:async()=>{}}
-function mount(context = auth, strict = false){const client=new QueryClient({defaultOptions:{queries:{retry:false},mutations:{retry:false}}});clients.push(client);const tree=<QueryClientProvider client={client}><AuthContext.Provider value={context}><MemoryRouter><Routes><Route path="*" element={<DirectTabSale tabId="tab-direct"/>}/></Routes></MemoryRouter></AuthContext.Provider></QueryClientProvider>;return render(strict?<StrictMode>{tree}</StrictMode>:tree)}
+function mount(context = auth, strict = false, path = '/'){const client=new QueryClient({defaultOptions:{queries:{retry:false},mutations:{retry:false}}});clients.push(client);const tree=<QueryClientProvider client={client}><AuthContext.Provider value={context}><MemoryRouter initialEntries={[path]}><Routes><Route path="*" element={<DirectTabSale tabId="tab-direct"/>}/></Routes></MemoryRouter></AuthContext.Provider></QueryClientProvider>;return render(strict?<StrictMode>{tree}</StrictMode>:tree)}
 function server(post?: (body: Record<string,unknown>, commit: ()=>Response) => Promise<Response>|Response){
  let tab=base()
  const fetch=vi.spyOn(globalThis,'fetch').mockImplementation(async(input,init)=>{
@@ -158,12 +158,12 @@ it('switching owner while a request is in flight cannot send the old owner tail'
 const supervisor={...auth,user:{...auth.user!,roles:['Manager'] as ['Manager'],permissions:[...auth.user!.permissions,'bar:supervise']}}
 async function minusButton(){const b=await screen.findByRole('button',{name:'Retirar uma unidade de Água'});await waitFor(()=>expect(b).toBeEnabled());return b}
 async function settledQueue(){await waitFor(()=>expect(JSON.parse(localStorage.getItem(key)!).entries).toHaveLength(0))}
-it('minus removes exactly one confirmed unit directly, preserves history and disables at zero',async()=>{
+it('minus removes exactly one confirmed unit directly, preserves history and disappears with the empty consumption row',async()=>{
  const api=server();mount(supervisor);fireEvent.click(await addButton());await settledQueue();fireEvent.click(await addButton());await settledQueue()
  fireEvent.click(await minusButton());await screen.findByText('Água retirado da comanda.');await waitFor(()=>expect(screen.getByLabelText('Quantidade de Água')).toHaveTextContent('Na comanda: 1'))
  expect(api.tab.total).toBe(5);expect(api.tab.items.filter(row=>row.state==='Reversed')).toHaveLength(1)
  expect(posts(api.fetch).at(-1)).toMatchObject({returnStock:true,reason:'Correção de lançamento pelo botão menos na venda direta.'})
- fireEvent.click(await minusButton());await waitFor(()=>expect(api.tab.total).toBe(0));await waitFor(()=>expect(screen.getByRole('button',{name:'Retirar uma unidade de Água'})).toBeDisabled());expect(screen.queryByRole('link',{name:/Receber/})).not.toBeInTheDocument()
+ fireEvent.click(await minusButton());await waitFor(()=>expect(api.tab.total).toBe(0));await waitFor(()=>expect(screen.queryByRole('button',{name:'Retirar uma unidade de Água'})).not.toBeInTheDocument());expect(screen.queryByRole('link',{name:/Receber/})).not.toBeInTheDocument()
  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
 it('an attendant can remove one unit without supervision and gets stock return',async()=>{
@@ -237,4 +237,67 @@ it('a timed out removal releases its request and resumes the same item without a
   expect(api.tab.items).toHaveLength(1);expect(api.tab.total).toBe(0)
   expect(JSON.parse(localStorage.getItem(directSalesKey('operator','tab-direct','remove'))!).entries).toHaveLength(0)
  } finally {vi.useRealTimers()}
+})
+
+it('keeps removal in registered consumption and targets the matching notes group',async()=>{
+ const api=server()
+ const item={tabId:'tab-direct',productId:'water',name:'Água',quantity:1,unitPrice:5,total:5,state:'Fulfilled',source:'Attendant',createdAtUtc:now,allowedActions:[]}
+ api.clientState({total:10,due:10,payable:10,items:[{...item,id:'without-ice',notes:'Sem gelo'},{...item,id:'with-ice',notes:'Com gelo'}]})
+ mount();await addButton()
+ const catalog=screen.getByRole('region',{name:'Escolher produtos'})
+ expect(within(catalog).queryByRole('button',{name:/Retirar/})).not.toBeInTheDocument()
+ const row=screen.getByRole('article',{name:/Sem gelo/})
+ const minus=within(row).getByRole('button',{name:'Retirar uma unidade de Água'})
+ await waitFor(()=>expect(minus).toBeEnabled());fireEvent.click(minus)
+ await screen.findByText('Água retirado da comanda.')
+ expect(api.fetch.mock.calls.some(([path])=>String(path).endsWith('/without-ice/remove-unit'))).toBe(true)
+ expect(api.tab.items.find(entry=>entry.id==='without-ice')?.state).toBe('Reversed')
+ expect(api.tab.items.find(entry=>entry.id==='with-ice')?.state).toBe('Fulfilled')
+ expect(api.tab.total).toBe(5)
+})
+
+it('keeps a legacy batch on the supervised correction path while a separate direct unit remains removable',async()=>{
+ const api=server()
+ const item={tabId:'tab-direct',productId:'water',name:'Água',unitPrice:5,state:'Fulfilled',source:'Attendant',createdAtUtc:now,allowedActions:[]}
+ api.clientState({total:15,due:15,payable:15,items:[{...item,id:'batch',quantity:2,total:10,notes:'Lote anterior'},{...item,id:'direct',quantity:1,total:5,notes:'Unidade direta'}]})
+ mount();await addButton()
+ expect(within(screen.getByRole('article',{name:/Lote anterior/})).getByRole('button',{name:'Retirar uma unidade de Água'})).toBeDisabled()
+ const minus=within(screen.getByRole('article',{name:/Unidade direta/})).getByRole('button',{name:'Retirar uma unidade de Água'})
+ await waitFor(()=>expect(minus).toBeEnabled());fireEvent.click(minus)
+ await screen.findByText('Água retirado da comanda.')
+ expect(api.tab.items.find(entry=>entry.id==='batch')).toMatchObject({quantity:2,state:'Fulfilled'})
+ expect(api.tab.total).toBe(10)
+ expect(screen.getByRole('link',{name:'Ver comanda e corrigir itens'})).toHaveAttribute('href','/atendimento/comandas/tab-direct')
+})
+
+it('renames an anonymous tab from the selling panel with one character and no customer registration',async()=>{
+ const api=server();api.clientState({name:'',customer:null})
+ const original=api.fetch.getMockImplementation()!
+ api.fetch.mockImplementation(async(input,init)=>{
+  if(init?.method==='PUT'&&String(input).endsWith('/tabs/tab-direct/name')){
+   const body=JSON.parse(String(init.body));api.clientState({name:body.name,version:api.tab.version!+1});return json(api.tab)
+  }
+  return original(input,init)
+ })
+ mount();await addButton();fireEvent.click(screen.getByRole('button',{name:'Adicionar nome'}))
+ const save=screen.getByRole('button',{name:'Salvar nome'});expect(save).toBeDisabled()
+ fireEvent.change(screen.getByRole('textbox',{name:'Nome do cliente ou grupo (opcional)'}),{target:{value:'A'}})
+ expect(save).toBeEnabled();fireEvent.click(save)
+ await screen.findByText('Alteração do nome confirmada.')
+ expect(screen.getByRole('heading',{level:1})).toHaveTextContent('Comanda 42 - A')
+ const request=api.fetch.mock.calls.find(([,init])=>init?.method==='PUT')
+ expect(JSON.parse(String(request?.[1]?.body))).toMatchObject({name:'A',expectedVersion:1})
+ expect(api.fetch.mock.calls.some(([path])=>String(path).includes('/customers'))).toBe(false)
+ expect(api.tab.customer).toBeNull()
+})
+
+it.each([
+ ['/atendimento/comandas?state=Open&search=Gustavo&page=3',true],
+ ['https://example.invalid/atendimento/comandas',false],
+ ['/atendimento/comandas/tab-other',false],
+])('preserves only a local comanda-list return path: %s',async(returnTo,allowed)=>{
+ server();mount(auth,false,`/atendimento/vender?comanda=tab-direct&retorno=${encodeURIComponent(returnTo)}`);await addButton()
+ const expected=`/atendimento/comandas/tab-direct${allowed?`?retorno=${encodeURIComponent(returnTo)}`:''}`
+ expect(screen.getByRole('link',{name:'Voltar'})).toHaveAttribute('href',expected)
+ expect(screen.getByRole('link',{name:'Ver comanda e corrigir itens'})).toHaveAttribute('href',expected)
 })

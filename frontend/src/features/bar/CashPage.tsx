@@ -15,9 +15,22 @@ const date = (value:string) => new Date(value).toLocaleString('pt-BR',{timeZone:
 export const cashAmount = (value:string) => /^\d+(?:[.,]\d{1,2})?$/.test(value.trim()) ? Number(value.trim().replace(',','.')) : NaN
 const titles:Record<string,string> = {open:'Abrir caixa',supply:'Colocar dinheiro',withdraw:'Retirar dinheiro',expense:'Registrar despesa',close:'Conferir fechamento',reopen:'Reabrir caixa'}
 const kinds:Record<string,string> = {Opening:'Fundo inicial',Supply:'Suprimento',Withdraw:'Retirada',Expense:'Despesa',ClosingDifference:'Ajuste de fechamento',Reopen:'Reabertura',Sale:'Venda',Refund:'Estorno de venda',TabPayment:'Pagamento de comanda',TabRefund:'Estorno de comanda'}
-function Ledger({id}:{id:string}) {
+function Ledger({id,showTerminal=true}:{id:string;showTerminal?:boolean}) {
   const q=useBar<Details>(`/cash/sessions/${id}/details`)
-  return <><QueryNotice query={q}/><TerminalReceipts rows={q.data?.terminalReceipts}/>{q.data?.closings.map(x=><section key={x.id}><h3>Fechamento · {date(x.createdAtUtc)}</h3><p>Esperado {money(x.expected)} · Contado {money(x.counted)} · Diferença {money(x.difference)}</p><p>{x.reason}</p></section>)}{q.data?.movements.map(x=><div className="cash-ledger" key={x.id}><div><strong>{kinds[x.kind]??label(x.kind)}</strong><p>{x.reason}</p><small>{date(x.createdAtUtc)}</small></div><strong>{money(x.amount)}</strong></div>)}{q.data&&!q.data.movements.length&&<p>Nenhuma movimentação registrada.</p>}</>
+  return <><QueryNotice query={q}/>{showTerminal&&<TerminalReceipts rows={q.data?.terminalReceipts}/>}{q.data?.closings.map(x=><section key={x.id}><h3>Fechamento · {date(x.createdAtUtc)}</h3><p>Esperado {money(x.expected)} · Contado {money(x.counted)} · Diferença {money(x.difference)}</p><p>{x.reason}</p></section>)}{q.data?.movements.map(x=><div className="cash-ledger" key={x.id}><div><strong>{kinds[x.kind]??label(x.kind)}</strong><p>{x.reason}</p><small>{date(x.createdAtUtc)}</small></div><strong>{money(x.amount)}</strong></div>)}{q.data&&!q.data.movements.length&&<p>Nenhuma movimentação registrada.</p>}</>
+}
+function CurrentTerminalSummary({id}:{id:string}) {
+  // This is the same query key used by Ledger and the closing editor.
+  const query=useBar<Details>(`/cash/sessions/${id}/details`)
+  const rows=query.data?.terminalReceipts
+  return <section className="cash-terminal-summary" aria-label="Resumo da maquininha">
+    <QueryNotice query={query}/>
+    {!query.isError && rows?.length ? <TerminalReceipts rows={rows}/> : <>
+      <h3>Maquininha neste turno</h3>
+      {!query.isLoading && !query.isError && <p>{Array.isArray(rows) ? 'Nenhum recebimento vinculado a este caixa. Os recebimentos sem caixa aberto ficam nos relatórios.' : 'Resumo da maquininha indisponível nesta consulta.'}</p>}
+    </>}
+    {query.isError&&<button className="secondary-link" type="button" onClick={()=>void query.refetch()}>Tentar novamente</button>}
+  </section>
 }
 export function BarCashPage(){
  const {user}=useAuth()
@@ -32,7 +45,17 @@ function SupervisedCash(){
   return <StockPage title="Caixa do Bar"><div className="bar-page-actions"><button className="primary-button" disabled={own.isLoading||own.isError||current.isLoading||current.isError||ownOpen} onClick={()=>setEditing({kind:'open'})}>Abrir caixa</button>{ownOpen&&<span>Caixa aberto · Responsável: {current.data?.responsible}</span>}</div>
     <div className="bar-page-actions" role="group" aria-label="Consulta do caixa"><button aria-pressed={!history} onClick={()=>setHistory(false)}>Turno atual</button><button aria-pressed={history} onClick={()=>setHistory(true)}>Histórico</button></div>
     {history&&<div className="cash-filters"><label className="bar-field">Buscar responsável<input type="search" value={search} onChange={e=>{setSearch(e.target.value);setPage(1)}}/></label><label className="bar-field">Situação<select value={state} onChange={e=>{setState(e.target.value);setPage(1)}}><option value="open">Abertos e reabertos</option><option value="closed">Histórico de fechados</option><option value="">Todos · abertos primeiro</option></select></label></div>}{history&&<QueryNotice query={q}/>}<QueryNotice query={own}/><QueryNotice query={current}/>
-    {(history?q.data?.items:current.data?[current.data]:[] )?.map(s=><section className="operation-card cash-card" key={s.id}><header><div><h2>{s.register} · {label(s.state)}</h2><p>{s.responsible} · {s.terminal}</p><small>Aberto em {date(s.createdAtUtc)}</small></div><div><small>Dinheiro esperado</small><p className="cash-total">{money(s.expected)}</p></div></header><p>Fundo inicial: {money(s.opening)}</p><div className="cash-actions">{s.state!=='Closed'?<>{s.openedBy===user?.id&&['supply','withdraw','expense'].map(kind=><button key={kind} onClick={()=>setEditing({kind,session:s})}>{titles[kind]}</button>)}<button onClick={()=>setEditing({kind:'close',session:s})}>Fechar caixa</button></>:<button onClick={()=>setEditing({kind:'reopen',session:s})}>Reabrir caixa</button>}</div><Disclosure title="Movimentações e fechamentos" lazy><Ledger id={s.id}/></Disclosure></section>)}
+    {(history?q.data?.items:current.data?[current.data]:[])?.map(s=><section className={`operation-card cash-card${history?'':' cash-current'}`} key={s.id}>
+      <div className="cash-session-overview">
+        <section className="cash-physical-summary" aria-label="Dinheiro físico">
+          <header><div><h2>{s.register} · {label(s.state)}</h2><p>{s.responsible} · {s.terminal}</p><small>Aberto em {date(s.createdAtUtc)}</small></div><span className="cash-money-label">Dinheiro físico</span></header>
+          <dl className="cash-money-values"><div><dt>Fundo inicial</dt><dd>{money(s.opening)}</dd></div><div className="cash-expected-value"><dt>Dinheiro esperado</dt><dd>{money(s.expected)}</dd></div></dl>
+          <div className="cash-actions">{s.state!=='Closed'?<>{s.openedBy===user?.id&&['supply','withdraw','expense'].map(kind=><button key={kind} onClick={()=>setEditing({kind,session:s})}>{titles[kind]}</button>)}<button onClick={()=>setEditing({kind:'close',session:s})}>Fechar caixa</button></>:<button onClick={()=>setEditing({kind:'reopen',session:s})}>Reabrir caixa</button>}</div>
+        </section>
+        {!history&&<CurrentTerminalSummary id={s.id}/>}
+      </div>
+      <Disclosure title="Movimentações e fechamentos" lazy><Ledger id={s.id} showTerminal={history}/></Disclosure>
+    </section>)}
     {history&&q.data&&!q.data.total&&<p>Nenhum turno nesta seleção. Ajuste a busca ou a situação.</p>}{history&&q.data&&q.data.total>20&&<nav className="cash-actions" aria-label="Páginas dos turnos"><button disabled={page===1} onClick={()=>setPage(page-1)}>Anterior</button><span>Página {page} de {Math.ceil(q.data.total/20)}</span><button disabled={page*20>=q.data.total} onClick={()=>setPage(page+1)}>Próxima</button></nav>}
     {editing&&<CashEditor key={`${editing.kind}:${editing.session?.id}`} kind={editing.kind} session={editing.session} stock={stock} onClose={()=>setEditing(null)}/>}
   </StockPage>

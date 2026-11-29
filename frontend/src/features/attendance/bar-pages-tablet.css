@@ -1,0 +1,148 @@
+/* Bar pages use the available landscape width without changing operational rules. */
+.lb-attendance:is(.lb-tabs-page,.lb-tab-detail,.lb-service-payment,.lb-service-cash) .ux-page {
+  width: 100%;
+  max-width: 1440px;
+  box-sizing: border-box;
+  padding: 20px 16px 32px;
+}
+.lb-attendance:is(.lb-tabs-page,.lb-tab-detail,.lb-service-payment,.lb-service-cash) .ux-page-header { margin-bottom: 16px; }
+.lb-attendance:is(.lb-tabs-page,.lb-tab-detail,.lb-service-payment,.lb-service-cash) .ux-page-header h1 { font-size: clamp(24px,2.4vw,30px); }
+.lb-attendance:is(.lb-tabs-page,.lb-tab-detail,.lb-service-payment,.lb-service-cash) .ux-heading-line { flex-wrap: wrap; gap: 12px; }
+.lb-attendance:is(.lb-tabs-page,.lb-tab-detail,.lb-service-payment,.lb-service-cash) .ux-panel { margin-bottom: 16px; padding: 18px; }
+.lb-attendance:is(.lb-tabs-page,.lb-tab-detail,.lb-service-payment,.lb-service-cash) :is(.ux-button,.ux-choice,.ux-back) { min-height: 48px; }
+.lb-attendance:is(.lb-tabs-page,.lb-tab-detail,.lb-service-payment,.lb-service-cash) :is(.ux-field,.ux-list-row,.ux-notice) { font-size: 16px; }
+.lb-attendance:is(.lb-tabs-page,.lb-tab-detail,.lb-service-payment,.lb-service-cash) .ux-summary dd { font-variant-numeric: tabular-nums; overflow-wrap: normal; word-break: normal; }
+
+/* Comandas: one large destination per card, with independent secondary links. */
+.lb-attendance.lb-tabs-page .lb-tabs-toolbar { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 12px; margin-bottom: 16px; }
+.lb-attendance.lb-tabs-page .lb-tabs-toolbar .ux-page-header { margin: 0; align-self: center; }
+.lb-attendance.lb-tabs-page .lb-tabs-opening { min-width: 0; }
+.lb-attendance.lb-tabs-page .lb-tabs-opening:has(.lb-open-tab) { grid-column: 1 / -1; }
+.lb-attendance.lb-tabs-page .lb-tabs-opening .lb-open-tab { margin: 0; }
+.lb-attendance.lb-tabs-page .lb-tabs-search-row { display: grid; gap: 12px; margin-bottom: 16px; }
+.lb-attendance.lb-tabs-page .lb-tabs-search-row .ux-search { min-width: 0; margin: 0; }
+.lb-attendance.lb-tabs-page .lb-tab-filters { display: flex; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; gap: 8px; margin: 0; padding: 3px; }
+.lb-attendance.lb-tabs-page .lb-tab-filters .ux-button { flex: 0 0 auto; min-height: 48px; padding: 10px 12px; font-size: 15px; white-space: nowrap; }
+.lb-attendance.lb-tabs-page .lb-tab-list { grid-template-columns: minmax(0,1fr); gap: 14px; }
+.lb-attendance.lb-tabs-page .lb-tab-card { display: flex; flex-direction: column; min-width: 0; gap: 0; padding: 0; cursor: auto; overflow: visible; }
+.lb-attendance.lb-tabs-page .lb-tab-card-main { display: flex; flex: 1; flex-direction: column; gap: 10px; min-width: 0; padding: 16px; color: inherit; text-decoration: none; border-radius: 12px; }
+.lb-attendance.lb-tabs-page .lb-tab-card-main:hover { background: #fff8e8; }
+.lb-attendance.lb-tabs-page .lb-tab-card-identity { min-width: 0; }
+.lb-attendance.lb-tabs-page .lb-tab-card-number { display: block; font-size: 14px; color: var(--ux-muted); }
+.lb-attendance.lb-tabs-page .lb-tab-card-title { display: block; min-height: 0; margin-top: 3px; font-size: 20px; line-height: 1.3; }
+.lb-attendance.lb-tabs-page .lb-tab-card-context { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.lb-attendance.lb-tabs-page .lb-tab-card-context > small { font-size: 12px; }
+.lb-attendance.lb-tabs-page .lb-tab-state { font-size: 13px; }
+.lb-attendance.lb-tabs-page .lb-tab-attention { flex: 1 0 100%; gap: 5px; }
+.lb-attendance.lb-tabs-page .lb-tab-attention .ux-status { font-size: 13px; padding: 4px 8px; }
+.lb-attendance.lb-tabs-page .lb-tab-local-pending { flex: 1 0 100%; padding: 5px 8px; border-radius: 6px; background: #fff0c2; color: #72500d; font-size: 13px; font-weight: 700; }
+.lb-attendance.lb-tabs-page .lb-tab-card .ux-total { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; margin-top: auto; font-size: 14px; }
+.lb-attendance.lb-tabs-page .lb-tab-card .ux-total strong { font-size: 24px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lb-attendance.lb-tabs-page .lb-tab-card-cta { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 12px; border: 1px solid var(--ux-line); border-radius: 9px; font-size: 16px; font-weight: 750; }
+.lb-attendance.lb-tabs-page .lb-tab-card-cta.is-selling { background: var(--ux-gold,#f5be3d); border-color: var(--ux-gold,#f5be3d); }
+.lb-attendance.lb-tabs-page .lb-tab-primary-actions { display: grid; grid-template-columns: repeat(auto-fit,minmax(100px,1fr)); margin: 0; padding: 0 16px 16px; gap: 8px; }
+.lb-attendance.lb-tabs-page .lb-tab-primary-actions .ux-button { min-width: 0; min-height: 48px; padding: 10px; }
+.lb-attendance.lb-tabs-page .lb-tab-details-link::after { content: none; }
+.lb-attendance.lb-tabs-page .lb-tab-details-link:focus-visible { outline: 3px solid #7b5d12; outline-offset: 3px; }
+.lb-attendance.lb-tabs-page .lb-tab-card:has(.lb-tab-details-link:focus-visible) { outline: none; }
+.lb-attendance.lb-tabs-page .ux-pagination { margin-top: 20px; }
+
+/* Details keep every operation in its original permission scope. */
+.lb-attendance.lb-tab-detail .ux-back { margin-bottom: 8px; }
+.lb-attendance.lb-tab-detail .lb-tab-header-actions { margin: 0; }
+.lb-attendance.lb-tab-detail .lb-tab-overview { min-width: 0; }
+.lb-attendance.lb-tab-detail .lb-tab-context { flex-direction: row; align-items: center; flex-wrap: wrap; margin: 0 0 12px; gap: 6px 12px; }
+.lb-attendance.lb-tab-detail .lb-tab-context .lb-tab-attention { flex-direction: row; flex-wrap: wrap; }
+.lb-attendance.lb-tab-detail .ux-summary { grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0; gap: 10px; }
+.lb-attendance.lb-tab-detail .ux-summary > div { min-width: 0; padding: 10px 12px; background: #f6f0e4; border-radius: 9px; }
+.lb-attendance.lb-tab-detail .ux-summary > .ux-total { background: var(--ux-ink); }
+.lb-attendance.lb-tab-detail .ux-summary dt { font-size: 14px; }
+.lb-attendance.lb-tab-detail .ux-summary dd { margin-top: 4px; font-size: clamp(20px,2.2vw,26px); }
+.lb-attendance.lb-tab-detail .lb-tab-primary-actions { position: static; display: flex; gap: 8px; margin: 14px 0 0; padding: 0; border: 0; background: transparent; }
+.lb-attendance.lb-tab-detail .lb-tab-primary-actions .ux-button { flex: 0 1 auto; padding: 10px 14px; font-size: 16px; }
+.lb-attendance.lb-tab-detail .lb-tab-primary-actions > :is(.ux-notice,.lb-customer-identification,.lb-inline-cancel,.lb-close-confirmation) { flex: 1 0 100%; }
+.lb-attendance.lb-tab-detail .lb-tab-sections { display: flex; gap: 4px; margin: 0 0 16px; padding: 4px; border: 1px solid var(--ux-line); border-radius: 12px; background: #f0e9dc; }
+.lb-attendance.lb-tab-detail .lb-tab-sections > button { flex: 1; min-width: 0; min-height: 48px; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ux-muted); font: inherit; font-size: 16px; font-weight: 750; cursor: pointer; }
+.lb-attendance.lb-tab-detail .lb-tab-sections > button[aria-selected="true"] { background: var(--ux-paper); color: var(--ux-ink); box-shadow: 0 1px 4px #17171712; }
+.lb-attendance.lb-tab-detail .lb-tab-section[hidden] { display: none; }
+.lb-attendance.lb-tab-detail .lb-tab-section { min-width: 0; }
+.lb-attendance.lb-tab-detail .ux-consumption-row { align-items: center; gap: 16px; }
+.lb-attendance.lb-tab-detail .ux-consumption-row > div:first-child { min-width: 0; flex: 1; }
+.lb-attendance.lb-tab-detail .ux-consumption-row > div:last-child { min-width: 0; text-align: right; }
+.lb-attendance.lb-tab-detail .ux-consumption-row > div:last-child > strong { display: block; font-size: 20px; white-space: nowrap; }
+.lb-attendance.lb-tab-detail .ux-consumption-row .ux-actions { justify-content: flex-end; }
+.lb-attendance.lb-tab-detail .ux-consumption-row .ux-status { margin: 4px 0; font-size: 13px; }
+.lb-attendance.lb-tab-detail .ux-consumption-row .lb-order-waiting { margin: 4px 0; font-size: 14px; }
+.lb-attendance.lb-tab-detail .lb-tab-payment-actions { margin: 0 0 12px; }
+.lb-attendance.lb-tab-detail .ux-timeline { margin: 12px 0 0; }
+
+/* Payment keeps amount and method choices beside the account context. */
+.lb-attendance.lb-service-payment .ux-receive-page { max-width: none; }
+.lb-attendance.lb-service-payment .lb-receive-layout { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; align-items: start; }
+.lb-attendance.lb-service-payment :is(.lb-receive-form,.lb-receive-account) { min-width: 0; }
+.lb-attendance.lb-service-payment .lb-receive-account { order: -1; }
+.lb-attendance.lb-service-payment .lb-receive-summary .ux-summary { display: grid; grid-template-columns: minmax(0,1fr); gap: 0; }
+.lb-attendance.lb-service-payment .lb-receive-summary .ux-summary > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--ux-line); }
+.lb-attendance.lb-service-payment .lb-receive-summary .ux-summary dt { min-width: 0; font-size: 14px; }
+.lb-attendance.lb-service-payment .lb-receive-summary .ux-summary dd { flex-shrink: 0; margin: 0; font-size: 20px; white-space: nowrap; }
+.lb-attendance.lb-service-payment .lb-receive-summary .ux-summary > .ux-total { padding: 14px; margin-top: 10px; border: 0; }
+.lb-attendance.lb-service-payment .lb-receive-summary .ux-total dd { font-size: 24px; white-space: normal; text-align: right; }
+.lb-attendance.lb-service-payment .lb-receive-summary > .lb-customer-identification { border: 0; border-top: 1px solid var(--ux-line); border-radius: 0; margin: 16px 0 0; padding: 14px 0 0; }
+.lb-attendance.lb-service-payment .lb-receive-summary > .lb-customer-identification h2 { font-size: 16px; }
+.lb-attendance.lb-service-payment .ux-choice-grid.lb-payment-methods { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.lb-attendance.lb-service-payment .ux-choice-grid.lb-payment-portions { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.lb-attendance.lb-service-payment .lb-payment-portions > :last-child { grid-column: 1 / -1; }
+.lb-attendance.lb-service-payment .ux-choice { min-height: 64px; border-radius: 10px; padding: 12px; font-size: 16px; }
+.lb-attendance.lb-service-payment .lb-payment-methods .ux-choice { flex-direction: row; text-align: left; }
+.lb-attendance.lb-service-payment .lb-payment-confirmation { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--ux-line); }
+.lb-attendance.lb-service-payment .lb-payment-confirmation > .ux-button { width: 100%; min-height: 56px; margin-top: 12px; }
+.lb-attendance.lb-service-payment .ux-amount { font-size: 24px; font-variant-numeric: tabular-nums; }
+
+/* Cash counts physical money; terminal declarations stay visibly separate. */
+.lb-attendance.lb-service-cash .lb-cash-workspace { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; align-items: start; }
+.lb-attendance.lb-service-cash .lb-cash-workspace > .ux-panel { min-width: 0; }
+.lb-attendance.lb-service-cash .lb-cash-section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.lb-attendance.lb-service-cash .lb-cash-section-heading h2 { margin: 0; }
+.lb-attendance.lb-service-cash .lb-cash-kind { padding: 6px 10px; border-radius: 7px; background: #f6e8c6; font-size: 13px; font-weight: 700; }
+.lb-attendance.lb-service-cash .lb-cash-summary { grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); gap: 12px; }
+.lb-attendance.lb-service-cash .lb-cash-summary > div { min-width: 0; padding: 14px; border-radius: 10px; background: #f6f0e4; }
+.lb-attendance.lb-service-cash .lb-cash-summary dd { font-size: clamp(22px,2.5vw,30px); }
+.lb-attendance.lb-service-cash .lb-cash-physical .ux-actions { margin-top: 16px; }
+.lb-attendance.lb-service-cash .lb-cash-physical .ux-actions > button { flex: 1 1 140px; }
+.lb-attendance.lb-service-cash .lb-cash-terminal { border-top: 3px solid #b9ad95; }
+.lb-attendance.lb-service-cash .lb-cash-terminal h3 { margin: 0 0 12px; font-size: 20px; }
+.lb-attendance.lb-service-cash .lb-cash-terminal p { font-size: 15px; line-height: 1.5; }
+.lb-attendance.lb-service-cash .lb-cash-operation { max-width: 800px; }
+
+@media (min-width: 40rem) {
+  .lb-attendance.lb-tabs-page .lb-tab-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (min-width: 48rem) {
+  .lb-attendance:is(.lb-tabs-page,.lb-tab-detail,.lb-service-payment,.lb-service-cash) .ux-page { padding: 8px 0 24px; }
+  .lb-attendance.lb-tab-detail .ux-summary { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .lb-attendance.lb-service-cash .lb-cash-workspace { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); }
+}
+@media (min-width: 56rem) {
+  .lb-attendance.lb-tabs-page .lb-tab-list { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .lb-attendance.lb-tabs-page .lb-tabs-search-row { grid-template-columns: minmax(220px,1fr) auto; align-items: center; }
+  .lb-attendance.lb-service-payment .lb-receive-layout { grid-template-columns: minmax(0,1fr) minmax(300px,340px); gap: 20px; }
+  .lb-attendance.lb-service-payment .lb-receive-account { order: initial; }
+  .lb-attendance.lb-service-payment .ux-choice-grid.lb-payment-portions { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .lb-attendance.lb-service-payment .lb-payment-portions > :last-child { grid-column: auto; }
+}
+@media (min-width: 76rem) {
+  .lb-attendance.lb-tabs-page .lb-tab-list { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .lb-attendance.lb-service-payment .lb-receive-layout { grid-template-columns: minmax(0,1fr) minmax(340px,380px); }
+}
+@media (max-width: 47.99rem) {
+  .lb-attendance:is(.lb-tabs-page,.lb-tab-detail,.lb-service-payment,.lb-service-cash) .ux-page { padding-bottom: 110px; }
+  .lb-attendance.lb-tab-detail .lb-tab-header-actions { width: 100%; }
+  .lb-attendance.lb-tab-detail .lb-tab-header-actions .ux-button { flex: 1 1 140px; }
+  .lb-attendance.lb-tab-detail .lb-tab-sections > button { padding: 10px 6px; font-size: 15px; }
+  .lb-attendance.lb-tab-detail .ux-consumption-row > div:last-child { width: 100%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+}
+@media print {
+  .lb-attendance.lb-tab-detail .lb-tab-sections { display: none; }
+  .lb-attendance.lb-tab-detail .lb-tab-section[hidden] { display: block; }
+  .lb-attendance:is(.lb-tabs-page,.lb-tab-detail,.lb-service-payment,.lb-service-cash) .ux-page { padding: 0; }
+}
