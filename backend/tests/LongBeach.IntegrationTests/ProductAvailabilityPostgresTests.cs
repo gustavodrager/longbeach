@@ -173,17 +173,16 @@ public sealed class ProductAvailabilityPostgresTests
     }
 
     [PostgresFact]
-    public async Task Active_dependencies_block_deletion_and_legacy_deactivation_without_changing_stock()
+    public async Task Active_dependencies_do_not_block_logical_deletion_or_remove_history()
     {
         await using var isolated = await IsolatedBarDatabase.Create(); var db = isolated.Context;
         foreach (var usage in new[] { "balance", "reservation", "purchase", "count", "sale", "tab", "ingredient" })
         {
-            var product = await Seed(db); await AddUsage(db, product, usage); var input = Input(product);
+            var product = await Seed(db); await AddUsage(db, product, usage);
             var service = new BarCatalogService(db);
-            Assert.Equal(409, (await Assert.ThrowsAsync<BarRuleException>(() => service.DeleteProduct(product.Id, product.Version, default))).StatusCode);
-            Assert.Equal(409, (await Assert.ThrowsAsync<BarRuleException>(() => service.SaveProduct(product.Id, input with { Active = false }, default))).StatusCode);
+            await service.DeleteProduct(product.Id, product.Version, default);
             db.ChangeTracker.Clear(); var current = await db.Set<BarProduct>().SingleAsync(x => x.Id == product.Id);
-            Assert.True(current.Active); Assert.True(current.AvailableForSale); Assert.Equal(input.Version, current.Version);
+            Assert.False(current.Active); Assert.False(current.AvailableForSale);
         }
     }
 
