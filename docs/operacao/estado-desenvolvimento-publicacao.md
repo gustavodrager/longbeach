@@ -26,16 +26,16 @@ A revisão #78 integrou a exclusão de turmas com histórico (`24ca888`). A revi
 
 ## Publicação concluída
 
-Fonte publicada de API e interface: `00a1ab5b3b872ca284393ccad3f047a73184313b` (PR #86, botão menos para atendentes com devolução ao estoque e histórico).
-Pipeline: https://github.com/gustavodrager/longbeach/actions/runs/44150940896
+Fonte publicada de API e interface: `db4571337292a5eb6c95cf2b8299a53cb70d0684` (PR #101, mensalistas simplificados; PR #102, CI do backend em 4 partes com reaproveitamento na release).
+CI: https://github.com/gustavodrager/longbeach/actions/runs/46673867187 · Release: https://github.com/gustavodrager/longbeach/actions/runs/46675397034
 
-API e frontend publicados e verificados em 17/11/2026 (Brasília), após autorização explícita do proprietário e aprovação de Production. A API foi promovida antes da interface, por digest. O [recibo desta release](release-menos-atendentes-2026-11-17.json) registra os artefatos e as verificações. Os 113 arquivos públicos correspondem ao artefato aprovado. PostgreSQL, Caddy e WhatsApp conservaram seus containers; configurações privadas preservadas. Zero migrations; schema 36 mantido.
+API e frontend publicados e verificados em 01/12/2026 (Brasília), depois da autorização explícita do proprietário e da aprovação de Production. A API foi promovida por digest antes da interface. O acesso à VM usa `gcloud compute ssh --tunnel-through-iap`. Como na release de 30/11, só o `API_IMAGE` do `runtime.env` foi trocado, por decisão do proprietário; o `bootstrap.json` mantém o pin histórico. O [recibo desta release](release-mensalistas-simples-2026-12-01.json) registra os artefatos e as verificações. Os 112 arquivos públicos correspondem ao artefato aprovado. PostgreSQL, Caddy e WhatsApp mantiveram os mesmos containers, e as configurações privadas foram preservadas. Nenhuma migration foi aplicada; schema 36 mantido. A imagem do WhatsApp não foi promovida.
 
-Validação oficial: 736 testes unitários, 753 de integração e 1484 de frontend aprovados, além do gate do WhatsApp. O atendente pode usar apenas a retirada unitária com devolução obrigatória, sem receber supervisão geral. A API está saudável; as rotas privadas e a nova retirada rejeitam acesso anônimo com HTTP 401. Não foram lançados produtos ou pagamentos reais para testar produção; o tablet físico ainda não foi conferido.
+Validação oficial: 793 testes unitários, 795 de integração (em 4 partes) e 1616 de frontend aprovados, além do gate do WhatsApp. A API está saudável. As rotas privadas, inclusive a prévia mensal dos mensalistas, rejeitam acesso anônimo com HTTP 401. Nenhum dado real foi gravado para testar produção, e a interface autenticada não foi conferida.
 
 O environment Production permite `main` e mantém aprovação obrigatória. `release-images.yml` publica imagens OCI; ele **não faz deploy** da VM ou do Firebase. Antes de publicar, reaproveita o CI aprovado na `main` para o mesmo commit; sem esse CI, executa o quality gate completo. A implantação promove os artefatos aprovados por digest. Não confundir sucesso de merge ou build com atualização de produção.
 
-A release anterior, do botão menos com supervisão, está em [release-retirada-toque-2026-11-17.json](release-retirada-toque-2026-11-17.json).
+A release anterior, de exclusão de produtos do estoque (`0c8ce6f`, PR #100, 30/11/2026), tem recibo em `../evidencias/publicacao-exclusao-estoque-2026-11-30/0c8ce6f/` (ainda não copiado para esta pasta). A anterior a ela, do botão menos para atendentes, está em [release-menos-atendentes-2026-11-17.json](release-menos-atendentes-2026-11-17.json).
 
 ## Ferramenta Google Cloud local
 
