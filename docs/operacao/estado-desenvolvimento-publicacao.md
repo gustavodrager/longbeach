@@ -33,7 +33,7 @@ API e frontend publicados e verificados em 17/11/2026 (Brasília), após autoriz
 
 Validação oficial: 736 testes unitários, 753 de integração e 1484 de frontend aprovados, além do gate do WhatsApp. O atendente pode usar apenas a retirada unitária com devolução obrigatória, sem receber supervisão geral. A API está saudável; as rotas privadas e a nova retirada rejeitam acesso anônimo com HTTP 401. Não foram lançados produtos ou pagamentos reais para testar produção; o tablet físico ainda não foi conferido.
 
-O environment Production permite `main` e mantém aprovação obrigatória. `release-images.yml` testa e publica imagens OCI; ele **não faz deploy** da VM ou do Firebase. A implantação promove os artefatos aprovados por digest. Não confundir sucesso de merge ou build com atualização de produção.
+O environment Production permite `main` e mantém aprovação obrigatória. `release-images.yml` publica imagens OCI; ele **não faz deploy** da VM ou do Firebase. Antes de publicar, reaproveita o CI aprovado na `main` para o mesmo commit; sem esse CI, executa o quality gate completo. A implantação promove os artefatos aprovados por digest. Não confundir sucesso de merge ou build com atualização de produção.
 
 A release anterior, do botão menos com supervisão, está em [release-retirada-toque-2026-11-17.json](release-retirada-toque-2026-11-17.json).
 
@@ -51,3 +51,7 @@ O Google Cloud SDK 593.0.0 foi recuperado da distribuição oficial para `../dad
 6. Registrar SHA, run, digests, versão Firebase, validações e limitações. Atualizar este índice para apontar ao recibo final.
 
 Os documentos antigos de Railway, Cloud Run/Cloud SQL e os manifestos de outubro são históricos. Não reaplicar infraestrutura antiga para publicar uma atualização normal.
+
+## CI
+
+O job de backend do `ci.yml` roda em quatro partes paralelas (`matrix.shard`), cada uma com seu próprio PostgreSQL. `.github/scripts/test_shard.py` divide os testes de integração por classe, equilibrando a quantidade de testes; dentro de cada parte eles continuam sequenciais (`DisableTestParallelization`). A parte 1 também roda os testes unitários e as verificações de migrations, auditoria operacional e restauração. A coleta de cobertura foi retirada por não ser consumida.
