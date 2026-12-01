@@ -26,18 +26,11 @@ export const managementNavigation: NavigationGroup[] = [
     { label: 'Agenda', href: '/agenda', kind: 'reservations' }, { label: 'Solicitações', href: '/solicitacoes-clientes', permission: 'portal:manage' }, { label: 'Funcionamento e preços', href: '/agenda/funcionamento', kind: 'courts' },
   ] },
   { label: 'Mensalistas', icon: 'people', href: '/mensalistas', kind: 'rentalGroups' },
-  { label: 'Aulas', icon: 'school', href: '/escola', children: [
-    { label: 'Turmas', href: '/escola', kind: 'classes' },
-  ] },
-  { label: 'Financeiro', icon: 'wallet', href: '/financeiro/despesas', children: [
-    { label: 'Despesas e pagamentos', href: '/financeiro/despesas', kind: 'financeEntries' },
-    { label: 'Recebimentos', href: '/recebimentos', permission: 'finance:read' }, { label: 'Lançamentos gerais', href: '/financeiro', kind: 'financeEntries' }, { label: 'Controle mensal', href: '/financeiro/controle-mensal', owner: true }, { label: 'Histórico', href: '/financeiro/historico', owner: true },
-    { label: 'Notas recebidas', href: '/notas-recebidas', permission: 'fiscal:invoices:manage' },
-  ] },
+  { label: 'Aulas', icon: 'school', href: '/escola', kind: 'classes' },
+  { label: 'Investimentos', icon: 'wallet', href: '/financeiro/investimentos', kind: 'financeEntries' },
   { label: 'Bar', icon: 'bar', href: '/bar', children: barNavigation },
   { label: 'Administração', icon: 'tools', href: '/equipe', children: [
-    { label: 'Equipe', href: '/equipe', kind: 'team', related: [{ label: 'Acesso dos professores', href: '/administracao/professores', staffOwner: true }] }, { label: 'Importações', href: '/importacoes', owner: true }, { label: 'Materiais', href: '/administracao/materiais', kind: 'inventory' },
-    { label: 'Projetos', href: '/projetos', kind: 'projects' }, { label: 'Manutenção', href: '/manutencao', kind: 'maintenance' },
+    { label: 'Equipe', href: '/equipe', kind: 'team', related: [{ label: 'Acesso dos professores', href: '/administracao/professores', staffOwner: true }] },
   ] },
 ]
 export const routeMatches = (path: string, href: string) => path === href || href !== '/' && path.startsWith(href + '/')
