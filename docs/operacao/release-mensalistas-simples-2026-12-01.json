@@ -1,0 +1,66 @@
+{
+  "recorded_at_utc": "2026-12-01T15:32:05.801326+00:00",
+  "source_commit": "db4571337292a5eb6c95cf2b8299a53cb70d0684",
+  "pr": [
+    101,
+    102
+  ],
+  "ci_run": 46673867187,
+  "ci_url": "https://github.com/gustavodrager/longbeach/actions/runs/46673867187",
+  "workflow_run": 46675397034,
+  "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/46675397034",
+  "workflow_conclusion": "success",
+  "workflow_note": "release-images reused the approved main CI for this commit; its quality gate job was skipped by design",
+  "environment_approval": "Production approved by the owner account for this exact main commit following explicit publication authorization",
+  "scope": "Simplified monthly rental groups (mensalistas) and faster sharded backend CI; WhatsApp image not promoted",
+  "tests": {
+    "backend_unit_passed": 793,
+    "backend_integration_passed": 795,
+    "backend_integration_shards": 4,
+    "frontend_passed": 1616,
+    "whatsapp_gate": "success"
+  },
+  "google_project": "parsero-prod-20261022",
+  "vm": "longbeach-economy",
+  "zone": "southamerica-east1-a",
+  "vm_access": "gcloud compute ssh --tunnel-through-iap",
+  "previous_api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:3e754c5dd43f3994d7c4b6a4747233a84e34ff4783802d24a04e95ed085b6889",
+  "api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:d83227331af95c8f7fff0c96edc87d3978e73e5f32ac7623d0c99d383bda25ba",
+  "api_digest": "sha256:d83227331af95c8f7fff0c96edc87d3978e73e5f32ac7623d0c99d383bda25ba",
+  "web_image_digest": "sha256:44214b7a1c919badd9dfbf1f13fd2b57d188aa03f7a4b49db0ebf5940e7e4dd2",
+  "bootstrap_updated": false,
+  "bootstrap_note": "Owner chose to change only runtime.env API_IMAGE, as in the 2026-11-30 release; bootstrap.json keeps its historical pin",
+  "previous_release": {
+    "source": "0c8ce6f0ddc9fb0af4a3f2336ee54ed2998eec3a",
+    "pr": 100,
+    "evidence_relative_to_checkout": "../evidencias/publicacao-exclusao-estoque-2026-11-30/0c8ce6f"
+  },
+  "firebase": {
+    "file_map_sha256": "13ba4d3cd65a5b83f386e2e1066083bb8a4d619cd25120dd6b6eb1aad4749366",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1796139056357000",
+    "run": 46675397034,
+    "source": "db4571337292a5eb6c95cf2b8299a53cb70d0684",
+    "version": "sites/parsero-prod-20261022/versions/f73462b100104798"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/116f658f26b41bdc",
+  "schema_migration_count": 36,
+  "migrations_applied": 0,
+  "preserved_containers": [
+    "postgres",
+    "caddy",
+    "whatsapp-bridge"
+  ],
+  "protected_config_preserved": true,
+  "verification": {
+    "source": "db4571337292a5eb6c95cf2b8299a53cb70d0684",
+    "public_files_verified": 112,
+    "api_readiness": 200,
+    "anonymous_classes": 401,
+    "anonymous_unit_removal": 401,
+    "anonymous_rental_month_preview": 401,
+    "business_writes": 0,
+    "authenticated_ui_verified": false
+  },
+  "pagbank_checkout_in_release": false,
+  "evidence_relative_to_checkout": "../evidencias/publicacao-mensalistas-simples-2026-12-01/db45713"
+}
