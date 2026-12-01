@@ -44,7 +44,7 @@ public sealed partial class BillingService
                 if(kind=="rentalGroups")
                 {
                     var group=Payload(await db.OperationalRecords.SingleAsync(x=>x.Id==source&&x.Kind==kind,ct));
-                    Require(Text(group,"fifthPolicy")=="Incluído"&&Text(group,"status")=="Ativo"&&group["monthlyAmount"]?.GetValue<decimal>()==account.Total,"Assinatura exige grupo ativo com mensalidade fixa e quinto encontro incluído.");
+                    Require(Text(group,"status")=="Ativo"&&group["monthlyAmount"]?.GetValue<decimal>()==account.Total,"Assinatura exige grupo ativo com mensalidade fixa.");
                 }
                 Require(!await db.Set<BillingSubscription>().AnyAsync(x=>x.SourceKind==kind&&x.SourceId==source&&x.State!="CANCELED"&&x.State!="EXPIRED"&&x.State!="Rejected",ct),"Já existe assinatura para esta matrícula ou grupo.");
                 var entries=await db.OperationalRecords.Where(x=>x.Kind=="financeEntries").ToListAsync(ct);

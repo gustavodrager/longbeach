@@ -36,10 +36,9 @@ public sealed class RentalGroupImportPostgresTests
         var rentalPath = $"/api/v1/rentals/groups/{id}/months";
         var month = await Read(await client.GetAsync(rentalPath + "/2026-10/preview"));
         Assert.Empty(month.GetProperty("errors").EnumerateArray()); Assert.Equal(5, month.GetProperty("dates").GetArrayLength());
-        Assert.Equal(JsonValueKind.Null, month.GetProperty("amount").ValueKind); Assert.Equal("", month.GetProperty("dueDate").GetString());
-        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(rentalPath, new { month = "2026-10", groupVersion = 1, createCharge = true })).StatusCode);
-        // Four meetings have a known amount, but an unknown due day must still block billing.
-        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(rentalPath, new { month = "2026-11", groupVersion = 1, createCharge = true })).StatusCode);
+        Assert.Equal(500, month.GetProperty("amount").GetDecimal()); Assert.Equal("", month.GetProperty("dueDate").GetString());
+        // An unknown due day still generates the meetings, but never creates a charge.
+        Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync(rentalPath, new { month = "2026-10", groupVersion = 1, createCharge = true })).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync(rentalPath, new { month = "2026-10", groupVersion = 1, createCharge = false })).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync(path + "/apply", input)).StatusCode);
         var meetings = (await Read(await client.GetAsync("/api/v1/operations/reservations"))).EnumerateArray().Where(row => row.TryGetProperty("rentalGroupId", out var g) && g.GetGuid() == id).ToArray();

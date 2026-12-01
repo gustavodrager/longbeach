@@ -48,7 +48,7 @@ it('salva todos os integrantes e permanece no grupo cadastrado', async()=>{
   expect(rows[0].members.map(m=>m.customerId)).toEqual(['client-Pessoa Um','client-Pessoa Dois'])
   expect(rows[0].monthlyAmount).toBeNull()
 })
-it('conflitos impedem confirmar o mês; mensalidade exige escolha explícita', async()=>{
+it('conflitos impedem confirmar o mês; mensalidade é lançada automaticamente', async()=>{
   let conflict=true
   const fetch=vi.spyOn(globalThis,'fetch').mockImplementation(async(input,init)=>{
     const path=String(input)
@@ -57,13 +57,14 @@ it('conflitos impedem confirmar o mês; mensalidade exige escolha explícita', a
     return json(path.endsWith('/courts')?[court]:path.endsWith('/rentalGroups')?[group]:[])
   })
   start(`/mensalistas/${groupId}`)
-  fireEvent.click(await screen.findByRole('button',{name:'Encontros e presença'}))
+  fireEvent.click(await screen.findByRole('button',{name:'Encontros'}))
   await screen.findByText('Aula ocupa o horário de 09/10.')
   expect(screen.getByRole('button',{name:'Confirmar 2 encontros'})).toBeDisabled()
-  expect(screen.getByRole('checkbox')).not.toBeChecked()
+  expect(screen.getByText('A mensalidade de R$ 500,00 será lançada como pendente.')).toBeInTheDocument()
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   conflict=false; await clients[0].invalidateQueries({queryKey:['rental-preview']})
   await waitFor(()=>expect(screen.getByRole('button',{name:'Confirmar 2 encontros'})).toBeEnabled())
-  fireEvent.click(screen.getByRole('checkbox'));fireEvent.click(screen.getByRole('button',{name:'Confirmar 2 encontros e cobrança'}))
+  fireEvent.click(screen.getByRole('button',{name:'Confirmar 2 encontros'}))
   await screen.findByText('Conflito detectado ao confirmar. Nenhuma reserva criada.')
   expect(fetch.mock.calls.filter(([,init])=>init?.method==='POST').map(([,init])=>JSON.parse(String(init?.body)))).toEqual([{month,groupVersion:1,createCharge:true}])
 })
@@ -105,9 +106,10 @@ it('cadastra grupo sem inventar integrantes, capacidade ou vencimento', async()=
   fireEvent.click(await screen.findByRole('button',{name:'Integrantes'}))
   await screen.findByRole('heading',{name:'Todos da turma'})
   expect(rows[0]).toMatchObject({members:[],organizerId:'',capacity:null,dueDay:null})
-  fireEvent.click(screen.getByRole('button',{name:'Encontros e presença'}))
-  await waitFor(()=>expect(screen.getByRole('checkbox')).toBeDisabled())
-  expect(screen.getByRole('button',{name:'Confirmar 1 encontros'})).toBeEnabled()
+  fireEvent.click(screen.getByRole('button',{name:'Encontros'}))
+  await waitFor(()=>expect(screen.getByRole('button',{name:'Confirmar 1 encontros'})).toBeEnabled())
+  expect(screen.getByText(/A mensalidade não será lançada agora/)).toBeInTheDocument()
+  expect(rows[0]).toMatchObject({fifthPolicy:'Incluído',extraAmount:null})
 })
 
 it('combina busca, situação e dia e preserva os filtros ao voltar da ficha', async()=>{
@@ -202,7 +204,7 @@ it('corrige integrante e função na própria ficha preservando os integrantes d
 it('mantém a edição após falha e salva encontro sem modificar vínculo ou mensalidade',async()=>{
   const fixture=editableFixture()
   start(`/mensalistas/${groupId}`)
-  fireEvent.click(await screen.findByRole('button',{name:'Encontros e presença'}))
+  fireEvent.click(await screen.findByRole('button',{name:'Encontros'}))
   fireEvent.click(screen.getByRole('button',{name:'Editar encontro'}))
   fireEvent.change(screen.getByLabelText('Início do encontro'),{target:{value:'19:00'}})
   fixture.fail(true)
@@ -216,23 +218,51 @@ it('mantém a edição após falha e salva encontro sem modificar vínculo ou me
   expect(fixture.saved[0]).toMatchObject({kind:'reservations',body:{version:4,startTime:'19:00',rentalGroupId:groupId,rentalMonth:month,amount:0}})
   expect(fixture.tables.financeEntries[0].amount).toBe(500)
 })
-it('exige confirmação manual de recebimento e invalida ao alterar o valor',async()=>{
+it('marca a mensalidade como paga com forma de pagamento simples',async()=>{
   const fixture=editableFixture()
   start(`/mensalistas/${groupId}`)
   fireEvent.click(await screen.findByRole('button',{name:'Financeiro'}))
-  fireEvent.click(screen.getByRole('button',{name:'Editar mensalidade / registrar recebimento'}))
-  fireEvent.change(screen.getByLabelText('Situação da mensalidade'),{target:{value:'Pago'}})
-  expect(screen.getByRole('button',{name:'Salvar mensalidade'})).toBeDisabled()
-  fireEvent.click(screen.getByRole('checkbox'))
-  fireEvent.change(screen.getByLabelText('Valor deste mês (R$)'),{target:{value:'525'}})
-  expect(screen.getByRole('checkbox')).not.toBeChecked()
-  fireEvent.click(screen.getByRole('checkbox'))
-  fireEvent.click(screen.getByRole('button',{name:'Salvar mensalidade'}))
-  await screen.findByText(/Recebimento preservado/)
+  fireEvent.click(screen.getByRole('button',{name:'Marcar como pago'}))
+  expect(screen.getByLabelText('Data do pagamento')).toHaveValue(today())
+  fireEvent.change(screen.getByLabelText('Forma de pagamento'),{target:{value:'PixC6'}})
+  fireEvent.click(screen.getByRole('button',{name:'Confirmar pagamento'}))
+  await screen.findByText(/Pago em .* · Pix · C6/)
   expect(fixture.saved).toHaveLength(1)
-  expect(fixture.saved[0]).toMatchObject({kind:'financeEntries',body:{version:3,amount:525,status:'Pago',sourceId:'test-month',sourceKind:'rentalMonths',month,businessUnitId:'quadra'}})
+  expect(fixture.saved[0]).toMatchObject({kind:'financeEntries',body:{amount:500,status:'Pago',paidDate:today(),receiptSource:'CourtPix',receivingAccount:'C6',sourceId:'test-month',sourceKind:'rentalMonths',month,businessUnitId:'quadra'}})
   expect(fixture.tables.rentalGroups[0].monthlyAmount).toBe(500)
-  expect(screen.queryByRole('button',{name:'Editar mensalidade / registrar recebimento'})).not.toBeInTheDocument()
+  expect(screen.queryByRole('button',{name:'Marcar como pago'})).not.toBeInTheDocument()
+})
+it('pagamento em dinheiro não exige conta de recebimento',async()=>{
+  const fixture=editableFixture()
+  start(`/mensalistas/${groupId}`)
+  fireEvent.click(await screen.findByRole('button',{name:'Financeiro'}))
+  fireEvent.click(screen.getByRole('button',{name:'Marcar como pago'}))
+  fireEvent.change(screen.getByLabelText('Forma de pagamento'),{target:{value:'Outro'}})
+  fireEvent.click(screen.getByRole('button',{name:'Confirmar pagamento'}))
+  await screen.findByText(/Pago em .* · Dinheiro ou outra forma/)
+  expect(fixture.saved[0]).toMatchObject({kind:'financeEntries',body:{status:'Pago',receiptSource:null,receivingAccount:null}})
+})
+it('lista mostra mensalidade pendente',async()=>{
+  editableFixture()
+  start('/mensalistas')
+  expect(await screen.findByText(/ pendente$/)).toHaveClass('rental-payment-pending')
+})
+it('lista mostra mês pago',async()=>{
+  const fixture=editableFixture()
+  fixture.tables.financeEntries[0]={...fixture.tables.financeEntries[0],status:'Pago',paidDate:today()}
+  start('/mensalistas')
+  expect(await screen.findByText(/ pago$/)).toHaveClass('rental-payment-paid')
+})
+it('edita valor e vencimento da mensalidade pendente sem alterar o acordo',async()=>{
+  const fixture=editableFixture()
+  start(`/mensalistas/${groupId}`)
+  fireEvent.click(await screen.findByRole('button',{name:'Financeiro'}))
+  fireEvent.click(screen.getByRole('button',{name:'Editar valor ou vencimento'}))
+  fireEvent.change(screen.getByLabelText('Valor (R$)'),{target:{value:'525'}})
+  fireEvent.click(screen.getByRole('button',{name:'Salvar mensalidade'}))
+  await waitFor(()=>expect(fixture.saved).toHaveLength(1))
+  expect(fixture.saved[0]).toMatchObject({kind:'financeEntries',body:{amount:525,status:'Pendente'}})
+  expect(fixture.tables.rentalGroups[0].monthlyAmount).toBe(500)
 })
 it('não oferece edição com permissão somente de leitura',async()=>{
   editableFixture()
@@ -242,27 +272,13 @@ it('não oferece edição com permissão somente de leitura',async()=>{
   fireEvent.click(screen.getByRole('button',{name:'Integrantes'}))
   expect(screen.queryByRole('button',{name:'Editar integrante'})).not.toBeInTheDocument()
 })
-it('marca presenças independentes sem duplicar cliques durante rede lenta',async()=>{
-  const fixture=editableFixture()
-  const original=vi.mocked(globalThis.fetch).getMockImplementation()!
-  let release: (()=>void) | undefined
-  const gate=new Promise<void>(resolve=>{release=resolve})
-  let writes=0
-  vi.spyOn(globalThis,'fetch').mockImplementation(async(input,init)=>{
-    if(init?.method==='PUT' && String(input).includes('/rentalAttendances/')){writes++;await gate}
-    return original(input,init)
-  })
+it('não oferece presença nem vínculo de comandas do bar',async()=>{
+  editableFixture()
   start(`/mensalistas/${groupId}`)
-  fireEvent.click(await screen.findByRole('button',{name:'Encontros e presença'}))
-  const buttons=screen.getAllByRole('button',{name:'Presente'})
-  fireEvent.click(buttons[0]);fireEvent.click(buttons[0])
-  expect(buttons[0]).toBeDisabled()
-  expect(buttons[1]).toBeEnabled()
-  fireEvent.click(buttons[1])
-  expect(writes).toBe(2)
-  release!()
-  await waitFor(()=>expect(fixture.saved.filter(x=>x.kind==='rentalAttendances')).toHaveLength(2))
-  await waitFor(()=>expect(buttons[0]).toHaveAttribute('aria-pressed','true'))
+  fireEvent.click(await screen.findByRole('button',{name:'Encontros'}))
+  expect(screen.queryByRole('heading',{name:'Presença no encontro'})).not.toBeInTheDocument()
+  expect(screen.queryByRole('button',{name:'Presente'})).not.toBeInTheDocument()
+  expect(screen.queryByRole('button',{name:'Bar'})).not.toBeInTheDocument()
 })
 it('mantém um único editor aberto e protege cancelamento com alterações',async()=>{
   editableFixture()

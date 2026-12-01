@@ -17,13 +17,10 @@ public static class RentalGroupsEndpoints
         }));
         groups.MapPost("/months", async (Guid groupId, RentalMonthInput input, IRentalGroups service, HttpContext http, CancellationToken ct) => await Guard(async () =>
         {
-            if (input.CreateCharge && !Finance(http, true)) return Results.Forbid();
-            var saved = await service.Generate(groupId, input, ct);
+            // The monthly charge is created automatically whenever the user may write finance entries.
+            var saved = await service.Generate(groupId, input with { CreateCharge = Finance(http, true) }, ct);
             return Results.Content(OperationalRecordAccess.VisiblePayload(saved.GetRawText(), "rentalMonths", Finance(http, false)), "application/json");
         })).RequireAuthorization(Access(SystemPermissions.ProjectsWrite));
-        groups.MapGet("/bar", async (Guid groupId, string month, IRentalGroups service, CancellationToken ct) => await Guard(async () => Results.Ok(await service.Bar(groupId, month, ct)))).RequireAuthorization(Access(SystemPermissions.BarFinanceRead));
-        groups.MapPut("/bar/{tabId:guid}", async (Guid groupId, Guid tabId, RentalBarLinkInput input, IRentalGroups service, CancellationToken ct) => await Guard(async () => { await service.LinkBar(groupId, tabId, input, ct); return Results.NoContent(); })).RequireAuthorization(Access(SystemPermissions.ProjectsWrite, SystemPermissions.BarSalesOperate));
-        groups.MapDelete("/bar/{tabId:guid}", async (Guid groupId, Guid tabId, int version, IRentalGroups service, CancellationToken ct) => await Guard(async () => { await service.UnlinkBar(groupId, tabId, version, ct); return Results.NoContent(); })).RequireAuthorization(Access(SystemPermissions.ProjectsWrite, SystemPermissions.BarSalesOperate));
         return endpoints;
     }
     private static AuthorizationPolicy Access(params string[] permissions) => new AuthorizationPolicyBuilder().RequireAuthenticatedUser().RequireAssertion(context =>
