@@ -84,7 +84,6 @@ public sealed partial class BarCatalogService(LongBeachDbContext db) : IBarCatal
             if ((BarRules.Text(input.SaleUnit, 20, "Unidade de venda") != product.SaleUnit || input.ControlsStock != product.ControlsStock)
                 && await HasStockHistory(product.Id, ct))
                 throw new BarRuleException("Produto com saldo, histórico ou operações vinculadas: preserve a unidade e o controle de estoque. Cadastre outro produto para mudar essas regras.");
-            if (product.Active && !input.Active) await EnsureCanArchive(product.Id, ct);
             product.Change(input.Name, input.ShortName, categoryId, input.SaleUnit, input.PurchaseUnit,
                 input.ConversionFactor, input.SalePrice, input.AverageCost, input.MinimumStock, input.ControlsStock, input.Favorite, input.DisplayOrder, input.Active);
         }

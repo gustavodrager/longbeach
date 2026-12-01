@@ -6,9 +6,11 @@
 
 ## Proteção do Bar
 
-Uma unidade-base ou a opção de controlar estoque não pode reinterpretar um produto já utilizado. O catálogo verifica saldo/reserva, movimentos, inventários, compras, vendas, comandas e receitas, incluindo uso pendente no mesmo contexto. Nome, preço e demais metadados continuam editáveis; produto nunca utilizado pode ser corrigido.
+Uma unidade-base ou a opção de controlar estoque não pode reinterpretar um produto já utilizado. Para essas mudanças, o catálogo verifica saldo/reserva, movimentos, inventários, compras, vendas, comandas e receitas, incluindo uso pendente no mesmo contexto. Nome, preço e demais metadados continuam editáveis; produto nunca utilizado pode ser corrigido.
 
-A verificação participa da mesma serialização dos escritores de primeiro uso. Edições do catálogo, criação de compra/venda e movimentações que faltavam passam a usar transações Serializable; comandas, receitas, contagens e ajustes já usavam esse isolamento. Snapshots de produtos consultam valores atuais dentro da transação. Um contexto reutilizado recarrega o produto inalterado e recusa descartar edições pendentes. Conflitos exigem nova conferência pelo cliente, preservando os contratos de erro existentes.
+Atualização posterior (30/11/2026): a exclusão do produto continua sendo lógica, mas deixou de exigir a ausência de saldo, reserva, movimentos, inventários, compras, vendas, comandas ou receitas. O produto é apenas arquivado (`Active=false` e `AvailableForSale=false`); relacionamentos, reservas, comprovantes e histórico permanecem no banco. A reserva usada pelo checkout continua existindo para concluir ou cancelar pagamentos em andamento; ela não bloqueia mais o arquivamento.
+
+A verificação de unidade/controle participa da mesma serialização dos escritores de primeiro uso. Edições do catálogo, criação de compra/venda e movimentações que faltavam passam a usar transações Serializable; comandas, receitas, contagens e ajustes já usavam esse isolamento. Snapshots de produtos consultam valores atuais dentro da transação. Um contexto reutilizado recarrega o produto inalterado e recusa descartar edições pendentes. Conflitos exigem nova conferência pelo cliente, preservando os contratos de erro existentes.
 
 Criação de produto mantém a trava e a visão ReadCommitted para a categoria padrão. Código automático, edição conjunta produto/estoque, histórico e inventários atuais foram preservados. O endpoint alternativo antigo de ajuste rápido não foi reintroduzido. Esta proteção não altera schema.
 

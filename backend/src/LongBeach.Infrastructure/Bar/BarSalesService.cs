@@ -86,8 +86,9 @@ public sealed class BarSalesService(LongBeachDbContext db, IPaymentGateway? gate
         var stock = new BarStockService(db);
         foreach (var item in sale.Items)
         {
-            var product = await db.Set<BarProduct>().SingleAsync(x=>x.Id==item.ProductId,ct);
-            if (!product.Active) throw new BarRuleException("Produto desativado desde a criação da venda.");
+            await db.Set<BarProduct>().SingleAsync(x=>x.Id==item.ProductId,ct);
+            // Settlement uses the immutable sale item snapshot. Archiving the
+            // catalog product must not make an existing draft unpayable.
             if (!item.ControlsStock) continue;
             db.Add(new StockMovement(await stock.Balance(item.ProductId,sale.LocationId,ct),-item.Quantity,item.UnitCost,kind,sale.Reason ?? "Venda paga",sale.Id,actor));
         }

@@ -30,7 +30,9 @@ public sealed class BarPaymentsService(LongBeachDbContext db,IPaymentGateway gat
                 var session=await db.Set<CashSession>().SingleAsync(x=>x.Id==sale.SessionId,ct);session.EnsureOpen();sale.AwaitPayment();
                 payment=new BarPayment(saleId,sale.Total,"Pix",input.OperationId,actor);payment.Pending(time.GetUtcNow().AddMinutes(10));db.Add(payment);
                 var stock=new BarStockService(db);
-                foreach(var item in sale.Items){if(!await db.Set<BarProduct>().AnyAsync(x=>x.Id==item.ProductId&&x.Active,ct))throw new BarRuleException("Produto desativado desde a criação da venda.");if(!item.ControlsStock)continue;var balance=await stock.Balance(item.ProductId,sale.LocationId,ct);balance.ReserveForSale(item.Quantity);db.Add(new StockReservation(saleId,item.ProductId,sale.LocationId,item.Quantity));}
+                // Payment starts from the immutable sale snapshot. Archiving a
+                // catalog product must not strand an existing sale.
+                foreach(var item in sale.Items){if(!await db.Set<BarProduct>().AnyAsync(x=>x.Id==item.ProductId,ct))throw new BarRuleException("Produto não encontrado para a venda.");if(!item.ControlsStock)continue;var balance=await stock.Balance(item.ProductId,sale.LocationId,ct);balance.ReserveForSale(item.Quantity);db.Add(new StockReservation(saleId,item.ProductId,sale.LocationId,item.Quantity));}
                 await db.SaveChangesAsync(ct);
             }
             await tx.CommitAsync(ct);

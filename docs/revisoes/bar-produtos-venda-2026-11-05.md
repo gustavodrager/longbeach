@@ -2,7 +2,9 @@
 
 O cadastro e a edição de cada produto passam a ter **Disponível para venda**, marcado inicialmente. Desmarcar retira o produto das opções de venda do atendimento e do pedido pelo QR Code. O produto permanece no cadastro e pode continuar como ingrediente de uma ficha técnica. A lista identifica **Fora da venda**.
 
-Ao editar, a ação **Excluir produto** pede uma confirmação curta. A exclusão retira o produto do cadastro ativo, preservando vendas, movimentações e versões de receitas. O sistema recusa a exclusão enquanto houver saldo ou reserva de estoque, compra ou inventário pendente, atendimento aberto ou uso como ingrediente de uma receita ativa. A mensagem informa o que precisa ser resolvido; nenhuma pendência é cancelada automaticamente.
+Atualização posterior (30/11/2026): o arquivamento pelo botão **Excluir produto** passou a ser permitido mesmo quando há saldo, reserva, compra ou operação vinculada. A exclusão continua lógica: o produto sai dos catálogos ativos, mas seus registros, movimentações, reservas e históricos permanecem para permitir a conclusão ou o cancelamento de operações já iniciadas. A reserva do checkout não foi removida; deixou de ser uma condição para arquivar.
+
+Na revisão original, a ação **Excluir produto** pedia uma confirmação curta e recusava a exclusão enquanto houvesse saldo ou reserva de estoque, compra ou inventário pendente, atendimento aberto ou uso como ingrediente de uma receita ativa. A regra posterior acima substituiu essas recusas; nenhuma pendência é cancelada automaticamente.
 
 ## Salvar a venda
 
