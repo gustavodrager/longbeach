@@ -46,16 +46,6 @@ public static class RentalGroupRules
         if (old.ValueKind != JsonValueKind.Undefined && Members(old).Any(m => !members.Any(n => Id(n) == Id(m)))) return "Preserve o histórico dos integrantes: marque como inativo em vez de remover.";
         return null;
     }
-    public static string? ValidateAttendance(JsonElement body, IReadOnlyDictionary<string, JsonElement[]> records, DateOnly today)
-    {
-        var reservation = records.GetValueOrDefault("reservations", []).FirstOrDefault(r => Id(r) == Id(body, "reservationId"));
-        if (reservation.ValueKind == JsonValueKind.Undefined || Id(reservation, "rentalGroupId") != Id(body, "rentalGroupId") || Id(body, "rentalGroupId") == Guid.Empty || Text(reservation, "status") is "Cancelada" or "Bloqueio") return "Escolha um encontro válido do grupo.";
-        if (DateOnly.ParseExact(Text(reservation, "date"), "yyyy-MM-dd") > today) return "Registre presença apenas no dia do encontro ou depois dele.";
-        var group = records.GetValueOrDefault("rentalGroups", []).FirstOrDefault(g => Id(g) == Id(body, "rentalGroupId"));
-        if (group.ValueKind == JsonValueKind.Undefined || !Members(group).Any(m => Id(m) == Id(body, "memberId")) || Text(body, "status") is not ("Presente" or "Ausente" or "Não informado")) return "Confira o integrante e a presença.";
-        if (records.GetValueOrDefault("rentalAttendances", []).Any(p => Id(p) != Id(body) && Id(p, "reservationId") == Id(body, "reservationId") && Id(p, "memberId") == Id(body, "memberId"))) return "Este integrante já tem uma presença neste encontro. Edite o registro existente.";
-        return null;
-    }
     public static string[] Dates(JsonElement group, string month)
     {
         if (!Month(month, out var first)) throw new RentalRuleException("Informe a competência no formato ano-mês.");

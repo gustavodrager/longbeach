@@ -62,7 +62,7 @@ public static class OperationalValidation
         switch (kind)
         {
             case "rentalGroups": return RentalGroupRules.ValidateGroup(body, records);
-            case "rentalAttendances": return RentalGroupRules.ValidateAttendance(body, records, today);
+            case "rentalAttendances": return "A presença dos mensalistas não é mais registrada.";
             case "rentalMonths": return "Gere a competência pela área de mensalistas.";
             case "students":
                 if (!Money(body, "monthlyAmount")) return "Confira o valor da mensalidade.";

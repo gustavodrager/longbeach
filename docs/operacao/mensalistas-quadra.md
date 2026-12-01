@@ -6,11 +6,21 @@ A área `/mensalistas` guarda o grupo como um acordo contínuo, com todos os int
 
 1. Cadastre o acordo e os integrantes conhecidos. Uma turma pode começar incompleta e receber os demais nomes depois. A quantidade prevista comporta até 50 pessoas, sem obrigar mínimo de quatro.
 2. Abra a competência e revise todas as datas. O cadastro do acordo, sozinho, não ocupa a agenda; a confirmação gera os encontros do mês inteiro, respeitando a vigência e o funcionamento da quadra.
-3. A validação consulta aulas, bloqueios e reservas da mesma quadra. Um conflito em qualquer data impede todo o lote. O quinto encontro pode ter horário reservado com acordo financeiro pendente; o total da competência fica a combinar até a definição. Cobrança automática exige total conhecido e vencimento confirmado. Valores desconhecidos permanecem `null`/“A combinar”. Não há rateio automático em mês parcial. Vencimentos no dia 29–31 usam o último dia disponível em meses mais curtos.
-4. A caixa “Gerar também uma cobrança pendente” é opcional e começa desmarcada. Cria um único lançamento `Receber`/`Locações`, pendente, referenciado à competência. Sem essa opção, a cobrança pode ser cadastrada depois no financeiro, com origem, competência e vencimento preenchidos. Nada confirma pagamento automaticamente.
+3. A validação consulta aulas, bloqueios e reservas da mesma quadra. Um conflito em qualquer data impede todo o lote. A mensalidade é a mesma em meses com quatro ou cinco encontros; as políticas antigas de quinto encontro (“A confirmar” e “Extra”) permanecem gravadas nos cadastros, mas não alteram mais o valor. Não há rateio automático em mês parcial. Vencimentos no dia 29–31 usam o último dia disponível em meses mais curtos.
+4. Ao confirmar os encontros, a mensalidade é lançada automaticamente como um único lançamento `Receber`/`Locações`, pendente, referenciado à competência — desde que o grupo tenha valor maior que zero, vencimento definido e o usuário tenha permissão de escrita no financeiro. Sem valor, vencimento ou permissão, os encontros são gerados sem mensalidade, que pode ser lançada depois na aba Financeiro. Nada confirma pagamento automaticamente.
 5. Os encontros entram na agenda com referência imutável ao grupo/mês e valor individual zero, apresentado como incluído no acordo mensal. A mensalidade fica exclusivamente no financeiro; é vedada uma cobrança vinculada à reserva individual de mensalista. Cancelamentos/remarcações se fazem na reserva e não recalculam a cobrança automaticamente. Pausar/encerrar/editar o acordo afeta gerações futuras; encontros e cobranças existentes são preservados.
-6. Registre presença por encontro e integrante, a partir do dia correspondente. “Não informado” não conta como falta. O mês guarda os nomes dos integrantes ativos na geração; novos integrantes atuais também podem receber presença.
-7. No bar, abra comandas no atendimento existente, depois vincule cada comanda ao encontro e, opcionalmente, a um integrante. Uma comanda só possui um vínculo ativo. É possível corrigir ou desvincular sem alterar consumos/pagamentos. Consumo usa itens aceitos/entregues menos ajustes; recebido usa pagamentos aprovados menos estornos; saldo é calculado por comanda. Os totais são da competência do encontro, independentemente da data em que o pagamento entrou. Isso é análise do grupo, não fluxo de caixa diário, receita adicional ou lucro. Nenhum acesso de cliente é compartilhado com a turma.
+6. Na aba Financeiro, a mensalidade do mês mostra valor, vencimento e situação. **Marcar como pago** registra a data e a forma de pagamento (Pix PagBank, Pix C6 ou dinheiro/outra), gravadas nos campos existentes `receiptSource`/`receivingAccount`. Mensalidade pendente pode ter valor e vencimento corrigidos. A lista de Mensalistas indica se o mês selecionado está pago ou pendente.
+7. Presença por integrante e vínculo de comandas do bar não fazem mais parte do módulo (ver “Simplificação — 01/12/2026”).
+
+## Simplificação — 01/12/2026
+
+Por decisão do proprietário, o controle de mensalistas foi simplificado:
+
+- **Presença:** a seção de presença foi retirada da ficha. Novos registros `rentalAttendances` são recusados pela API; os registros existentes permanecem gravados, sem exclusão.
+- **Bar:** a aba Bar e as rotas `GET/PUT/DELETE /api/v1/rentals/groups/{id}/bar` foram retiradas. Comandas de mensalistas seguem o atendimento comum do Bar. Os vínculos `rentalBarLinks` existentes permanecem gravados e continuam sendo lidos pela conciliação de clientes.
+- **Financeiro:** quinto encontro sempre incluído, mensalidade lançada automaticamente ao confirmar o mês e registro de pagamento com forma de pagamento simples. A assinatura recorrente de grupos deixou de exigir a política “Incluído”.
+
+Sem migrations, sem alteração de schema e sem exclusão de dados. Rollback: reverter API e web ao incremento anterior; os dados novos (mensalidades lançadas automaticamente) continuam válidos no financeiro.
 
 ## Persistência e integridade
 

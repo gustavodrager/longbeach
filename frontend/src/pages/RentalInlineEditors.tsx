@@ -9,7 +9,6 @@ import type { RentalGroup, RentalMember, RentalMonth } from '../features/arena/r
 import { weekDays } from '../features/arena/rentals'
 import { RentalMusicPreferences } from '../features/arena/RentalMusicPreferences'
 import { allocationChoice, allocationFields } from '../features/finance/businessUnits'
-import { ReceiptSourceFields } from '../features/finance/ReceiptSourceFields'
 import { DetailList, Feedback, Field, Group, Notes, SaveRow, Status, currency, displayDate, today, useSave } from './arenaUi'
 
 const RentalEditingContext = createContext<{active: string; setActive: Dispatch<SetStateAction<string>>}>({active: '', setActive: () => {}})
@@ -58,52 +57,53 @@ export function MeetingInline({ meeting }: { meeting: Reservation }) {
   </article>
 }
 
-export function AttendanceRow({member, meeting, groupId}: {member: Pick<RentalMember,'id'|'name'>; meeting: Reservation; groupId: string}) {
-  const data = useOperations()
-  const save = useSave()
-  const pending = useRef(false)
-  const {active} = useRentalEditing()
-  const presence = data.rentalAttendances.find(p => p.reservationId === meeting.id && p.memberId === member.id)
-  return <div className="rental-attendance"><strong>{member.name}</strong><div className="rental-card-actions" aria-label={`Presença de ${member.name}`}>
-    {(['Presente','Ausente','Não informado'] as const).map(status => <button key={status} type="button" aria-pressed={(presence?.status ?? 'Não informado') === status} className="secondary-link" disabled={Boolean(active) || save.busy || !data.canWrite('rentalAttendances') || meeting.date > today() || meeting.status === 'Cancelada'} onClick={async () => {
-      if (pending.current || presence?.status === status) return
-      pending.current = true
-      try { await save.run(() => data.saveRentalAttendance({...presence, name:`${member.name} · ${meeting.date}`,rentalGroupId:groupId,reservationId:meeting.id,memberId:member.id,status},presence?.id), 'Presença salva.') } finally { pending.current = false }
-    }}>{status}</button>)}
-  </div><Feedback action={save} /></div>
+type PaymentMethod = 'PixPagBank' | 'PixC6' | 'Outro'
+const paymentMethods: { value: PaymentMethod; label: string }[] = [
+  { value: 'PixPagBank', label: 'Pix · PagBank' }, { value: 'PixC6', label: 'Pix · C6' }, { value: 'Outro', label: 'Dinheiro ou outra forma' },
+]
+function paymentMethodLabel(entry: FinanceEntry) {
+  return entry.receiptSource === 'CourtPix' ? `Pix · ${entry.receivingAccount ?? 'conta não informada'}` : 'Dinheiro ou outra forma'
+}
+function receiptFor(method: PaymentMethod): Pick<FinanceEntry, 'receiptSource' | 'receivingAccount'> {
+  return method === 'Outro' ? { receiptSource: null, receivingAccount: null } : { receiptSource: 'CourtPix', receivingAccount: method === 'PixPagBank' ? 'PagBank' : 'C6' }
 }
 
 export function MonthlyCharge({month, entry}: {month: RentalMonth; entry?: FinanceEntry}) {
   const data = useOperations()
   const save = useSave()
-  const [draft, setDraft] = useInlineDraft<FinanceEntry>()
+  const [draft, setDraft] = useInlineDraft<{ mode: 'pay' | 'edit'; entry: FinanceEntry; method: PaymentMethod }>()
   const {active} = useRentalEditing()
-  const [confirmed, setConfirmed] = useState(false)
   const id = useRef(crypto.randomUUID())
-  function begin() {
-    setConfirmed(false)
-    setDraft(entry ?? {id:id.current,name:`Mensalista · ${month.name}`,direction:'Receber',origin:'Locações',amount:month.amount ?? 0,dueDate:month.dueDate,status:'Pendente',paidDate:'',notes:'',sourceKind:'rentalMonths',sourceId:month.id,month:month.month})
+  const canWrite = data.canWrite('financeEntries')
+  const blank = (): FinanceEntry => ({id:id.current,name:`Mensalista · ${month.name}`,direction:'Receber',origin:'Locações',amount:month.amount ?? 0,dueDate:month.dueDate,status:'Pendente',paidDate:'',notes:'',sourceKind:'rentalMonths',sourceId:month.id,month:month.month})
+  async function submit() {
+    if (!draft) return
+    const row: FinanceEntry = draft.mode === 'pay'
+      ? { ...draft.entry, status: 'Pago', paidDate: draft.entry.paidDate || today(), ...receiptFor(draft.method), ...allocationFields('quadra') }
+      : { ...draft.entry, ...allocationFields(allocationChoice(draft.entry.origin, draft.entry)) }
+    if (await save.run(() => data.saveFinanceEntry(row, row.id), draft.mode === 'pay' ? 'Pagamento registrado.' : 'Mensalidade salva.')) setDraft(null)
   }
   return <div className="rental-inline-record">
-    {entry ? <DetailList items={[["Cobrança deste mês",currency(entry.amount)],["Situação",entry.status],["Vencimento",displayDate(entry.dueDate)],["A receber",currency(entry.status === 'Pendente' ? entry.amount : 0)]]} /> : <p>Sem cobrança ativa neste mês.</p>}
+    {entry ? <DetailList items={[["Mensalidade",currency(entry.amount)],["Vencimento",displayDate(entry.dueDate)],["Situação",entry.status === 'Pago' ? `Pago em ${displayDate(entry.paidDate)} · ${paymentMethodLabel(entry)}` : entry.status]]} /> : <p>Mensalidade deste mês ainda não lançada. Defina valor e vencimento no acordo para que ela seja lançada ao confirmar os encontros, ou lance agora.</p>}
     <Feedback action={save} />
-    {draft ? <InlineFormGuard busy={save.busy} onCancel={() => setDraft(null)}><form className="operation-form" onSubmit={async event => {
-      event.preventDefault()
-      if (draft.status === 'Pago' && !confirmed) return
-      if (await save.run(() => data.saveFinanceEntry({...draft,...allocationFields(allocationChoice(draft.origin,draft))},draft.id), 'Mensalidade salva.')) setDraft(null)
-    }}><fieldset disabled={save.busy}><p>Alteração somente na cobrança de {formatMonth(month.month)}. O acordo dos próximos meses permanece igual.</p><Group title="Cobrança do mês">
-      <Field label="Descrição da mensalidade" value={draft.name} required onChange={name => setDraft({...draft,name})} />
-      <Field label="Valor deste mês (R$)" type="money" min={0.01} step="0.01" required value={draft.amount} onChange={v => {setDraft({...draft,amount:Number(v)});setConfirmed(false)}} />
-      <Field label="Vencimento deste mês" type="date" required value={draft.dueDate} onChange={dueDate => setDraft({...draft,dueDate})} />
-      <Field label="Situação da mensalidade" value={draft.status} options={['Pendente','Pago','Cancelado']} onChange={v => {setDraft({...draft,status:v as FinanceEntry['status'],paidDate:v==='Pago'?(draft.paidDate || today()):''});setConfirmed(false)}} />
-      {draft.status === 'Pago' && <><Field label="Data do recebimento" type="date" required value={draft.paidDate} onChange={paidDate => {setDraft({...draft,paidDate});setConfirmed(false)}} /><ReceiptSourceFields origin={draft.origin} value={draft} onChange={value => {setDraft({...draft,...value});setConfirmed(false)}} /><label className="rental-checkbox"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />Confirmo que recebi {currency(draft.amount)}. Esta é uma confirmação manual.</label></>}
-      <Notes value={draft.notes} onChange={notes => setDraft({...draft,notes})} />
-    </Group><SaveRow label="Salvar mensalidade" busy={save.busy} disabled={draft.status==='Pago'&&!confirmed} onCancel={() => setDraft(null)} /></fieldset></form></InlineFormGuard> : data.canWrite('financeEntries') && (entry?.status !== 'Pago') ? <button className="secondary-link" disabled={Boolean(active)} onClick={begin}>{entry ? 'Editar mensalidade / registrar recebimento' : 'Registrar mensalidade'}</button> : entry?.status === 'Pago' ? <p>Recebimento preservado. <Link to={`/financeiro/${entry.id}`}>Consultar registro financeiro</Link></p> : null}
+    {draft ? <InlineFormGuard busy={save.busy} onCancel={() => setDraft(null)}><form className="operation-form" onSubmit={event => { event.preventDefault(); void submit() }}><fieldset disabled={save.busy}>
+      {draft.mode === 'pay' ? <Group title={`Pagamento de ${formatMonth(month.month)}`}>
+        <p>Valor: <strong>{currency(draft.entry.amount)}</strong></p>
+        <Field label="Data do pagamento" type="date" required value={draft.entry.paidDate || today()} onChange={paidDate => setDraft({...draft, entry: {...draft.entry, paidDate}})} />
+        <Field label="Forma de pagamento" value={draft.method} options={paymentMethods} onChange={method => setDraft({...draft, method: method as PaymentMethod})} />
+      </Group> : <Group title={`Mensalidade de ${formatMonth(month.month)}`}>
+        <Field label="Valor (R$)" type="money" min={0.01} step="0.01" required value={draft.entry.amount} onChange={v => setDraft({...draft, entry: {...draft.entry, amount: Number(v)}})} />
+        <Field label="Vencimento" type="date" required value={draft.entry.dueDate} onChange={dueDate => setDraft({...draft, entry: {...draft.entry, dueDate}})} />
+      </Group>}
+      <SaveRow label={draft.mode === 'pay' ? 'Confirmar pagamento' : 'Salvar mensalidade'} busy={save.busy} onCancel={() => setDraft(null)} />
+    </fieldset></form></InlineFormGuard> : canWrite && entry?.status === 'Pendente' ? <div className="rental-card-actions">
+      <button className="primary-button" disabled={Boolean(active)} onClick={() => setDraft({ mode: 'pay', entry: { ...entry, paidDate: today() }, method: 'PixPagBank' })}>Marcar como pago</button>
+      <button className="secondary-link" disabled={Boolean(active)} onClick={() => setDraft({ mode: 'edit', entry, method: 'PixPagBank' })}>Editar valor ou vencimento</button>
+    </div> : canWrite && !entry ? <button className="secondary-link" disabled={Boolean(active)} onClick={() => setDraft({ mode: 'edit', entry: blank(), method: 'PixPagBank' })}>Lançar mensalidade</button>
+      : entry?.status === 'Pago' ? <p><Link to={`/financeiro/${entry.id}`}>Ver no financeiro</Link></p> : null}
   </div>
 }
 
-
-// Reuse the application's navigation guard while keeping the editor in the document flow.
 export function InlineFormGuard({children, busy, onCancel}: {children: ReactNode; busy: boolean; onCancel: () => void}) {
   const guard = useUnsavedChanges()
   const dirty = useRef(false)
