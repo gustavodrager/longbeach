@@ -173,6 +173,20 @@ public sealed class ProductAvailabilityPostgresTests
     }
 
     [PostgresFact]
+    public async Task Archived_product_does_not_strand_an_existing_draft_sale()
+    {
+        await using var f = await Fixture.Create(); var sales = new BarSalesService(f.Db);
+        var created = await sales.Create(new(f.Session.Id, [new(f.Product.Id, 1)]), f.Actor, default);
+        var saleId = JsonSerializer.SerializeToElement(created).GetProperty("Id").GetGuid();
+        await f.Catalog.DeleteProduct(f.Product.Id, f.Product.Version, default);
+
+        await sales.Pay(saleId, new(Guid.NewGuid(), 5, null), "Cash", f.Actor, default);
+
+        Assert.Equal("Paid", (await f.Db.Set<BarSale>().SingleAsync(x => x.Id == saleId)).State);
+        Assert.Single(await f.Db.Set<StockMovement>().Where(x => x.OriginId == saleId && x.Kind == "Sale").ToListAsync());
+    }
+
+    [PostgresFact]
     public async Task Active_dependencies_do_not_block_logical_deletion_or_remove_history()
     {
         await using var isolated = await IsolatedBarDatabase.Create(); var db = isolated.Context;
