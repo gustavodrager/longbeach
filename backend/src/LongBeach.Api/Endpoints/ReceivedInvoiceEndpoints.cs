@@ -24,6 +24,11 @@ public static class ReceivedInvoiceEndpoints
         { var original = await service.Original(id, ct); return Results.Ok(new { original.FileName, ContentBase64 = Convert.ToBase64String(original.Content) }); });
         group.MapPost("/{id:guid}/purchase", async (Guid id, InvoicePurchaseInput input, HttpContext context, IReceivedInvoices service, CancellationToken ct) =>
             Results.Ok(new { PurchaseId = await service.CreatePurchase(id, input, Actor(context), ct) })).RequireAuthorization(SystemPermissions.BarPurchasesManage);
+        // Captura automática na SEFAZ (Distribuição DF-e). Situação e ações exigem a mesma permissão da caixa de notas.
+        group.MapGet("/sefaz", (ISefazDfeCollection service, CancellationToken ct) => service.Status(ct));
+        group.MapPost("/sefaz/sync", (HttpContext context, ISefazDfeCollection service, CancellationToken ct) => service.RunNow(Actor(context), ct));
+        group.MapPost("/sefaz/{id:guid}/acknowledge", (Guid id, HttpContext context, ISefazDfeCollection service, CancellationToken ct) =>
+            service.Acknowledge(id, Actor(context), ct));
         return endpoints;
     }
     private static Guid Actor(HttpContext context) => Guid.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? context.User.FindFirstValue("sub")!);
