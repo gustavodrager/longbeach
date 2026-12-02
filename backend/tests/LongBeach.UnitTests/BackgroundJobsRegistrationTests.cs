@@ -21,6 +21,7 @@ public sealed class BackgroundJobsRegistrationTests
         typeof(PagBankReconciliationWorker),
         typeof(C6BankingWorker),
         typeof(PagBankEdiWorker),
+        typeof(LongBeach.Infrastructure.Fiscal.SefazDfeCollector),
         typeof(AuthorizationCatalogBootstrapper),
         typeof(DevelopmentAdminBootstrapper),
         typeof(ProductionOwnerBootstrapper),
@@ -40,6 +41,7 @@ public sealed class BackgroundJobsRegistrationTests
         Assert.Equal(HostedServices, services.Select(service => service.GetType()));
         Assert.Same(host.Services.GetRequiredService<IC6Collection>(), services.OfType<C6BankingWorker>().Single());
         Assert.Same(host.Services.GetRequiredService<IPagBankEdiCollection>(), services.OfType<PagBankEdiWorker>().Single());
+        Assert.Same(host.Services.GetRequiredService<LongBeach.Application.Fiscal.ISefazDfeCollection>(), services.OfType<LongBeach.Infrastructure.Fiscal.SefazDfeCollector>().Single());
     }
 
     [Fact]
