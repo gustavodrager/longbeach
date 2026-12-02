@@ -25,7 +25,8 @@ public interface ISefazDfeCollection
 
 public sealed class SefazRuleException(string message) : Exception(message);
 
-public sealed record DfeDocument(long Nsu, string Schema, byte[] Content);
+/// <summary>Documento distribuído. Oversized: maior que o limite; guardado sem conteúdo para não travar o cursor de NSU.</summary>
+public sealed record DfeDocument(long Nsu, string Schema, byte[] Content, bool Oversized = false);
 public sealed record DfeResponse(string Status, string Message, long LastNsu, long MaxNsu, IReadOnlyList<DfeDocument> Documents);
 public sealed record DfeInvoiceSummary(string AccessKey, string IssuerTaxId, string IssuerName, DateTimeOffset? IssuedAt, decimal? Total, string Situation);
 public sealed record DfeEventResult(bool Registered, string Status, string Message, string? Protocol);
@@ -77,7 +78,6 @@ public static class SefazDfeRules
         var message = (string?)result.Element(Nfe + "xMotivo") ?? "";
         var last = Nsu(result, "ultNSU"); var max = Nsu(result, "maxNSU");
         var documents = new List<DfeDocument>();
-        var total = 0;
         foreach (var zip in result.Element(Nfe + "loteDistDFeInt")?.Elements(Nfe + "docZip") ?? [])
         {
             if (!long.TryParse((string?)zip.Attribute("NSU"), NumberStyles.None, CultureInfo.InvariantCulture, out var nsu) || nsu <= 0)
@@ -88,10 +88,9 @@ public static class SefazDfeRules
             byte[] compressed;
             try { compressed = Convert.FromBase64String(zip.Value.Trim()); }
             catch (FormatException) { throw new SefazRuleException("SEFAZ_SCHEMA"); }
+            // Um documento grande demais não pode impedir o avanço do NSU para os demais.
             var content = Gunzip(compressed);
-            total += content.Length;
-            if (total > MaximumResponseBytes) throw new SefazRuleException("SEFAZ_SIZE");
-            documents.Add(new(nsu, schema, content));
+            documents.Add(content is null ? new(nsu, schema, [], Oversized: true) : new(nsu, schema, content));
         }
         if (documents.Select(d => d.Nsu).Distinct().Count() != documents.Count) throw new SefazRuleException("SEFAZ_SCHEMA");
         return new(status, message.Length > 255 ? message[..255] : message, last, max, documents);
@@ -181,7 +180,7 @@ public static class SefazDfeRules
         if (recipient.Length != 14 || !recipient.All(char.IsAsciiLetterOrDigit)) throw new SefazRuleException("CNPJ da Arena inválido.");
     }
 
-    private static byte[] Gunzip(byte[] compressed)
+    private static byte[]? Gunzip(byte[] compressed)
     {
         try
         {
@@ -190,7 +189,7 @@ public static class SefazDfeRules
             var buffer = new byte[81920]; int read;
             while ((read = input.Read(buffer, 0, buffer.Length)) > 0)
             {
-                if (output.Length + read > MaximumDocumentBytes) throw new SefazRuleException("SEFAZ_SIZE");
+                if (output.Length + read > MaximumDocumentBytes) return null;
                 output.Write(buffer, 0, read);
             }
             return output.ToArray();

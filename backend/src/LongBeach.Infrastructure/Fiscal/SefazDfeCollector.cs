@@ -138,7 +138,8 @@ public sealed class SefazDfeCollector(IServiceScopeFactory scopes, IOptions<Sefa
             var kind = SefazDfeRules.Kind(document.Schema);
             string? key = null, issuerTaxId = null, issuerName = null, situation = null, eventType = null, importError = null;
             DateTimeOffset? issued = null; decimal? total = null;
-            try
+            if (document.Oversized) importError = "Documento maior que 2 MB: importe o XML manualmente.";
+            else try
             {
                 switch (kind)
                 {

@@ -81,6 +81,18 @@ public sealed class SefazDfeRulesTests
     }
 
     [Fact]
+    public void Oversized_document_is_flagged_without_blocking_the_rest_of_the_batch()
+    {
+        var soap = SefazFixture.Distribution("138", 2, 2, 2,
+            (1, "procNFe_v4.00.xsd", new byte[SefazDfeRules.MaximumDocumentBytes + 1]),
+            (2, "resNFe_v1.01.xsd", SefazFixture.Summary(Key(17))));
+        var response = SefazDfeRules.ParseDistribution(soap);
+        Assert.Equal(2, response.LastNsu);
+        Assert.True(response.Documents[0].Oversized); Assert.Empty(response.Documents[0].Content);
+        Assert.False(response.Documents[1].Oversized); Assert.Equal(Key(17), SefazDfeRules.ParseSummary(response.Documents[1].Content).AccessKey);
+    }
+
+    [Fact]
     public void Acknowledgement_event_uses_the_national_identifier_and_brasilia_time()
     {
         var key = Key(15);
