@@ -1,6 +1,6 @@
 # Estado de desenvolvimento e publicação
 
-Estado conferido em 17/11/2026 (Brasília). O estado Git e a implantação são independentes.
+Estado conferido em 02/12/2026 (Brasília). O estado Git e a implantação são independentes.
 
 ## Fonte de trabalho
 
@@ -22,20 +22,24 @@ A revisão #78 integrou a exclusão de turmas com histórico (`24ca888`). A revi
 | API pública | https://api.longbeach.quebranunca.com.br |
 | Frontend | Firebase Hosting, site `parsero-prod-20261022` |
 | Site público | https://longbeach.quebranunca.com.br |
-| Banco | PostgreSQL 18 na VM, schema 36 observado em 12/11 |
+| Banco | PostgreSQL 18 na VM, schema 37 aplicado e conferido em 02/12 |
 
 ## Publicação concluída
 
-Fonte publicada de API e interface: `db4571337292a5eb6c95cf2b8299a53cb70d0684` (PR #101, mensalistas simplificados; PR #102, CI do backend em 4 partes com reaproveitamento na release).
-CI: https://github.com/gustavodrager/longbeach/actions/runs/46673867187 · Release: https://github.com/gustavodrager/longbeach/actions/runs/46675397034
+Fonte publicada de API e interface: `f7536495f4f82530384502e7cbb0e8ce0eaf3bad` (PR #105, captura de NF-e pela SEFAZ, **desligada**; PR #106, contrato do schema 37; PR #104, simplificação da gestão, publicado pela primeira vez).
+CI: https://github.com/gustavodrager/longbeach/actions/runs/46957706643 · Release: https://github.com/gustavodrager/longbeach/actions/runs/46959105126
 
-API e frontend publicados e verificados em 01/12/2026 (Brasília), depois da autorização explícita do proprietário e da aprovação de Production. A API foi promovida por digest antes da interface. O acesso à VM usa `gcloud compute ssh --tunnel-through-iap`. Como na release de 30/11, só o `API_IMAGE` do `runtime.env` foi trocado, por decisão do proprietário; o `bootstrap.json` mantém o pin histórico. O [recibo desta release](release-mensalistas-simples-2026-12-01.json) registra os artefatos e as verificações. Os 112 arquivos públicos correspondem ao artefato aprovado. PostgreSQL, Caddy e WhatsApp mantiveram os mesmos containers, e as configurações privadas foram preservadas. Nenhuma migration foi aplicada; schema 36 mantido. A imagem do WhatsApp não foi promovida.
+API e frontend publicados e verificados em 02/12/2026 (Brasília), com autorização do proprietário e aprovação de Production. Aplicada a migration `20261202140000_SefazDistribution` (schema 36 → 37) em transação única como `longbeach_migrator`, com a API e o bridge pausados de 17:38:02 a 17:39:30, após cópia privada do banco. O preflight da VM passou a exigir o schema 37 e, no `runtime.env`, só o `API_IMAGE` mudou. Postgres, Caddy e o contêiner do WhatsApp foram preservados. O [recibo desta release](release-sefaz-dfe-2026-12-02.json) registra os artefatos e as verificações. Os 114 arquivos públicos correspondem ao artefato; as rotas privadas testadas respondem 401 sem sessão. A interface autenticada não foi conferida e nenhum dado real foi gravado para testar.
 
-Validação oficial: 793 testes unitários, 795 de integração (em 4 partes) e 1616 de frontend aprovados, além do gate do WhatsApp. A API está saudável. As rotas privadas, inclusive a prévia mensal dos mensalistas, rejeitam acesso anônimo com HTTP 401. Nenhum dado real foi gravado para testar produção, e a interface autenticada não foi conferida.
+A captura da SEFAZ não tem certificado nem configuração. A ativação é uma etapa separada, descrita em [notas-recebidas.md](notas-recebidas.md).
 
-O environment Production permite `main` e mantém aprovação obrigatória. `release-images.yml` publica imagens OCI; ele **não faz deploy** da VM ou do Firebase. Antes de publicar, reaproveita o CI aprovado na `main` para o mesmo commit; sem esse CI, executa o quality gate completo. A implantação promove os artefatos aprovados por digest. Não confundir sucesso de merge ou build com atualização de produção.
+**Retorno:** a API anterior exige exatamente o schema 36 e não sobe sobre o 37. Prefira corrigir para a frente.
 
-A release anterior, de exclusão de produtos do estoque (`0c8ce6f`, PR #100, 30/11/2026), tem recibo em `../evidencias/publicacao-exclusao-estoque-2026-11-30/0c8ce6f/` (ainda não copiado para esta pasta). A anterior a ela, do botão menos para atendentes, está em [release-menos-atendentes-2026-11-17.json](release-menos-atendentes-2026-11-17.json).
+O commit `5602346` não foi publicado: o run 46945750655 falhou porque o contrato de schema ainda fixava 36. Toda migration nova precisa atualizar `deploy/api.Dockerfile`, `deploy/google/vm/runtime/preflight.py` e `test_preflight.py`; o CI agora roda esse teste.
+
+A release anterior, de mensalistas simplificados (`db45713`, 01/12/2026), tem [recibo próprio](release-mensalistas-simples-2026-12-01.json).
+
+Antes dela, a de exclusão de produtos do estoque (`0c8ce6f`, PR #100, 30/11/2026), tem recibo em `../evidencias/publicacao-exclusao-estoque-2026-11-30/0c8ce6f/` (ainda não copiado para esta pasta). Antes dessa, a do botão menos para atendentes, está em [release-menos-atendentes-2026-11-17.json](release-menos-atendentes-2026-11-17.json).
 
 ## Ferramenta Google Cloud local
 

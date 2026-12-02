@@ -58,7 +58,7 @@ Decisão: [ADR-025](../adr/ADR-025-captura-sefaz-dfe.md). O código está public
 
 ### Ativação (operação controlada, com autorização do proprietário)
 
-1. Aplicar a migration `20261202140000_SefazDistribution` pelo job único de migrations, no fluxo normal de release.
+1. Confirmar que a migration `20261202140000_SefazDistribution` está aplicada. Em produção, foi aplicada em 02/12/2026 ([recibo](release-sefaz-dfe-2026-12-02.json)); não repetir.
 2. Gravar o arquivo `.pfx` e a senha como **dois segredos separados** no Secret Manager do projeto de produção, a partir do computador do responsável (`deploy/google/upload-secret.sh`). Nunca enviar o certificado ou a senha por chat, e-mail ou repositório.
 3. Na VM, materializar o certificado em `/run/longbeach/sefaz-a1.pfx` (dono `1654`, modo `0400`), montar no serviço `api` em modo somente leitura, por exemplo em `/run/secrets/sefaz-a1.pfx`, e registrar em `appsettings.Production.json`:
    `Integrations:SefazDfe:Enabled=true`, `CertificatePath=/run/secrets/sefaz-a1.pfx`, `CertificatePassword` (do segredo) e, se necessário, `TrustedRootsPath` com as raízes ICP-Brasil em PEM, obtidas no site oficial do ITI. Manter `AutoAcknowledge=false` até a decisão com a contabilidade.

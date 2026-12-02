@@ -1,0 +1,132 @@
+{
+  "recorded_at_utc": "2026-12-02T20:42:39.603895+00:00",
+  "published_date_sao_paulo": "2026-12-02",
+  "status": "published-and-verified",
+  "source_commit": "f7536495f4f82530384502e7cbb0e8ce0eaf3bad",
+  "pr": [
+    104,
+    105,
+    106
+  ],
+  "ci_run": 46957706643,
+  "ci_url": "https://github.com/gustavodrager/longbeach/actions/runs/46957706643",
+  "workflow_run": 46959105126,
+  "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/46959105126",
+  "workflow_conclusion": "success",
+  "workflow_note": "release-images reused the approved main CI for this commit; its quality gate job was skipped by design",
+  "environment_approval": "Production approved by the owner account for this exact run",
+  "superseded_attempt": {
+    "source": "5602346212157b7e839504f5ceb3a161b6b11c42",
+    "workflow_run": 46945750655,
+    "conclusion": "failure",
+    "published_images": 0,
+    "reason": "Schema compatibility contract still pinned to 36 while PR #105 added migration 37; fixed by PR #106, which also runs the contract test in CI"
+  },
+  "scope": "SEFAZ DF-e capture published disabled (schema 37); first publication of PR #104 frontend (simplified overview and menu, partner investments page); WhatsApp image not promoted",
+  "tests": {
+    "backend_unit_passed": 807,
+    "backend_integration_passed": 799,
+    "backend_integration_shards": 4,
+    "frontend_passed": 1624,
+    "preflight_contract_passed": 37,
+    "whatsapp_gate": "success"
+  },
+  "google_project": "parsero-prod-20261022",
+  "vm": "longbeach-economy",
+  "zone": "southamerica-east1-a",
+  "vm_access": "gcloud compute ssh --tunnel-through-iap",
+  "previous_api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:d83227331af95c8f7fff0c96edc87d3978e73e5f32ac7623d0c99d383bda25ba",
+  "api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:32fb7d838664e1dd05ec4e25d8de3ddeb0229bb54efe7cedb04f572ce0f923db",
+  "api_digest": "sha256:32fb7d838664e1dd05ec4e25d8de3ddeb0229bb54efe7cedb04f572ce0f923db",
+  "web_image_digest": "sha256:98cc1a76433dbe6ea0b1c50ce55096f41e978d54fb20e4671a496583ae86600a",
+  "bootstrap_updated": false,
+  "bootstrap_note": "Only runtime.env API_IMAGE changed, as in recent releases; bootstrap.json keeps its historical pin",
+  "preflight_updated": true,
+  "preflight_installed_sha256": "b4a6166d36ba4622100b6b57ceb087f6b77378dc6962fe109ec3c64d460e0d28",
+  "migrations_applied": 1,
+  "schema_migration_count": 37,
+  "migration": {
+    "id": "20261202140000_SefazDistribution",
+    "method": "Guarded single transaction with SET LOCAL ROLE longbeach_migrator, generated from the EF delta; run once",
+    "job_sql_sha256": "954d778a88d1b99ef397e812ede443ed1a8e1e5dbe6cb2d18a8eae09b27497ef",
+    "tables": [
+      {
+        "table": "fiscal_dfe_documents",
+        "owner": "longbeach_migrator",
+        "acl": "{longbeach_migrator=arwdDxtm/longbeach_migrator,longbeach_runtime=arwd/longbeach_migrator}"
+      },
+      {
+        "table": "fiscal_dfe_sync_state",
+        "owner": "longbeach_migrator",
+        "acl": "{longbeach_migrator=arwdDxtm/longbeach_migrator,longbeach_runtime=arwd/longbeach_migrator}"
+      }
+    ],
+    "rehearsed_locally": "PostgreSQL 18 disposable database: forced rollback, apply, replay refused, runtime DML and immutability",
+    "rows_after": {
+      "fiscal_dfe_documents": 0,
+      "fiscal_dfe_sync_state": 0
+    }
+  },
+  "maintenance_window": {
+    "api_stopped_from": "2026-12-02T17:38:02-03:00",
+    "api_healthy_by": "2026-12-02T17:39:30-03:00",
+    "authorization": "Owner confirmed a single approval for pause, backup, migration and startup"
+  },
+  "backup": {
+    "sha256": "fe15962719e4359847c9af2bde59b1cb726522eb8247325849f5ab0fab75669e",
+    "bytes": 8695307,
+    "schema": 36,
+    "location": "Private VM release folder and private local evidence copy",
+    "integrally_read": true,
+    "restored": false
+  },
+  "rollback": {
+    "old_api_resumable": false,
+    "note": "The previous API and preflight require exactly schema 36. Down is only allowed while fiscal_dfe_documents is empty and needs separate authorization; prefer fixing forward"
+  },
+  "sefaz_enabled": false,
+  "sefaz_certificate_configured": false,
+  "firebase": {
+    "file_map_sha256": "abe824345a0966acee3256ee0f5c0840bf8f11e2bb59a1545c025f71827adc13",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1796244094133000",
+    "run": 46959105126,
+    "source": "f7536495f4f82530384502e7cbb0e8ce0eaf3bad",
+    "version": "sites/parsero-prod-20261022/versions/2923cebe891a4db7"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/f73462b100104798",
+  "preserved_containers": [
+    "postgres",
+    "caddy",
+    "whatsapp-bridge"
+  ],
+  "whatsapp_bridge_note": "Same container and image; stopped and started during the window",
+  "protected_config_preserved": true,
+  "verification": {
+    "source": "f7536495f4f82530384502e7cbb0e8ce0eaf3bad",
+    "public_files_verified": 114,
+    "api_readiness": 200,
+    "anonymous_classes": 401,
+    "anonymous_received_invoices": 401,
+    "anonymous_sefaz_status": 401,
+    "anonymous_sefaz_sync": 401,
+    "anonymous_sefaz_acknowledge": 401,
+    "sefaz_panel_text_in_bundle": [
+      "assets/ReceivedInvoicesPage-C5Feeg-8.js"
+    ],
+    "business_writes": 0,
+    "authenticated_ui_verified": false,
+    "api_restarts": 0,
+    "api_error_log_lines": 0,
+    "health_units_active": true,
+    "failed_system_units": 0
+  },
+  "pagbank_checkout_in_release": false,
+  "evidence_relative_to_checkout": "../evidencias/publicacao-sefaz-dfe-2026-12-02/f753649",
+  "cleanup": {
+    "keychain_ghcr_entry_after_release": "absent",
+    "ghcr_test_note": "An early GHCR read test used docker login, which stored the gh token in the macOS keychain; that entry was removed",
+    "temporary_registry_auth_on_vm": "none left",
+    "local_temporary_test_containers_remaining": 0,
+    "previous_api_image_kept_on_vm": true
+  }
+}
