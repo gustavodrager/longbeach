@@ -51,6 +51,17 @@ public sealed class SefazDistribution : Migration
             FOR EACH ROW EXECUTE FUNCTION fiscal_dfe_documents_immutable();
         """);
 
-    protected override void Down(MigrationBuilder migrationBuilder) =>
-        throw new NotSupportedException("Reverta o aplicativo; preserve os documentos recebidos da SEFAZ.");
+    // Retorno só é permitido antes do primeiro documento recebido; depois disso, reverta apenas o aplicativo.
+    protected override void Down(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("""
+        DO $guard$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM fiscal_dfe_documents) THEN
+                RAISE EXCEPTION 'Documentos da SEFAZ já recebidos. Reverta apenas o aplicativo e preserve os documentos.';
+            END IF;
+        END $guard$;
+        DROP TRIGGER trg_fiscal_dfe_documents_immutable ON fiscal_dfe_documents;
+        DROP FUNCTION fiscal_dfe_documents_immutable();
+        DROP TABLE fiscal_dfe_documents;
+        DROP TABLE fiscal_dfe_sync_state;
+        """);
 }
