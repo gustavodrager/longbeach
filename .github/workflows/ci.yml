@@ -94,6 +94,11 @@ jobs:
         with:
           persist-credentials: false
 
+      # A release exige este contrato; aqui a falha aparece antes do merge de uma migration.
+      - name: Verify API schema compatibility contract
+        if: ${{ matrix.shard == 1 }}
+        run: python3 -m unittest discover -s deploy/google/vm/runtime -p 'test_preflight.py'
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:

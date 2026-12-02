@@ -21,9 +21,9 @@ RUNTIME_ROOT = Path("/opt/longbeach/runtime")
 API_HOST = "api.longbeach.quebranunca.com.br"
 WEB_ORIGIN = "https://longbeach.quebranunca.com.br"
 # This proof is versioned with the API source; no runtime environment override is accepted.
-API_SCHEMA_LATEST = "20261106150000_BarSalesWithoutStock"
-API_SCHEMA_COUNT = 36
-API_SCHEMA_SHA256 = "58b64e06b0c98cdfcd604cd91a7a9c667b6d3d51a1ec8acd93df6d7c0638ab6e"
+API_SCHEMA_LATEST = "20261202140000_SefazDistribution"
+API_SCHEMA_COUNT = 37
+API_SCHEMA_SHA256 = "94ebc207de9b07c33cac440bcd463f53ffa06d0996b4dcb697ba97480cbdc8b7"
 LABEL_CAPABILITY = "com.longbeach.api.customer-registry"
 LABEL_STAFF_CAPABILITY = "com.longbeach.api.staff-access"
 LABEL_SCHEMA_HASH = "com.longbeach.api.schema.migrations-sha256"
