@@ -7,6 +7,7 @@ import { useAuth } from '../auth/authContext'
 import { hasPermission } from '../auth/access'
 import { Heading } from '../../pages/arenaUi'
 import './receivedInvoices.css'
+import { SefazCapture } from './SefazCapture'
 import '../bar/stock-clean.css'
 
 const root = '/api/v1/received-invoices'
@@ -196,7 +197,8 @@ function ReceivedInvoicesContent() {
   }
   function clearPreview() { setPreview(null); setSelected(null); setError(''); setMessage('') }
   return <main className="operation-page arena-page received-invoices stock-clean"><Heading title="Notas recebidas" eyebrow=""/>
-    <details className="stock-help"><summary>Quais notas posso importar?</summary><p>Importe XML de NF-e de mercadorias, de até 2 MB. A captura automática pela SEFAZ aguarda certificado digital. Notas de serviços (NFS-e) ainda não são aceitas.</p></details>
+    <details className="stock-help"><summary>Quais notas posso importar?</summary><p>Importe XML de NF-e de mercadorias, de até 2 MB. Com a captura automática ligada, as notas emitidas para a Arena também chegam sozinhas pela SEFAZ. Notas de serviços (NFS-e) ainda não são aceitas.</p></details>
+    <SefazCapture onImported={async () => { await client.invalidateQueries({ queryKey: ['received-invoices'] }) }}/>
     <form className="operation-card bar-form" onSubmit={event => void showPreview(event)}>
       <label className="bar-field">Como enviar o XML<select disabled={busy} value={inputMode} onChange={event => { setInputMode(event.target.value as 'file' | 'paste'); setFile(null); clearPreview() }}><option value="file">Selecionar arquivo</option><option value="paste">Colar XML</option></select></label>
       {inputMode === 'file'

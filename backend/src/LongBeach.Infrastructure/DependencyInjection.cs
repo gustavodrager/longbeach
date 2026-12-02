@@ -67,6 +67,11 @@ public static class DependencyInjection
         services.AddScoped<LongBeach.Application.Bar.IBarPayments, LongBeach.Infrastructure.Bar.BarPaymentsService>();
         services.AddScoped<LongBeach.Application.Bar.IBarTabs, LongBeach.Infrastructure.Bar.BarTabsService>();
         services.AddScoped<LongBeach.Application.Fiscal.IReceivedInvoices, LongBeach.Infrastructure.Fiscal.ReceivedInvoicesService>();
+        services.Configure<LongBeach.Infrastructure.Fiscal.SefazDfeOptions>(configuration.GetSection(LongBeach.Infrastructure.Fiscal.SefazDfeOptions.SectionName));
+        services.AddSingleton<LongBeach.Infrastructure.Fiscal.SefazDfeApi>();
+        services.AddSingleton<LongBeach.Application.Fiscal.ISefazDfeApi>(sp => sp.GetRequiredService<LongBeach.Infrastructure.Fiscal.SefazDfeApi>());
+        services.AddSingleton<LongBeach.Infrastructure.Fiscal.SefazDfeCollector>();
+        services.AddSingleton<LongBeach.Application.Fiscal.ISefazDfeCollection>(sp => sp.GetRequiredService<LongBeach.Infrastructure.Fiscal.SefazDfeCollector>());
         services.AddScoped<LongBeach.Application.Bar.IBarPurchases, LongBeach.Infrastructure.Bar.BarPurchasesService>();
         services.AddScoped<LongBeach.Application.Bar.IBarSales, LongBeach.Infrastructure.Bar.BarSalesService>();
         services.AddScoped<LongBeach.Application.Bar.IBarCash, LongBeach.Infrastructure.Bar.BarCashService>();
@@ -104,6 +109,7 @@ public static class DependencyInjection
             services.AddHostedService<LongBeach.Infrastructure.Payments.PagBankReconciliationWorker>();
             services.AddHostedService(sp => sp.GetRequiredService<LongBeach.Infrastructure.Finance.C6BankingWorker>());
             services.AddHostedService(sp => sp.GetRequiredService<LongBeach.Infrastructure.Finance.PagBankEdiWorker>());
+            services.AddHostedService(sp => sp.GetRequiredService<LongBeach.Infrastructure.Fiscal.SefazDfeCollector>());
             services.AddHostedService<AuthorizationCatalogBootstrapper>();
             services.AddHostedService<DevelopmentAdminBootstrapper>();
             services.AddHostedService<ProductionOwnerBootstrapper>();

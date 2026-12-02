@@ -45,12 +45,35 @@ Rollback preferencial: reverter o artefato da aplicação e manter a migration a
 - A identificação do autor na auditoria aceita o claim `sub` utilizado pela autenticação vigente.
 - Backup de produção anterior à publicação foi baixado e conferido por SHA-256; os dados permanecem fora do repositório.
 
-## Próxima etapa: captura direta
+## Captura automática pela SEFAZ (Distribuição DF-e)
 
-Preparar um adaptador separado de entrada que use a distribuição de DF-e e entregue documentos completos à mesma caixa de conferência. Antes de implementar, verificar documentação técnica vigente, habilitação do destinatário, certificado, limites de consulta e regras de manifestação. Persistir cursor de distribuição, tentativas e eventos de forma separada do documento original. Resumos recebidos não devem ser tratados como XML completo de itens. A política de manifestação exige definição explícita com a operação/contador; não confirmar compras automaticamente.
+Decisão: [ADR-025](../adr/ADR-025-captura-sefaz-dfe.md). O código está publicado **desligado**. Sem configuração, a API sobe normalmente e a tela mostra "Captura automática pela SEFAZ: desligada".
 
-Certificado e senha devem ficar em armazenamento de segredos do servidor, nunca no frontend, repositório, logs ou chat. A validação de autenticidade e o estado consultado devem ser registrados separadamente da inspeção local, com data e origem da evidência.
+### Como funciona
 
+1. A cada 61 minutos ou mais, o servidor consulta a SEFAZ pelo NSU e grava os documentos emitidos para o CNPJ da Arena. O botão **Buscar notas agora** respeita o mesmo intervalo.
+2. XML completo vira nota **A classificar** na caixa, com o mesmo fluxo da importação manual: finalidade, compra do bar conferida e recebimento no estoque.
+3. Resumo aparece em **Notas aguardando o XML completo**. **Pedir XML completo** envia a Ciência da Operação (210210) e busca o XML pela chave. A ciência não confirma a compra.
+4. Uma importação manual anterior da mesma chave prevalece. O documento da SEFAZ é vinculado a ela.
+
+### Ativação (operação controlada, com autorização do proprietário)
+
+1. Aplicar a migration `20261202140000_SefazDistribution` pelo job único de migrations, no fluxo normal de release.
+2. Gravar o arquivo `.pfx` e a senha como **dois segredos separados** no Secret Manager do projeto de produção, a partir do computador do responsável (`deploy/google/upload-secret.sh`). Nunca enviar o certificado ou a senha por chat, e-mail ou repositório.
+3. Na VM, materializar o certificado em `/run/longbeach/sefaz-a1.pfx` (dono `1654`, modo `0400`), montar no serviço `api` em modo somente leitura, por exemplo em `/run/secrets/sefaz-a1.pfx`, e registrar em `appsettings.Production.json`:
+   `Integrations:SefazDfe:Enabled=true`, `CertificatePath=/run/secrets/sefaz-a1.pfx`, `CertificatePassword` (do segredo) e, se necessário, `TrustedRootsPath` com as raízes ICP-Brasil em PEM, obtidas no site oficial do ITI. Manter `AutoAcknowledge=false` até a decisão com a contabilidade.
+4. Conferir na tela: a primeira consulta, a situação e a validade do certificado. Uma falha de TLS (`SEFAZ_NETWORK`) indica cadeia ICP-Brasil não confiável: configurar `TrustedRootsPath`, sem desligar a validação.
+5. Registrar a ativação, o NSU inicial e os resultados no recibo da release.
+
+### Desativar
+
+Definir `Integrations:SefazDfe:Enabled=false` e reiniciar somente a API. Documentos, cursor e notas importadas permanecem. Não apagar o cursor: a SEFAZ entrega cada NSU uma única vez por consulta sequencial.
+
+### Limites
+
+- Só NF-e modelo 55 emitidas para o CNPJ. NFS-e não passa por este serviço.
+- A SEFAZ guarda os documentos para distribuição por cerca de 90 dias. Notas mais antigas que isso precisam ser importadas manualmente.
+- Manifestação conclusiva (confirmação, desconhecimento, operação não realizada) não é enviada pelo sistema.
 
 ## Publicação de 14/10/2026
 
