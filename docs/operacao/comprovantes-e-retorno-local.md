@@ -1,5 +1,7 @@
 # Comprovantes e retorno local
 
+> **Atualização de 03/12/2026:** o retorno local de `outputs/` descrito neste guia está bloqueado. Veja [Restaurar somente o caminho local](#restaurar-somente-o-caminho-local). O alias `outputs/` não mudou.
+
 ## Referência atual — 04/11/2026
 
 Após a publicação dos acessos da equipe, a árvore voltou ao alias `outputs -> evidencias/outputs` pelo procedimento oficial, com plano novo, ausência de gravadores conferida e rename exclusivo no mesmo volume. Os 7.159 arquivos, 1.079.014.692 bytes e 65 links foram preservados. A automação que utilizava a árvore estava pausada; nenhum serviço hospedado depende deste movimento local.
@@ -43,6 +45,10 @@ O `root-safe-resume-checkpoint.json` preserva campos e próximos passos antigos,
 
 ## Restaurar somente o caminho local
 
+**Bloqueado desde 03/12/2026.** O alias `work/` e as áreas em `arquivo/ambientes-anteriores/` foram apagados definitivamente e não podem ser restaurados ([registro](consolidacao-2026-10-26.md#atualização--03122026)). `organizar-suportes.py` exige que `work/` exista antes de qualquer ação, inclusive no dry-run: o primeiro comando abaixo, conferido em 03/12 sem `--apply`, encerra com `BLOQUEADO: Raiz LongBeach não reconhecida.` e não altera arquivos. O mesmo requisito vale para a reorganização com `--only outputs`.
+
+Não recriar `work/` ou `arquivo/ambientes-anteriores/`, nem remover a conferência do script, apenas para fazê-lo passar. Retomar o procedimento exige revisão própria do script antes de qualquer movimento. O texto e os comandos abaixo ficam como registro do procedimento anterior.
+
 O alias preserva consultas e referências comuns, mas não a execução canônica. Ferramentas como `source-freeze.py`, verificadores de retirada/permissões e promoção web exigem caminhos reais, profundidade fixa ou correspondência literal com recibos. Não remover essas guardas nem reescrever planos/hashes para adaptar o arquivo.
 
 Antes de considerar uma dessas ferramentas, coordenar o uso da pasta e encerrar todos os gravadores locais. Conferir que o recibo abaixo ainda é o recibo final aplicável. A partir da pasta principal LongBeach, planejar a reversão:
@@ -69,4 +75,4 @@ Usar o [runbook atual da VM](google-vm.md), o [registro da release atual](releas
 
 As raízes canônicas de infraestrutura são `deploy/google/vm/terraform`, `deploy/google/support/terraform` e `deploy/google/staging-retired/terraform`, cada uma com backend próprio. Não reaplicar `deploy/google/terraform`, raiz histórica que recriaria recursos retirados. Preservar projetos e buckets necessários aos backups nativos e ao GCS.
 
-O código antigo em `arquivo/ambientes-anteriores/`, acessível pelo alias `work/`, continua preservado. Alguns helpers também dependem de Python/SDK externos e de autenticação temporária em `/private/tmp`; essas dependências não são garantidas pelo arquivo e precisam ser conferidas ou reconstituídas em uma operação futura. Renovar a autenticação oficial; não copiar credenciais temporárias como artefato de recuperação. A revisão privada lista os caminhos e contratos específicos.
+Em 03/12/2026, as áreas de `arquivo/ambientes-anteriores/` e o alias `work/` foram apagados definitivamente; helpers que dependam desses caminhos não os encontram. Para revisar o trabalho antigo, usar os bundles, patches e inventários de `arquivo/consolidacao-2026-10-26/`. Alguns helpers também dependem de Python/SDK externos e de autenticação temporária em `/private/tmp`; essas dependências não são garantidas pelo arquivo e precisam ser conferidas ou reconstituídas em uma operação futura. Renovar a autenticação oficial; não copiar credenciais temporárias como artefato de recuperação. A revisão privada lista os caminhos e contratos específicos.

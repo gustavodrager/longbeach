@@ -5,9 +5,11 @@
 - `LongBeach/longbeach-os`: aplicação principal, Git, frontend, backend e documentação.
 - `LongBeach/dados-locais`: configuração privada, importações e backups locais.
 - `LongBeach/evidencias`: relatórios, capturas e recibos de operação.
-- `LongBeach/arquivo`: preservação das bases anteriores e reconciliação.
+- `LongBeach/arquivo`: bundles, patches e inventários da consolidação e da reconciliação.
 
-`work/` é o alias de compatibilidade para `arquivo/ambientes-anteriores/`. A migração Google Cloud terminou e `outputs/` agora é o alias de consulta para `evidencias/outputs/`; o índice histórico `evidencias/operacoes-em-andamento` continua funcionando. O retorno do diretório real foi ensaiado, preservando todos os arquivos. Ferramentas históricas com exigência de caminho canônico dependem desse retorno e de nova revisão, conforme o [guia dos comprovantes](comprovantes-e-retorno-local.md). Novos trabalhos usam a aplicação principal; novas evidências usam pastas próprias em `evidencias/`.
+O alias `work/` e as áreas em `arquivo/ambientes-anteriores/` foram apagados definitivamente em 03/12/2026; não os use nem os recrie ([registro](consolidacao-2026-10-26.md#atualização--03122026)).
+
+A migração Google Cloud terminou e `outputs/` agora é o alias de consulta para `evidencias/outputs/`; o índice histórico `evidencias/operacoes-em-andamento` continua funcionando. O retorno do diretório real foi ensaiado, preservando todos os arquivos. Ferramentas históricas com exigência de caminho canônico dependem desse retorno e de nova revisão, conforme o [guia dos comprovantes](comprovantes-e-retorno-local.md). Desde 03/12/2026, esse retorno está bloqueado até revisão do script, conforme o mesmo guia. Novos trabalhos usam a aplicação principal; novas evidências usam pastas próprias em `evidencias/`.
 
 ## Iniciar e encerrar
 

@@ -8,7 +8,7 @@ Estado conferido em 02/12/2026 (Brasília). O estado Git e a implantação são 
 - Checkout principal: `/Users/gustavo-drager/Works/LongBeach/longbeach-os`.
 - Branch de integração: `main`. Criar branches de trabalho neste checkout.
 - Frontend: `frontend/`. Backend, solução e SDK: `backend/`.
-- `arquivo/` e seu alias `work/` preservam bases históricas; não são destinos de atualizações.
+- `arquivo/` guarda bundles, patches e inventários históricos; não é destino de atualizações. O alias `work/` foi apagado em 03/12/2026 ([registro](consolidacao-2026-10-26.md#atualização--03122026)).
 - Configuração privada e backups: `../dados-locais/`. Evidências operacionais: `../evidencias/`.
 
 A revisão #78 integrou a exclusão de turmas com histórico (`24ca888`). A revisão #79 integrou o CI somente PostgreSQL 18 (`d149a82`). O checkout principal foi sincronizado com a main remota. A alteração local anterior em `release-google-vm.json` foi preservada em cópia, patch e stash `preservacao-release-google-vm-20261112`; não deve ser reaplicada como se identificasse a produção atual.
