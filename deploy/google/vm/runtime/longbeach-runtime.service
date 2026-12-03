@@ -5,6 +5,9 @@ Requires=longbeach-whatsapp-secrets.service
 PartOf=docker.service
 After=network-online.target docker.service
 After=longbeach-whatsapp-secrets.service
+# Optional capture: a failure leaves SEFAZ off and must not keep the API down.
+Wants=longbeach-sefaz-secrets.service
+After=longbeach-sefaz-secrets.service
 Wants=network-online.target
 RequiresMountsFor=/var/lib/longbeach
 StartLimitIntervalSec=600

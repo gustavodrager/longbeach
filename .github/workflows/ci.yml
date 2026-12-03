@@ -97,7 +97,9 @@ jobs:
       # A release exige este contrato; aqui a falha aparece antes do merge de uma migration.
       - name: Verify API schema compatibility contract
         if: ${{ matrix.shard == 1 }}
-        run: python3 -m unittest discover -s deploy/google/vm/runtime -p 'test_preflight.py'
+        run: |
+          python3 -m unittest discover -s deploy/google/vm/runtime -p 'test_preflight.py'
+          python3 -m unittest discover -s deploy/google/vm/runtime -p 'test_sefaz_runtime.py'
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4

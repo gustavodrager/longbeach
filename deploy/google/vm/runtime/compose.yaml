@@ -142,6 +142,12 @@ services:
         target: /app/appsettings.Production.json
         read_only: true
         bind: { create_host_path: false }
+      # A1 certificate for the optional SEFAZ capture; empty until it is configured.
+      - type: bind
+        source: /run/longbeach/sefaz
+        target: /run/secrets/sefaz
+        read_only: true
+        bind: { create_host_path: false }
       - type: bind
         source: ./health-api.sh
         target: /opt/longbeach/health-api.sh
