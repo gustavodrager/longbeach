@@ -51,3 +51,9 @@ Os sete grupos principais da gestão permanecem. O menu móvel passa a incluir t
 Testes cobrem redirecionamentos com filtros/âncora/retorno, botão Voltar, destinos por perfil, rotas profundas, ausência de duplicação dos destinos e página inexistente. A cobertura do caixa anterior foi retirada junto com o componente sem rota; os testes do atendimento atual continuam cobrindo estoque esgotado, quantidades, dinheiro, cartão, Pix, falhas e idempotência. Builds do frontend e API exigidos antes da revisão.
 
 Limites: não houve migração de dados nem alteração de autorização no servidor. A próxima etapa recomendada é homologar os fluxos completos por perfil com a gestão; Google e PagBank ainda exigem configuração própria de homologação. Publicação e envio ao repositório dependem de aprovação específica.
+
+## Ajuste de 03/12/2026
+
+Por decisão do proprietário, o grupo **Financeiro** volta ao menu da gestão com Controle mensal, Despesas e pagamentos, Recebimentos, Notas recebidas, Investimentos e Histórico. Controle mensal é a visão de receitas, despesas e resultado dos donos, que passam a registrar o mês no sistema em vez da planilha. Notas recebidas pertence ao Financeiro. Lançamentos gerais, Materiais, Projetos, Manutenção e Importações permanecem fora do menu, como no ajuste de 01/12/2026.
+
+No Bar, o painel extra se chama **Conta** quando não há outras opções além da própria conta, e o celular não repete o botão **Menu** do cabeçalho.

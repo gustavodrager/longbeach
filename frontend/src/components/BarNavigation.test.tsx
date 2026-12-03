@@ -89,7 +89,8 @@ it('reúne os acessos pessoais em Conta e evita repetir a navegação na inicial
 })
 it('oferece a área de trabalho e a conta no menu móvel do atendente sem permissões de gestão', async () => {
  const router=mount({...owner,roles:['Operations'],permissions:['bar:sales:operate','bar:sales:read','bar:cash:operate']},'/atendimento/vender')
- await userEvent.click(screen.getByRole('button',{name:'Menu'}))
+ expect(screen.queryByRole('button',{name:'Menu'})).not.toBeInTheDocument()
+ await userEvent.click(within(screen.getByRole('navigation',{name:'Atendimento para celular'})).getByRole('button',{name:'Mais'}))
  const dialog=within(screen.getByRole('dialog'))
  expect(dialog.getByRole('link',{name:'Área de trabalho'})).toHaveAttribute('href','/')
  expect(dialog.getByRole('link',{name:'Minha área'})).toHaveAttribute('href','/minha-area')
@@ -138,6 +139,20 @@ it('não oferece recebimento ao perfil de Bar sem o menu autorizado',()=>{
  expect(mobile.queryByRole('link',{name:'Receber'})).not.toBeInTheDocument()
  expect(mobile.queryByRole('link',{name:'Caixa'})).not.toBeInTheDocument()
  expect(document.querySelector('.bar-workspace-header a[href="/atendimento/receber"]')).not.toBeInTheDocument()
- expect(mobile.getByRole('button',{name:'Mais'})).toBeInTheDocument()
+ expect(mobile.getByRole('button',{name:'Conta'})).toBeInTheDocument()
+ router.dispose()
+})
+
+it('chama de Conta o painel do atendente do Bar, que não tem outras opções', async () => {
+ const menus=['bar.sell','bar.tabs','bar.receive','bar.cash']
+ const user={...owner,roles:['Operations'],permissions:['bar:sales:operate','bar:sales:read','bar:cash:operate'],staffAccess:{typeId:'bar',name:'Bar',role:'Operations',menus,actions:['bar.sell','bar.receive','bar.cash'],homePath:'/atendimento/vender'}} as AuthUser
+ const router=mount(user,'/atendimento/vender')
+ const mobile=within(screen.getByRole('navigation',{name:'Atendimento para celular'}))
+ expect(mobile.queryByRole('button',{name:'Mais'})).not.toBeInTheDocument()
+ await userEvent.click(mobile.getByRole('button',{name:'Conta'}))
+ const dialog=within(screen.getByRole('dialog',{name:'Minha conta'}))
+ expect(dialog.queryByRole('navigation',{name:'Gestão do Bar'})).not.toBeInTheDocument()
+ expect(dialog.getByRole('link',{name:'Segurança'})).toBeInTheDocument()
+ expect(dialog.getByRole('button',{name:'Sair'})).toBeInTheDocument()
  router.dispose()
 })

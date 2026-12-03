@@ -27,7 +27,14 @@ export const managementNavigation: NavigationGroup[] = [
   ] },
   { label: 'Mensalistas', icon: 'people', href: '/mensalistas', kind: 'rentalGroups' },
   { label: 'Aulas', icon: 'school', href: '/escola', kind: 'classes' },
-  { label: 'Investimentos', icon: 'wallet', href: '/financeiro/investimentos', kind: 'financeEntries' },
+  { label: 'Financeiro', icon: 'wallet', href: '/financeiro/controle-mensal', children: [
+    { label: 'Controle mensal', href: '/financeiro/controle-mensal', owner: true },
+    { label: 'Despesas e pagamentos', href: '/financeiro/despesas', kind: 'financeEntries' },
+    { label: 'Recebimentos', href: '/recebimentos', permission: 'finance:read' },
+    { label: 'Notas recebidas', href: '/notas-recebidas', permission: 'fiscal:invoices:manage' },
+    { label: 'Investimentos', href: '/financeiro/investimentos', kind: 'financeEntries' },
+    { label: 'Histórico', href: '/financeiro/historico', owner: true },
+  ] },
   { label: 'Bar', icon: 'bar', href: '/bar', children: barNavigation },
   { label: 'Administração', icon: 'tools', href: '/equipe', children: [
     { label: 'Equipe', href: '/equipe', kind: 'team', related: [{ label: 'Acesso dos professores', href: '/administracao/professores', staffOwner: true }] },
