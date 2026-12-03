@@ -59,15 +59,27 @@ Decisão: [ADR-025](../adr/ADR-025-captura-sefaz-dfe.md). O código está public
 ### Ativação (operação controlada, com autorização do proprietário)
 
 1. Confirmar que a migration `20261202140000_SefazDistribution` está aplicada. Em produção, foi aplicada em 02/12/2026 ([recibo](release-sefaz-dfe-2026-12-02.json)); não repetir.
-2. Gravar o arquivo `.pfx` e a senha como **dois segredos separados** no Secret Manager do projeto de produção, a partir do computador do responsável (`deploy/google/upload-secret.sh`). Nunca enviar o certificado ou a senha por chat, e-mail ou repositório.
-3. Na VM, materializar o certificado em `/run/longbeach/sefaz-a1.pfx` (dono `1654`, modo `0400`), montar no serviço `api` em modo somente leitura, por exemplo em `/run/secrets/sefaz-a1.pfx`, e registrar em `appsettings.Production.json`:
-   `Integrations:SefazDfe:Enabled=true`, `CertificatePath=/run/secrets/sefaz-a1.pfx`, `CertificatePassword` (do segredo) e, se necessário, `TrustedRootsPath` com as raízes ICP-Brasil em PEM, obtidas no site oficial do ITI. Manter `AutoAcknowledge=false` até a decisão com a contabilidade.
-4. Conferir na tela: a primeira consulta, a situação e a validade do certificado. Uma falha de TLS (`SEFAZ_NETWORK`) indica cadeia ICP-Brasil não confiável: configurar `TrustedRootsPath`, sem desligar a validação.
-5. Registrar a ativação, o NSU inicial e os resultados no recibo da release.
+2. Instalar na VM a materialização descrita em [Captura SEFAZ no runtime da VM](../../deploy/google/vm/runtime/README.md#captura-sefaz-opcional-na-mesma-vm). Sem manifesto, ela só cria o diretório vazio e a captura continua desligada.
+3. Criar dois segredos exclusivos no Secret Manager de produção (`longbeach-sefaz-a1-pfx` e `longbeach-sefaz-a1-password`) e gravar o `.pfx` e a senha a partir do computador do responsável, com `deploy/google/upload-secret.sh`. Nunca enviar o certificado ou a senha por chat, e-mail ou repositório. O arquivo da senha precisa ser criado sem que ela apareça no histórico do terminal, e apagado depois do envio:
+
+   ```sh
+   chmod 600 certificado.pfx   # o envio recusa arquivo legível por outros
+   umask 077; IFS= read -rs 'P?Senha do certificado: '; printf '%s' "$P" > senha-sefaz; unset P   # zsh
+   openssl pkcs12 -in certificado.pfx -passin file:senha-sefaz -nokeys -clcerts | openssl x509 -noout -subject -enddate
+   ```
+
+   A última linha prova que a senha gravada abre o arquivo e mostra CNPJ e validade (no OpenSSL 3, acrescentar `-legacy` se o algoritmo for recusado). **Anotar a validade: a tela não a mostra nem avisa antes do vencimento.**
+
+4. Dar à conta de serviço da VM `roles/secretmanager.secretAccessor` somente nesses dois segredos. Essa permissão fica fora do Terraform.
+5. Gravar o manifesto com `enabled=false`, aplicar e conferir. Essa etapa prova o acesso aos segredos, a montagem e a configuração, mas a API não abre o certificado com a captura desligada. Só então mudar para `enabled=true` e aplicar de novo. Manter `autoAcknowledge=false` até a decisão com a contabilidade; o script recusa outro valor.
+6. Conferir na tela a primeira consulta e a situação; é a primeira vez que a API abre o certificado. Uma falha de TLS (`SEFAZ_NETWORK`) indica cadeia ICP-Brasil não confiável: instalar as raízes ICP-Brasil, sem desligar a validação. Não repetir consultas manuais: o bloqueio por consumo indevido dura cerca de uma hora.
+7. Registrar a ativação, o NSU inicial e os resultados no recibo da release.
+
+Depois do primeiro documento gravado, o retorno da migration `20261202140000_SefazDistribution` fica bloqueado.
 
 ### Desativar
 
-Definir `Integrations:SefazDfe:Enabled=false` e reiniciar somente a API. Documentos, cursor e notas importadas permanecem. Não apagar o cursor: a SEFAZ entrega cada NSU uma única vez por consulta sequencial.
+Definir `"enabled": false` no manifesto, aplicar e recriar somente a API. Documentos, cursor e notas importadas permanecem. Não apagar o cursor: a SEFAZ entrega cada NSU uma única vez por consulta sequencial. Para também retirar o certificado do servidor, remover o manifesto e aplicar.
 
 ### Limites
 

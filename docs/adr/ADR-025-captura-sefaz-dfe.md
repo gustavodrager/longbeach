@@ -20,6 +20,7 @@ Um coletor (`SefazDfeCollector`) consulta o serviço nacional `NFeDistribuicaoDF
 ## Consequências
 
 - Exige a migration aditiva `20261202140000_SefazDistribution` (schema 37), executada pelo job controlado de migrations. Nenhuma tabela existente é alterada.
-- A ativação depende de configuração no servidor (certificado, senha, `Integrations:SefazDfe:Enabled`) e de montagem do arquivo no contêiner da API, descritas no [runbook de notas recebidas](../operacao/notas-recebidas.md).
+- A ativação depende de configuração no servidor, descrita no [runbook de notas recebidas](../operacao/notas-recebidas.md). Certificado e senha ficam em dois segredos numerados do Secret Manager e são materializados em memória a cada inicialização por `sefaz-secrets.py`, que monta um diretório somente leitura no contêiner da API.
+- A captura é opcional para a inicialização: se a materialização falhar, a API sobe com a SEFAZ desligada, em vez de ficar fora do ar. A falha aparece em `systemctl --failed` e na tela.
 - Notas de serviço (NFS-e) não passam por este serviço e continuam fora do escopo.
 - A aplicação permanece standalone: a SEFAZ é um serviço público externo, sem dependência de outro produto.

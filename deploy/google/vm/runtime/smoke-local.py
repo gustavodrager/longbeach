@@ -120,7 +120,7 @@ def main():
         write_json(work / "migration.json", migration)
         (work / "admin.pass").write_text(admin_password)
         (work / "pgbackrest.conf").write_text("[global]\nrepo1-type=posix\nrepo1-path=/tmp/fixture-backup-not-exercised\nlog-level-console=error\n[longbeach]\npg1-path=/var/lib/postgresql/18/docker\npg1-user=postgres\n")
-        for path in ("postgres", "pgbackrest/spool", "pgbackrest/log", "pgbackrest/lock", "caddy/data", "caddy/config", "tls"):
+        for path in ("postgres", "pgbackrest/spool", "pgbackrest/log", "pgbackrest/lock", "caddy/data", "caddy/config", "tls", "sefaz"):
             (work / path).mkdir(parents=True, exist_ok=True)
         (work / "tls.cnf").write_text("[req]\ndistinguished_name=dn\nprompt=no\n[dn]\nCN=" + API_HOST + "\n[leaf]\nbasicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:" + API_HOST + "\n")
         execute(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", str(work / "ca.key"),
@@ -150,6 +150,7 @@ def main():
             "/run/longbeach/appsettings.Production.json": str(work / "runtime.json"),
             "/run/longbeach/postgres-admin-password": str(work / "admin.pass"),
             "/run/longbeach/tls": str(work / "tls"),
+            "/run/longbeach/sefaz": str(work / "sefaz"),
             "/etc/longbeach/backup/pgbackrest.conf": str(work / "pgbackrest.conf"),
         }
         for service in model["services"].values():

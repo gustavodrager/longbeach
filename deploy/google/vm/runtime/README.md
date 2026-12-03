@@ -237,6 +237,44 @@ Não fazer Down ou apagar sessão/histórico ao interromper a função. Desligar
 worker e o profile pela operação controlada, mantendo a API compatível com
 schema31; retorno da interface não altera o banco.
 
+## Captura SEFAZ opcional na mesma VM
+
+Instalar no bundle revisado `sefaz-secrets.py`, `compose.yaml`,
+`longbeach-runtime.service` e `longbeach-sefaz-secrets.service` (esta em
+`/etc/systemd/system`, root, sem escrita por outros), seguidos de
+`systemctl daemon-reload`. O bootstrap antigo não instala esses arquivos: como
+no WhatsApp, repetir a instalação em reconstruções. Instalar a unit **antes** de
+usar o Compose novo: ele monta `/run/longbeach/sefaz` com `create_host_path:
+false`. Antes, guardar cópia e SHA-256 do `compose.yaml` e da unit do runtime
+instalados: o retorno é restaurá-los e recriar somente a API.
+
+A unit roda depois de `longbeach-secrets.service` e de
+`longbeach-whatsapp-secrets.service`, que também reescrevem a configuração da
+API. O runtime usa `Wants=`: uma falha deixa a SEFAZ desligada sem impedir a
+inicialização. Toda execução remove primeiro o certificado e a seção
+`Integrations:SefazDfe`. Sem `/etc/longbeach/sefaz-bootstrap.json`, termina aí.
+Com o manifesto (root:root 0600, sem segredo):
+
+```json
+{"schemaVersion":1,"projectId":"parsero-prod-20261022","enabled":false,"autoAcknowledge":false,"uf":"35","certificateSecretId":"longbeach-sefaz-a1-pfx","certificateVersion":"1","passwordSecretId":"longbeach-sefaz-a1-password","passwordVersion":"1","trustedRootsSha256":null}
+```
+
+grava `/run/longbeach/sefaz/a1.pfx` (diretório root:1654 0750, arquivo 0440),
+montado somente leitura na API em `/run/secrets/sefaz`, e registra a senha na
+configuração privada. `enabled=false` prepara tudo com a captura desligada.
+
+Raízes ICP-Brasil são opcionais: PEM público, obtido do repositório oficial do
+ITI, em `/etc/longbeach/sefaz-icp-brasil.pem`, com o SHA-256 do arquivo em
+`trustedRootsSha256`. Não versionar o arquivo.
+
+Para aplicar uma mudança sem parar banco, proxy ou WhatsApp:
+`systemctl start longbeach-sefaz-secrets.service` (o systemd refaz a cadeia de
+segredos) e recriar somente a API com o mesmo comando Compose de
+`runtime-compose.py`, acrescido de `up -d --no-deps --force-recreate --wait
+--no-build --pull never api`. Não usar `systemctl restart longbeach-runtime`,
+que para os quatro serviços. Não iniciar só a unit do WhatsApp: ela reescreve a
+configuração sem a seção da SEFAZ.
+
 ## Verificação local
 
 `python3 -B -m unittest discover -s deploy/google/vm/runtime -p 'test_*.py' -v`
