@@ -1,5 +1,7 @@
 # Consolidação local — 26/10/2026
 
+> **Atualização de 03/12/2026:** o alias `work/` e as áreas em `arquivo/ambientes-anteriores/` não fazem mais parte da pasta LongBeach. O texto abaixo é o registro de 26 e 27/10; leia a [nota de atualização](#atualização--03122026) antes de usar os caminhos citados.
+
 ## Origem preservada
 
 A auditoria encontrou nove áreas em `work/`, sustentadas por dois repositórios Git: `longbeach-perfis` e `longbeach-notas-release`. A base `efa1967` inclui o código publicado `932f1f6` e o registro posterior dessa release. A cópia principal parte de `0ba01b9`, que acrescenta a preparação da VM econômica salva pela frente Google Cloud.
@@ -60,3 +62,23 @@ Em 26/10/2026, o responsável autorizou enviar e publicar a aplicação consolid
 Após a [auditoria de atualidade e pendências](auditoria-atualidade-e-pendencias-2026-10-27.md), a branch `codex/estoque-materiais-20261027` incorporou seletivamente a proteção do catálogo Bar e as movimentações auditáveis de materiais. Os originais arquivados permanecem preservados. O [registro dessa integração](integracao-estoque-materiais-2026-10-27.md) identifica a implementação adaptada, os testes e as condições do schema local.
 
 Esta etapa é posterior à consolidação e à publicação descritas acima. Seus resultados locais não alteram por inferência o estado histórico do GitHub, da prévia ou da produção registrado neste documento.
+
+## Atualização — 03/12/2026
+
+Em 03/12/2026, fora do Git, as nove áreas antigas e os quatro utilitários originais de `arquivo/ambientes-anteriores/`, assim como o alias `work/`, foram movidos para a Lixeira do Mac. A Lixeira pode ser esvaziada: não conte com ela como cópia nem como rota de recuperação.
+
+Deixam de valer, a partir dessa data:
+
+- a permanência de arquivos de runtime, configuração e dados nos originais;
+- o alias `work/` como forma de manter os caminhos anteriores;
+- a disponibilidade dos arquivos e dos nove HEAD/status Git descritos pelo recibo `ambientes-execucao-20261026T190140Z-c644bd3025.json`, que passa a ser somente histórico;
+- a afirmação de 27/10 de que os originais arquivados permanecem preservados.
+
+O que permanece:
+
+- `arquivo/consolidacao-2026-10-26/`, com bundles, patches e inventários, continua no lugar e é a referência para revisar o trabalho antigo;
+- os arquivos privados que só existiam nas áreas antigas foram copiados para uma pasta privada de backups em `dados-locais/`;
+- os quatro utilitários originais não estão nesses backups; [`tools/`](../../tools/README.md) mantém versões adaptadas;
+- o alias `outputs/` não mudou.
+
+O procedimento de retorno local de `outputs/` ficou bloqueado, porque o script de organização exige a existência de `work/`. Consulte o [guia dos comprovantes e do retorno local](comprovantes-e-retorno-local.md).

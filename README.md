@@ -21,7 +21,7 @@ docs/           Arquitetura, decisões e operação
 .github/        CI e publicação de imagens
 ```
 
-Importações, backups, configurações privadas e evidências ficam fora deste repositório, nas pastas de suporte do diretório LongBeach. As cópias anteriores são preservadas como histórico. Comece por [estrutura local](docs/operacao/estrutura-local.md) e [registro da consolidação](docs/operacao/consolidacao-2026-10-26.md).
+Importações, backups, configurações privadas e evidências ficam fora deste repositório, nas pastas de suporte do diretório LongBeach. O trabalho anterior fica registrado em bundles, patches e inventários em `arquivo/`. Comece por [estrutura local](docs/operacao/estrutura-local.md) e [registro da consolidação](docs/operacao/consolidacao-2026-10-26.md).
 
 ## Desenvolvimento e validação
 
