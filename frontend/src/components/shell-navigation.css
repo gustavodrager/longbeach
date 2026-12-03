@@ -10,7 +10,7 @@
 .app-shell .shell-account-links,.shell-navigation-dialog .shell-account-links { display: grid; gap: 0; flex: none; padding: 8px 0 0; }
 .shell-account-links a,.shell-account-links button { display: flex; align-items: center; min-height: 48px; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 14px; text-decoration: none; text-align: left; cursor: pointer; }
 .shell-account-links a:hover,.shell-account-links button:hover { background: var(--sand); }
-.shell-navigation-dialog .shell-account-links { border-top: 1px solid var(--line); margin-top: 16px; }
+.shell-navigation-dialog .shell-account-links { border-top: 1px solid var(--line); margin: 16px 16px 0; }
 .shell-navigation-dialog .dialog-close { min-width: 48px; min-height: 48px; }
 .app-shell .shell-mode-link { background: transparent; border: 1px solid var(--line); min-height: 48px; margin-bottom: 12px; }
 .app-shell .shell-mode-link:hover { background: var(--gold); }
