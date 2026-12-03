@@ -3,7 +3,7 @@ namespace LongBeach.Application.Messaging;
 
 public interface IMessaging
 {
-    Task<MessagingPage<ConversationDto>> ConversationsAsync(string? search, string? status, string? mode, int page, int pageSize, CancellationToken ct);
+    Task<MessagingPage<ConversationDto>> ConversationsAsync(string? search, string? status, string? mode, int page, int pageSize, CancellationToken ct, bool waiting = false);
     Task<ConversationDto> ConversationAsync(Guid id, CancellationToken ct);
     Task<ConversationDto> CreateConversationAsync(CreateConversationInput input, Guid actor, CancellationToken ct);
     Task<ConversationDto> ActionAsync(Guid id, string action, ConversationActionInput input, Guid actor, CancellationToken ct);
@@ -21,6 +21,9 @@ public interface IMessaging
     Task<IReadOnlyList<FaqDto>> FaqsAsync(CancellationToken ct);
     Task<FaqDto> SaveFaqAsync(Guid? id, SaveFaqInput input, CancellationToken ct);
     Task DeleteFaqAsync(Guid id, int expectedVersion, CancellationToken ct);
+    Task<IReadOnlyList<KnowledgeDto>> KnowledgeAsync(CancellationToken ct);
+    Task<KnowledgeDto> SaveKnowledgeAsync(Guid? id, SaveKnowledgeInput input, CancellationToken ct);
+    Task DeleteKnowledgeAsync(Guid id, int expectedVersion, CancellationToken ct);
     Task IngestAsync(BridgeEvent input, CancellationToken ct);
 }
 

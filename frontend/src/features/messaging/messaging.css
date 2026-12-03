@@ -172,3 +172,5 @@
   .whatsapp-send-row { padding:16px; }
   .whatsapp-settings-summary { grid-template-columns:minmax(0,1fr); }
 }
+.whatsapp-reply-helpers { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.whatsapp-reply-helpers label { display: grid; gap: .25rem; min-width: 12rem; flex: 1; }

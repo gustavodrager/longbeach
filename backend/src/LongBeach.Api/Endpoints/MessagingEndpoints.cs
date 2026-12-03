@@ -14,7 +14,12 @@ public static class MessagingEndpoints
     public static IEndpointRouteBuilder MapMessagingEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var g=endpoints.MapGroup("/api/v1/messaging").WithTags("WhatsApp da arena").RequireAuthorization(SystemPermissions.MessagingRead);
-        g.MapGet("/conversations",(string? search,string? status,string? mode,int? page,int? pageSize,IMessaging s,CancellationToken ct)=>s.ConversationsAsync(search,status,mode,page??1,pageSize??20,ct));
+        g.MapGet("/conversations",(string? search,string? status,string? mode,bool? waiting,int? page,int? pageSize,IMessaging s,CancellationToken ct)=>s.ConversationsAsync(search,status,mode,page??1,pageSize??20,ct,waiting??false));
+        g.MapPost("/conversations/{id:guid}/suggestion",(Guid id,IMessagingAssistant s,CancellationToken ct)=>s.SuggestAsync(id,ct)).RequireAuthorization(SystemPermissions.MessagingOperate);
+        g.MapGet("/knowledge",(IMessaging s,CancellationToken ct)=>s.KnowledgeAsync(ct));
+        g.MapPost("/knowledge",(SaveKnowledgeInput i,IMessaging s,CancellationToken ct)=>s.SaveKnowledgeAsync(null,i,ct)).RequireAuthorization(SystemPermissions.MessagingManage);
+        g.MapPut("/knowledge/{id:guid}",(Guid id,SaveKnowledgeInput i,IMessaging s,CancellationToken ct)=>s.SaveKnowledgeAsync(id,i,ct)).RequireAuthorization(SystemPermissions.MessagingManage);
+        g.MapDelete("/knowledge/{id:guid}",async(Guid id,int expectedVersion,IMessaging s,CancellationToken ct)=>{await s.DeleteKnowledgeAsync(id,expectedVersion,ct);return Results.NoContent();}).RequireAuthorization(SystemPermissions.MessagingManage);
         g.MapGet("/conversations/{id:guid}",(Guid id,IMessaging s,CancellationToken ct)=>s.ConversationAsync(id,ct));
         g.MapPost("/conversations",(CreateConversationInput i,HttpContext h,IMessaging s,CancellationToken ct)=>s.CreateConversationAsync(i,Actor(h),ct)).RequireAuthorization(SystemPermissions.MessagingOperate);
         foreach(var action in new[]{"assume","resume-bot","complete","read"})

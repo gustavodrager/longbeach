@@ -30,11 +30,15 @@ public sealed class MessagingAutomationPostgresTests
     {
         public bool Configured => true;
         public Task<MessagingAiDecision> DecideAsync(string text, IReadOnlyList<FaqDto> faqs, IReadOnlyList<MessagingActivityDto> activities, CancellationToken ct) => Task.FromResult(new MessagingAiDecision("human"));
+        public Task<MessagingDraft?> DraftAsync(string transcript, IReadOnlyList<MessagingSource> sources, bool autonomous, CancellationToken ct) => Task.FromResult<MessagingDraft?>(null);
+        public Task<bool> ApproveAsync(string reply, IReadOnlyList<MessagingSource> sources, CancellationToken ct) => Task.FromResult(false);
     }
     private sealed class ScriptedAi(Func<Task<MessagingAiDecision>> decide) : IMessagingAi
     {
         public bool Configured => true;
         public Task<MessagingAiDecision> DecideAsync(string text, IReadOnlyList<FaqDto> faqs, IReadOnlyList<MessagingActivityDto> activities, CancellationToken ct) => decide();
+        public Task<MessagingDraft?> DraftAsync(string transcript, IReadOnlyList<MessagingSource> sources, bool autonomous, CancellationToken ct) => Task.FromResult<MessagingDraft?>(null);
+        public Task<bool> ApproveAsync(string reply, IReadOnlyList<MessagingSource> sources, CancellationToken ct) => Task.FromResult(false);
     }
     public class BillingProxy : DispatchProxy
     {
@@ -48,6 +52,9 @@ public sealed class MessagingAutomationPostgresTests
                 Amount, Paid, Pending, Math.Max(0, Amount - Paid - Pending), "Open", [], false, (Guid)arguments[1]!, null, null));
         }
     }
+    private static MessagingAutomation Build(IsolatedMaterialDatabase isolated, IMessaging service, MessagingContextService context,
+        IMessagingAi ai, MessagingScheduleGate gate, TimeProvider clock) =>
+        new(isolated.Context, service, context, ai, new MessagingAssistant(isolated.Context, ai), gate, clock);
     private static OperationalRecord Row(Guid id, string kind, object value) => new(id, kind, kind, JsonSerializer.Serialize(value));
     private static async Task<(Customer Customer, MessagingConversation Conversation, User Actor)> Contact(IsolatedMaterialDatabase isolated)
     {
@@ -93,7 +100,7 @@ public sealed class MessagingAutomationPostgresTests
             new MessagingSettings { BotEnabled = true, ClassRemindersEnabled = true });
         await isolated.Context.SaveChangesAsync();
         var service = new MessagingService(isolated.Context, clock); var context = new MessagingContextService(isolated.Context, service, null!, clock);
-        MessagingAutomation Automation() => new(isolated.Context, service, context, new HumanAi(), new MessagingScheduleGate(), clock);
+        MessagingAutomation Automation() => Build(isolated, service, context, new HumanAi(), new MessagingScheduleGate(), clock);
         await Automation().TickAsync(default); await Automation().TickAsync(default);
         var reminder = Assert.Single(await isolated.Context.Set<MessagingMessage>().ToArrayAsync());
         Assert.Equal("ClassReminder", reminder.Purpose);
@@ -119,7 +126,7 @@ public sealed class MessagingAutomationPostgresTests
         var message = await context.SendBarStatementAsync(conversation.Id, new(Guid.NewGuid(), account.Id), actor.Id, default);
         Assert.Contains("45,00", message.Text);
         proxy.Amount = 15;
-        var automation = new MessagingAutomation(isolated.Context, service, context, new HumanAi(), new MessagingScheduleGate(), clock);
+        var automation = Build(isolated, service, context, new HumanAi(), new MessagingScheduleGate(), clock);
         Assert.True(await automation.PrepareOutgoingAsync(message.Id, default));
         Assert.Contains("15,00", (await isolated.Context.Set<MessagingMessage>().SingleAsync(row => row.Id == message.Id)).Text);
         proxy.Amount = 100; proxy.Paid = 20; proxy.Pending = 80;
@@ -141,7 +148,7 @@ public sealed class MessagingAutomationPostgresTests
         var incoming = new MessagingMessage(conversation.Id, "Inbound", "Customer", "Preciso da equipe", clock.GetUtcNow(), "Received", "incoming-synthetic");
         isolated.Context.Add(incoming); await isolated.Context.SaveChangesAsync();
         var service = new MessagingService(isolated.Context, clock); var context = new MessagingContextService(isolated.Context, service, null!, clock);
-        var automation = new MessagingAutomation(isolated.Context, service, context, new HumanAi(), new MessagingScheduleGate(), clock);
+        var automation = Build(isolated, service, context, new HumanAi(), new MessagingScheduleGate(), clock);
         await automation.OnIncomingAsync(conversation.Id, incoming.Id, default); await automation.OnIncomingAsync(conversation.Id, incoming.Id, default);
         Assert.Equal("Team", conversation.Mode);
         var reply = Assert.Single(await isolated.Context.Set<MessagingMessage>().Where(row => row.Direction == "Outbound").ToArrayAsync());
@@ -165,7 +172,7 @@ public sealed class MessagingAutomationPostgresTests
         var incoming = new MessagingMessage(conversation.Id, "Inbound", "Customer", "Qual é minha agenda?", clock.GetUtcNow(), "Received", "agenda-input");
         isolated.Context.Add(incoming); await isolated.Context.SaveChangesAsync();
         var service = new MessagingService(isolated.Context, clock); var context = new MessagingContextService(isolated.Context, service, null!, clock);
-        var automation = new MessagingAutomation(isolated.Context, service, context, new ScriptedAi(() => Task.FromResult(new MessagingAiDecision("agenda"))), new(), clock);
+        var automation = Build(isolated, service, context, new ScriptedAi(() => Task.FromResult(new MessagingAiDecision("agenda"))), new(), clock);
         await automation.OnIncomingAsync(conversation.Id, incoming.Id, default);
         var reply = Assert.Single(await isolated.Context.Set<MessagingMessage>().Where(row => row.Direction == "Outbound").ToArrayAsync());
         Assert.Equal("PrivateReply", reply.ContextKind);
@@ -194,7 +201,7 @@ public sealed class MessagingAutomationPostgresTests
             await context.ConfirmAsync(conversation.Id, new(Guid.NewGuid(), "Class", enrollment, student, new(2026, 11, 2), "NotGoing"), default);
             return new("confirm", ActivityKey: MessagingCalendar.OccurrenceId(activity).ToString(), Confirmation: "Going");
         });
-        var automation = new MessagingAutomation(isolated.Context, service, context, ai, new(), clock);
+        var automation = Build(isolated, service, context, ai, new(), clock);
         await automation.OnIncomingAsync(conversation.Id, incoming.Id, default);
         Assert.Equal("NotGoing", (await context.ActivitiesAsync(conversation, default)).First().Confirmation);
         Assert.Equal("Team", conversation.Mode);
@@ -211,7 +218,7 @@ public sealed class MessagingAutomationPostgresTests
         isolated.Context.Add(incoming); await isolated.Context.SaveChangesAsync();
         var billing = DispatchProxy.Create<IBilling, BillingProxy>(); var service = new MessagingService(isolated.Context, clock);
         var context = new MessagingContextService(isolated.Context, service, billing, clock);
-        var automation = new MessagingAutomation(isolated.Context, service, context, new ScriptedAi(() => Task.FromResult(new MessagingAiDecision("bar"))), new(), clock);
+        var automation = Build(isolated, service, context, new ScriptedAi(() => Task.FromResult(new MessagingAiDecision("bar"))), new(), clock);
         await automation.OnIncomingAsync(conversation.Id, incoming.Id, default);
         Assert.Equal("Team", conversation.Mode);
         var reply = Assert.Single(await isolated.Context.Set<MessagingMessage>().Where(row => row.Direction == "Outbound").ToArrayAsync());

@@ -12,6 +12,20 @@ Novas conversas usam Clientes cadastrados. Contato recebido desconhecido pode se
 
 Confirmar participação registra intenção para a ocorrência especificada; não registra Presente/Ausente nem cancela quadra. Mudança de horário/quadra ou cancelamento exige conferir novamente. Lembretes são individuais, às 18h da véspera no fuso America/Sao_Paulo; após 19h não há recuperação daquele lote. Áudios recebidos podem ser ouvidos; envio inicial aceita texto, PNG/JPEG e PDF de até 10 MB. Gravação de voz não faz parte desta versão.
 
+## Recursos de atendimento com IA (ADR-026)
+
+Implementação local em 03/12/2026; não publicada.
+
+- **Sugerir resposta** preenche o rascunho da conversa. **Resposta pronta** insere uma resposta aprovada. Nenhum dos dois envia.
+- **Material de referência**, em Automação, é o texto que a gestão aprova para a IA consultar. Não incluir dados pessoais. Preços e horários citados pela IA precisam estar nele ou nas respostas aprovadas.
+- **Deixar a IA escrever respostas sem revisão** é uma opção separada do bot e começa desligada. Dúvida ou bloqueio passa a conversa para a equipe.
+- **Sem resposta** filtra quem aguarda além do limite configurado (padrão 15 minutos). O alerta aparece só dentro do app.
+- Pedido de atendente ("quero falar com uma pessoa") passa a conversa para a equipe sem precisar de IA, desde que o bot esteja ligado.
+
+Antes de ativar em produção: publicar API (38 migrations) e web; criar chave própria da Anthropic para o Long Beach; cadastrar e conferir o material; testar a sugestão com a equipe; e só então avaliar a resposta automática. O `whatsapp-secrets.py` da VM mantém `Messaging.Ai.Enabled=false` a cada execução: ligar a IA exige mudança própria nesse passo e no JSON privado, com autorização.
+
+As chaves `ApiKey` e `Model` são as mesmas da antiga configuração OpenAI. Se o JSON privado tiver sido preenchido com `gpt-6-luna` ou chave OpenAI, substituir os dois valores: do contrário toda chamada falha e a conversa passa para a equipe sem aviso.
+
 ## Configuração da API
 
 | Configuração | Valor inicial / finalidade |
@@ -21,7 +35,8 @@ Confirmar participação registra intenção para a ocorrência especificada; n�
 | `Messaging__BridgeSecret` | Segredo aleatório com pelo menos 32 bytes, igual ao do transporte |
 | `Messaging__Ai__Enabled` | `false`; opt-in independente para chamadas de IA |
 | `Messaging__Ai__ApiKey` | Credencial própria do ambiente, fora do repositório |
-| `Messaging__Ai__Model` | `gpt-6-luna` inicialmente |
+| `Messaging__Ai__Model` | `claude-opus-5-5`: classifica e redige |
+| `Messaging__Ai__JudgeModel` | `claude-haiku-5-5`: confere a resposta sem revisão humana |
 
 Na VM, esses nomes correspondem à seção `Messaging` do `appsettings.Production.json` privado, montado somente leitura na API. Não exportar `BridgeSecret` nem credencial de IA em variáveis de ambiente ou argumentos: seu conteúdo não deve aparecer em `docker inspect`. Manter `Messaging.Enabled=false` e `Messaging.Ai.Enabled=false` durante a primeira conexão.
 

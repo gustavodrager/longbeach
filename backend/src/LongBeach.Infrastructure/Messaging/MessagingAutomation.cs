@@ -10,8 +10,9 @@ using Microsoft.EntityFrameworkCore;
 namespace LongBeach.Infrastructure.Messaging;
 
 public sealed class MessagingAutomation(LongBeachDbContext db, IMessaging messaging, MessagingContextService context,
-    IMessagingAi ai, MessagingScheduleGate gate, TimeProvider time) : IMessagingAutomation
+    IMessagingAi ai, MessagingAssistant assistant, MessagingScheduleGate gate, TimeProvider time) : IMessagingAutomation
 {
+    private const int AiRepliesPerHour = 6;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private sealed record Invitation(Guid ConversationId, Guid OccurrenceId, string Fingerprint, MessagingActivityDto Activity);
     private sealed record PrivateActivity(Guid OccurrenceId, string Fingerprint, string? Confirmation, int? Version);
@@ -83,6 +84,7 @@ public sealed class MessagingAutomation(LongBeachDbContext db, IMessaging messag
             : normalized is "não vou" or "nao vou" or "não" or "nao" ? "NotGoing" : null;
         MessagingAiDecision decision;
         if (stop) decision = new("stop");
+        else if (MessagingHandoff.Requested(message.Text)) decision = new("handoff");
         else if (answer is not null && validInvitations.Length == 1)
             decision = new("confirm", ActivityKey: validInvitations[0].OccurrenceId.ToString(), Confirmation: answer);
         else if (answer is not null) decision = new("agenda");
@@ -96,10 +98,16 @@ public sealed class MessagingAutomation(LongBeachDbContext db, IMessaging messag
                 catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException) { decision = new("human"); }
             }
         }
+        // Drafting and judging call the model, so they happen before the arena lock is taken.
+        var generated = decision.Action == "answer" && settings.AiRepliesEnabled
+            ? await GenerateAsync(conversationId, now, ct) : null;
         await using var tx = await db.Database.BeginTransactionAsync(ct); await Lock(ct);
         await db.Entry(conversation).ReloadAsync(ct);
         settings = await messaging.SettingsAsync(ct);
         if (conversation.Mode != "Bot" || !settings.BotEnabled) return;
+        // A newer customer message is answered with the whole conversation instead of replying twice.
+        if (decision.Action == "answer" && await db.Set<MessagingMessage>().AnyAsync(row => row.ConversationId == conversationId
+            && row.Direction == "Inbound" && !row.IsHistory && row.OccurredAtUtc > message.OccurredAtUtc, ct)) return;
         if (conversation.CustomerId != originalCustomer || conversation.IdentityVerified != originalVerified) return;
         if (await db.Set<MessagingMessage>().AnyAsync(row => row.OperationId == operation, ct)) return;
         // Rebuild current authorizations and schedule after a model request, before performing any action.
@@ -108,6 +116,13 @@ public sealed class MessagingAutomation(LongBeachDbContext db, IMessaging messag
         IReadOnlyList<PrivateActivity>? privateActivities = null;
         switch (decision.Action)
         {
+            case "handoff":
+                text = MessagingHandoff.Confirmation; conversation.Pause();
+                break;
+            case "answer" when generated is not null && settings.AiRepliesEnabled
+                && generated.Value.Version == MessagingAssistant.Version(await assistant.SourcesAsync(ct)):
+                text = generated.Value.Text; replyContextKind = MessagingAssistant.AiReplyContext; replyContextId = generated.Value.Version;
+                break;
             case "stop":
                 conversation.Link(conversation.CustomerId, conversation.IdentityVerified, false);
                 text = "Os lembretes foram interrompidos para este contato. Você pode continuar falando com a equipe por aqui.";
@@ -190,6 +205,19 @@ public sealed class MessagingAutomation(LongBeachDbContext db, IMessaging messag
         }
         await db.SaveChangesAsync(ct); await tx.CommitAsync(ct);
     }
+    // Null always means "hand over to the team": no content, no draft, doubt or a blocked text.
+    private async Task<(string Text, Guid Version)?> GenerateAsync(Guid conversationId, DateTimeOffset now, CancellationToken ct)
+    {
+        if (!ai.Configured) return null;
+        if (await db.Set<MessagingMessage>().CountAsync(row => row.ConversationId == conversationId
+            && row.ContextKind == MessagingAssistant.AiReplyContext && row.OccurredAtUtc >= now.AddHours(-1), ct) >= AiRepliesPerHour) return null;
+        var sources = await assistant.SourcesAsync(ct);
+        if (sources.Count == 0) return null;
+        var draft = await ai.DraftAsync(await assistant.TranscriptAsync(conversationId, ct), sources, true, ct);
+        if (draft is null || draft.NeedsHuman) return null;
+        if (MessagingReplyGuard.Reason(draft.Text, sources.Select(source => source.Title + "\n" + source.Content)) is not null) return null;
+        return await ai.ApproveAsync(draft.Text, sources, ct) ? (draft.Text, MessagingAssistant.Version(sources)) : null;
+    }
     private async Task<Invitation[]> SentInvitations(Guid conversationId, DateTimeOffset receivedAt, CancellationToken ct)
     {
         var ids = await db.Set<MessagingMessage>().AsNoTracking().Where(row => row.ConversationId == conversationId
@@ -208,6 +236,9 @@ public sealed class MessagingAutomation(LongBeachDbContext db, IMessaging messag
                 && row.OccurredAtUtc > message.OccurredAtUtc && (row.Origin == "Staff" || row.Origin == "Phone"), ct);
         if (message.Origin == "Bot" && (!(await messaging.SettingsAsync(ct)).BotEnabled || conversation.Mode != "Bot"))
         { message.Suppress("O atendimento automático está pausado."); return false; }
+        if (message.Origin == "Bot" && message.ContextKind == MessagingAssistant.AiReplyContext
+            && (!(await messaging.SettingsAsync(ct)).AiRepliesEnabled || message.ContextId != MessagingAssistant.Version(await assistant.SourcesAsync(ct))))
+        { message.Suppress("A resposta automática ou o material aprovado mudou. Confira o atendimento."); return false; }
         if (message.Origin == "Bot" && message.ContextKind == "ApprovedFaq")
         {
             var faq = await db.Set<MessagingFaq>().AsNoTracking().SingleOrDefaultAsync(row => row.Id == message.ContextId && row.Approved, ct);

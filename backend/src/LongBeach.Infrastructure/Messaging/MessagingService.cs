@@ -37,10 +37,12 @@ public sealed partial class MessagingService(LongBeachDbContext db, TimeProvider
         return previous;
     }
     private static AttachmentDto Attachment(Guid id,string name,string contentType,long length) => new(id,name,contentType,length,$"/api/v1/messaging/attachments/{id}");
-    private async Task<ConversationDto> Dto(MessagingConversation c, CancellationToken ct)
+    private async Task<ConversationDto> Dto(MessagingConversation c, CancellationToken ct, int? alertMinutes = null)
     {
+        var overdue = c.WaitingSinceUtc is DateTimeOffset since && c.Status != "Completed"
+            && since <= time.GetUtcNow().AddMinutes(-(alertMinutes ?? (await SettingsAsync(ct)).ResponseAlertMinutes));
         var user = c.AssignedUserId is null ? null : await db.Users.AsNoTracking().Where(u=>u.Id==c.AssignedUserId).Select(u=>u.Name).SingleOrDefaultAsync(ct);
-        return new(c.Id,c.ExternalId,c.Phone,c.Name,c.CustomerId,c.IdentityVerified,c.ConsentForReminders,c.Status,c.Mode,c.AssignedUserId,user,c.UnreadCount,c.LastMessage,c.LastMessageAtUtc,c.Version);
+        return new(c.Id,c.ExternalId,c.Phone,c.Name,c.CustomerId,c.IdentityVerified,c.ConsentForReminders,c.Status,c.Mode,c.AssignedUserId,user,c.UnreadCount,c.LastMessage,c.LastMessageAtUtc,c.Version,c.WaitingSinceUtc,overdue);
     }
     private async Task<MessageDto> Dto(MessagingMessage m, CancellationToken ct)
     {
@@ -58,15 +60,19 @@ public sealed partial class MessagingService(LongBeachDbContext db, TimeProvider
         var conversationIds=messages.Select(x=>x.ConversationId).Distinct().ToArray();var conversations=await db.Set<MessagingConversation>().AsNoTracking().Where(x=>conversationIds.Contains(x.Id)).Select(x=>new{x.Id,x.Name,x.Phone}).ToDictionaryAsync(x=>x.Id,ct);
         return messages.Select(m=>MessageDto(m,m.AttachmentId is Guid attachment?attachments.GetValueOrDefault(attachment):null,conversations[m.ConversationId].Name,conversations[m.ConversationId].Phone)).ToArray();
     }
-    public async Task<MessagingPage<ConversationDto>> ConversationsAsync(string? search,string? status,string? mode,int page,int pageSize,CancellationToken ct)
+    public async Task<MessagingPage<ConversationDto>> ConversationsAsync(string? search,string? status,string? mode,int page,int pageSize,CancellationToken ct,bool waiting=false)
     {
         page=Math.Clamp(page,1,100000);pageSize=Math.Clamp(pageSize,1,100);
         var q=db.Set<MessagingConversation>().AsNoTracking();
         if(!string.IsNullOrWhiteSpace(search)){var term=search.Trim().ToLowerInvariant();q=q.Where(x=>x.Name.ToLower().Contains(term)||x.Phone!=null&&x.Phone.Contains(term));}
         if(!string.IsNullOrWhiteSpace(status))q=q.Where(x=>x.Status==status);
         if(!string.IsNullOrWhiteSpace(mode))q=q.Where(x=>x.Mode==mode);
-        var total=await q.CountAsync(ct);var rows=await q.OrderByDescending(x=>x.LastMessageAtUtc).ThenBy(x=>x.Id).Skip((page-1)*pageSize).Take(pageSize).ToListAsync(ct);
-        var items=new List<ConversationDto>();foreach(var row in rows)items.Add(await Dto(row,ct));return new(items,page,pageSize,total);
+        var alertMinutes=(await SettingsAsync(ct)).ResponseAlertMinutes;
+        if(waiting){var limit=time.GetUtcNow().AddMinutes(-alertMinutes);q=q.Where(x=>x.WaitingSinceUtc!=null&&x.WaitingSinceUtc<=limit&&x.Status!="Completed");}
+        // The longest wait comes first when looking for unanswered conversations.
+        var ordered=waiting?q.OrderBy(x=>x.WaitingSinceUtc):q.OrderByDescending(x=>x.LastMessageAtUtc);
+        var total=await q.CountAsync(ct);var rows=await ordered.ThenBy(x=>x.Id).Skip((page-1)*pageSize).Take(pageSize).ToListAsync(ct);
+        var items=new List<ConversationDto>();foreach(var row in rows)items.Add(await Dto(row,ct,alertMinutes));return new(items,page,pageSize,total);
     }
     public async Task<ConversationDto> ConversationAsync(Guid id,CancellationToken ct)=>await Dto(await Required(id,ct),ct);
     public Task<ConversationDto> CreateConversationAsync(CreateConversationInput input,Guid actor,CancellationToken ct)=>Locked(async()=>
@@ -157,14 +163,30 @@ public sealed partial class MessagingService(LongBeachDbContext db, TimeProvider
     public async Task<AttachmentDownload> DownloadAsync(Guid id,CancellationToken ct)
     {var a=await db.Set<MessagingAttachment>().AsNoTracking().SingleOrDefaultAsync(x=>x.Id==id,ct)??throw new MessagingRuleException("Anexo não encontrado.",404);return new(a.Data,a.ContentType,a.FileName);}
     public async Task<MessagingSettingsDto> SettingsAsync(CancellationToken ct)
-    {var s=await db.Set<MessagingSettings>().AsNoTracking().SingleOrDefaultAsync(x=>x.Id==MessagingSettings.SingletonId,ct);return s is null?new(false,false,false,"18:00",0):new(s.BotEnabled,s.ClassRemindersEnabled,s.RentalRemindersEnabled,s.ReminderTime,s.Version);}
+    {var s=await db.Set<MessagingSettings>().AsNoTracking().SingleOrDefaultAsync(x=>x.Id==MessagingSettings.SingletonId,ct);return s is null?new(false,false,false,"18:00",0):new(s.BotEnabled,s.ClassRemindersEnabled,s.RentalRemindersEnabled,s.ReminderTime,s.Version,s.AiRepliesEnabled,s.ResponseAlertMinutes);}
     public Task<MessagingSettingsDto> SaveSettingsAsync(SaveMessagingSettingsInput input,CancellationToken ct)=>Locked(async()=>
     {
         if(!TimeOnly.TryParseExact(input.ReminderTime,"HH:mm",CultureInfo.InvariantCulture,DateTimeStyles.None,out _))throw new MessagingRuleException("Informe o horário no formato HH:mm.");
+        if(input.ResponseAlertMinutes is < 1 or > 1440)throw new MessagingRuleException("O aviso de espera deve ficar entre 1 e 1440 minutos.");
         var s=await db.Set<MessagingSettings>().SingleOrDefaultAsync(x=>x.Id==MessagingSettings.SingletonId,ct);MessagingRules.Version(s?.Version??0,input.ExpectedVersion);
         if(s is null){s=new();db.Add(s);}else s.Version++;
-        s.BotEnabled=input.BotEnabled;s.ClassRemindersEnabled=input.ClassRemindersEnabled;s.RentalRemindersEnabled=input.RentalRemindersEnabled;s.ReminderTime=input.ReminderTime;return new MessagingSettingsDto(s.BotEnabled,s.ClassRemindersEnabled,s.RentalRemindersEnabled,s.ReminderTime,s.Version);
+        s.BotEnabled=input.BotEnabled;s.ClassRemindersEnabled=input.ClassRemindersEnabled;s.RentalRemindersEnabled=input.RentalRemindersEnabled;s.ReminderTime=input.ReminderTime;
+        s.AiRepliesEnabled=input.AiRepliesEnabled??s.AiRepliesEnabled;s.ResponseAlertMinutes=input.ResponseAlertMinutes??s.ResponseAlertMinutes;
+        return new MessagingSettingsDto(s.BotEnabled,s.ClassRemindersEnabled,s.RentalRemindersEnabled,s.ReminderTime,s.Version,s.AiRepliesEnabled,s.ResponseAlertMinutes);
     },ct);
+    public async Task<IReadOnlyList<KnowledgeDto>> KnowledgeAsync(CancellationToken ct)=>await db.Set<MessagingKnowledge>().AsNoTracking().OrderBy(x=>x.Title).ThenBy(x=>x.Id).Select(x=>new KnowledgeDto(x.Id,x.Title,x.Content,x.Approved,x.Version)).ToListAsync(ct);
+    public Task<KnowledgeDto> SaveKnowledgeAsync(Guid? id,SaveKnowledgeInput input,CancellationToken ct)=>Locked(async()=>
+    {
+        var k=id is null?new MessagingKnowledge():await db.Set<MessagingKnowledge>().SingleOrDefaultAsync(x=>x.Id==id,ct)??throw new MessagingRuleException("Material não encontrado.",404);
+        MessagingRules.Version(id is null?0:k.Version,input.ExpectedVersion);
+        var title=MessagingRules.Text(input.Title,200,"Título");var content=MessagingRules.Text(input.Content,MessagingKnowledge.MaxContent,"Material");
+        // All approved material goes to the model in one request, so its total size is bounded.
+        if(input.Approved&&content.Length+await db.Set<MessagingKnowledge>().Where(x=>x.Approved&&x.Id!=k.Id).SumAsync(x=>x.Content.Length,ct)>MessagingKnowledge.MaxApprovedTotal)
+            throw new MessagingRuleException($"O material aprovado passaria de {MessagingKnowledge.MaxApprovedTotal} caracteres. Resuma ou desaprove outro material.");
+        if(id is null)db.Add(k);else k.Version++;
+        k.Title=title;k.Content=content;k.Approved=input.Approved;return new KnowledgeDto(k.Id,k.Title,k.Content,k.Approved,k.Version);
+    },ct);
+    public async Task DeleteKnowledgeAsync(Guid id,int expectedVersion,CancellationToken ct)=>await Locked(async()=>{var k=await db.Set<MessagingKnowledge>().SingleOrDefaultAsync(x=>x.Id==id,ct)??throw new MessagingRuleException("Material não encontrado.",404);MessagingRules.Version(k.Version,expectedVersion);db.Remove(k);return true;},ct);
     public async Task<IReadOnlyList<FaqDto>> FaqsAsync(CancellationToken ct)=>await db.Set<MessagingFaq>().AsNoTracking().OrderBy(x=>x.Question).Select(x=>new FaqDto(x.Id,x.Question,x.Answer,x.Approved,x.Version)).ToListAsync(ct);
     public Task<FaqDto> SaveFaqAsync(Guid? id,SaveFaqInput input,CancellationToken ct)=>Locked(async()=>
     {

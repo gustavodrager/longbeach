@@ -63,6 +63,9 @@ public sealed class MessagingConversation : Entity
     public string Mode { get; private set; } = "Bot";
     public Guid? AssignedUserId { get; private set; }
     public int UnreadCount { get; private set; }
+    public DateTimeOffset? LastInboundAtUtc { get; private set; }
+    // Oldest customer message still without a reply. Reminders and handoff notices do not answer it.
+    public DateTimeOffset? WaitingSinceUtc { get; private set; }
     public string? LastMessage { get; private set; }
     public DateTimeOffset? LastMessageAtUtc { get; private set; }
     public int Version { get; private set; } = 1;
@@ -80,7 +83,7 @@ public sealed class MessagingConversation : Entity
             case "assume":
                 Mode = "Team"; Status = "InProgress"; AssignedUserId = actor; break;
             case "resume-bot": Mode = "Bot"; AssignedUserId = null; Status = "NeedsTeam"; break;
-            case "complete": Status = "Completed"; break;
+            case "complete": Status = "Completed"; WaitingSinceUtc = null; break;
             case "read": UnreadCount = 0; break;
             default: throw new MessagingRuleException("Ação de atendimento inválida.");
         }
@@ -96,8 +99,21 @@ public sealed class MessagingConversation : Entity
     {
         at = at.ToUniversalTime();
         if (LastMessageAtUtc is null || at >= LastMessageAtUtc) { LastMessage = text.Length > 240 ? text[..240] : text; LastMessageAtUtc = at; }
-        if (incoming && !history) { UnreadCount++; if (Status == "Completed") { Status = "NeedsTeam"; AssignedUserId = null; } }
+        if (incoming && !history)
+        {
+            UnreadCount++; if (Status == "Completed") { Status = "NeedsTeam"; AssignedUserId = null; }
+            if (LastInboundAtUtc is null || at > LastInboundAtUtc) LastInboundAtUtc = at;
+            WaitingSinceUtc ??= at;
+        }
         Version++;
+    }
+    public void Answered(DateTimeOffset repliedAt)
+    {
+        repliedAt = repliedAt.ToUniversalTime();
+        if (WaitingSinceUtc is null || repliedAt < WaitingSinceUtc) return;
+        var next = LastInboundAtUtc > repliedAt ? LastInboundAtUtc : null;
+        if (next == WaitingSinceUtc) return;
+        WaitingSinceUtc = next; Version++;
     }
 }
 
@@ -180,6 +196,9 @@ public sealed class MessagingSettings : Entity
     public bool ClassRemindersEnabled { get; set; }
     public bool RentalRemindersEnabled { get; set; }
     public string ReminderTime { get; set; } = "18:00";
+    // Free text written by the model is a separate opt-in from the approved-answer bot.
+    public bool AiRepliesEnabled { get; set; }
+    public int ResponseAlertMinutes { get; set; } = 15;
     public int Version { get; set; } = 1;
 }
 public sealed class MessagingFaq : Entity
@@ -187,6 +206,16 @@ public sealed class MessagingFaq : Entity
     public MessagingFaq() : base(Guid.NewGuid()) { }
     public string Question { get; set; } = "";
     public string Answer { get; set; } = "";
+    public bool Approved { get; set; }
+    public int Version { get; set; } = 1;
+}
+public sealed class MessagingKnowledge : Entity
+{
+    public const int MaxContent = 20_000;
+    public const int MaxApprovedTotal = 60_000;
+    public MessagingKnowledge() : base(Guid.NewGuid()) { }
+    public string Title { get; set; } = "";
+    public string Content { get; set; } = "";
     public bool Approved { get; set; }
     public int Version { get; set; } = 1;
 }

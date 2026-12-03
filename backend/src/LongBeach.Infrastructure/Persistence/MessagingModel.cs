@@ -28,6 +28,9 @@ public static class MessagingModel
         var e = model.Entity<MessagingBridgeEvent>(); e.ToTable("messaging_bridge_events"); e.HasKey(x=>x.Id); e.Property(x=>x.Id).ValueGeneratedNever(); e.Property(x=>x.EventId).HasMaxLength(240); e.Property(x=>x.Type).HasMaxLength(20); e.Property(x=>x.Payload).HasColumnType("jsonb"); e.HasIndex(x=>x.EventId).IsUnique();
         var op = model.Entity<MessagingOperation>(); op.ToTable("messaging_operations"); op.HasKey(x=>x.Id); op.Property(x=>x.Id).ValueGeneratedNever(); op.Property(x=>x.Fingerprint).HasMaxLength(64);
         var s = model.Entity<MessagingSettings>(); s.ToTable("messaging_settings"); s.HasKey(x=>x.Id); s.Property(x=>x.Id).ValueGeneratedNever(); s.Property(x=>x.ReminderTime).HasMaxLength(5); s.Property(x=>x.Version).IsConcurrencyToken();
+        c.HasIndex(x=>x.WaitingSinceUtc);
+        s.Property(x=>x.ResponseAlertMinutes).HasDefaultValue(15);
+        var k = model.Entity<MessagingKnowledge>(); k.ToTable("messaging_knowledge"); k.HasKey(x=>x.Id); k.Property(x=>x.Id).ValueGeneratedNever(); k.Property(x=>x.Title).HasMaxLength(200); k.Property(x=>x.Content).HasMaxLength(MessagingKnowledge.MaxContent); k.Property(x=>x.Version).IsConcurrencyToken();
         var f = model.Entity<MessagingFaq>(); f.ToTable("messaging_faqs"); f.HasKey(x=>x.Id); f.Property(x=>x.Id).ValueGeneratedNever(); f.Property(x=>x.Question).HasMaxLength(500); f.Property(x=>x.Answer).HasMaxLength(4000); f.Property(x=>x.Version).IsConcurrencyToken();
     }
 }

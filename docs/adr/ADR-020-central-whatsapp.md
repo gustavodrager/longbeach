@@ -2,6 +2,8 @@
 
 Data: 31/10/2026. Estado: implementação local; ativação hospedada e pareamento dependem da operação aprovada.
 
+> Substituído em parte pelo [ADR-026](ADR-026-respostas-ia-central-whatsapp.md): a IA pode redigir respostas a partir de conteúdo aprovado, como opção separada.
+
 ## Decisão
 
 A central é uma área do LongBeach OS, com Conversas, Envios e Automação, usando as identidades e permissões existentes. Gestor administra conexão, conteúdo aprovado e configuração; Atendente consulta e atende. Professor e Cliente não acessam a caixa da arena. Os catálogos efetivos de perfis do servidor e frontend incluem permissões próprias de mensagens.

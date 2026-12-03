@@ -97,7 +97,9 @@ public static class StaffApiScope
         if (path.StartsWith("/api/v1/imports", StringComparison.Ordinal)) return Area("administration");
         if (path.StartsWith("/api/v1/messaging", StringComparison.Ordinal))
         {
-            if (path.Contains("/settings", StringComparison.Ordinal) || path.Contains("/faqs", StringComparison.Ordinal) || path.Contains("/connection", StringComparison.Ordinal)) return Area("messaging.automation");
+            // The attendant reads approved answers to insert them in a reply.
+            if (read && path.EndsWith("/faqs", StringComparison.Ordinal)) return Area("messaging") || Area("messaging.automation");
+            if (path.Contains("/settings", StringComparison.Ordinal) || path.Contains("/faqs", StringComparison.Ordinal) || path.Contains("/knowledge", StringComparison.Ordinal) || path.Contains("/connection", StringComparison.Ordinal)) return Area("messaging.automation");
             if (path.Contains("/sends", StringComparison.Ordinal)) return Area("messaging.sends");
             if (path.EndsWith("/capabilities", StringComparison.Ordinal) || path.Contains("/operations/", StringComparison.Ordinal))
                 return read && Menu("messaging", "messaging.sends", "messaging.automation");

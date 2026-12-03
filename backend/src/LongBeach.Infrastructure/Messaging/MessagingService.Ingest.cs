@@ -24,6 +24,11 @@ public sealed partial class MessagingService
             var receiptConversation=await ResolveReceiptConversation(input,ct);
             var messages=receiptConversation is null?[]:await db.Set<MessagingMessage>().Where(x=>x.ConversationId==receiptConversation&&ids.Contains(x.ExternalId)&&x.Direction=="Outbound").ToListAsync(ct);
             foreach(var receiptMessage in messages)ApplyReceipt(receiptMessage,input.State);
+            if(messages.Count>0)
+            {
+                var answered=await Required(receiptConversation!.Value,ct);
+                foreach(var receiptMessage in messages)RecordAnswer(answered,receiptMessage);
+            }
             envelope.Processed=messages.Count==ids.Length;return true;
         }
         var chat=MessagingRules.Text(input.ChatId,200,"Conversa");var external=MessagingRules.Text(input.MessageId,200,"Mensagem");
@@ -57,6 +62,7 @@ public sealed partial class MessagingService
         }
         if(!input.IsHistory&&(input.FromMe||chat.EndsWith("@g.us",StringComparison.Ordinal)))c.Pause();
         c.Observe(string.IsNullOrEmpty(message.Text)&&message.AttachmentId is not null?"Anexo":message.Text,message.OccurredAtUtc,!input.FromMe,input.IsHistory);
+        if(input.FromMe&&!input.IsHistory)c.Answered(message.OccurredAtUtc);
         db.Add(message);
         // A receipt can precede the phone's message event. Keep it until its message exists.
         if(input.FromMe)
@@ -84,6 +90,11 @@ public sealed partial class MessagingService
         foreach(var alias in aliases)
             if(!db.Set<MessagingAlias>().Local.Any(x=>x.ExternalId==alias)&&!await db.Set<MessagingAlias>().AnyAsync(x=>x.ExternalId==alias,ct))db.Add(new MessagingAlias(candidates[0],alias));
         return candidates[0];
+    }
+    // Reminders, invitations and handoff notices are not an answer to what the customer asked.
+    internal static void RecordAnswer(MessagingConversation conversation,MessagingMessage message)
+    {
+        if(message.Purpose is "Manual" or "BarStatement"&&MessagingRules.ReceiptRank(message.State)>0)conversation.Answered(message.OccurredAtUtc);
     }
     private static void ApplyReceipt(MessagingMessage message,string? state)
     {
