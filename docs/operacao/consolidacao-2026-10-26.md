@@ -1,6 +1,6 @@
 # Consolidação local — 26/10/2026
 
-> **Atualização de 03/12/2026:** o alias `work/` e as áreas em `arquivo/ambientes-anteriores/` não fazem mais parte da pasta LongBeach. O texto abaixo é o registro de 26 e 27/10; leia a [nota de atualização](#atualização--03122026) antes de usar os caminhos citados.
+> **Atualização de 03/12/2026:** o alias `work/` e as áreas em `arquivo/ambientes-anteriores/` foram apagados definitivamente e não podem ser restaurados. O texto abaixo é o registro de 26 e 27/10; leia a [nota de atualização](#atualização--03122026) antes de usar os caminhos citados.
 
 ## Origem preservada
 
@@ -65,7 +65,7 @@ Esta etapa é posterior à consolidação e à publicação descritas acima. Seu
 
 ## Atualização — 03/12/2026
 
-Em 03/12/2026, fora do Git, as nove áreas antigas e os quatro utilitários originais de `arquivo/ambientes-anteriores/`, assim como o alias `work/`, foram movidos para a Lixeira do Mac. A Lixeira pode ser esvaziada: não conte com ela como cópia nem como rota de recuperação.
+Em 03/12/2026, fora do Git e por decisão do dono, as nove áreas antigas e os quatro utilitários originais de `arquivo/ambientes-anteriores/`, assim como o alias `work/`, foram apagados definitivamente. Não podem ser restaurados. A exclusão abrangeu somente esses itens.
 
 Deixam de valer, a partir dessa data:
 
@@ -77,8 +77,8 @@ Deixam de valer, a partir dessa data:
 O que permanece:
 
 - `arquivo/consolidacao-2026-10-26/`, com bundles, patches e inventários, continua no lugar e é a referência para revisar o trabalho antigo;
-- os arquivos privados que só existiam nas áreas antigas foram copiados para uma pasta privada de backups em `dados-locais/`;
-- os quatro utilitários originais não estão nesses backups; [`tools/`](../../tools/README.md) mantém versões adaptadas;
+- antes da exclusão, os arquivos privados que só existiam nas áreas antigas e os demais arquivos locais sem outra cópia foram para uma pasta privada de backups em `dados-locais/`;
+- os quatro utilitários originais ficaram de fora e não têm cópia; [`tools/`](../../tools/README.md) mantém versões adaptadas;
 - o alias `outputs/` não mudou.
 
 O procedimento de retorno local de `outputs/` ficou bloqueado, porque o script de organização exige a existência de `work/`. Consulte o [guia dos comprovantes e do retorno local](comprovantes-e-retorno-local.md).
