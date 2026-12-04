@@ -10,6 +10,7 @@ export type Conversation = {
   identityVerified: boolean; consentForReminders: boolean; status: 'NeedsTeam' | 'InProgress' | 'Completed'
   mode: 'Bot' | 'Team'; assignedUserId: string | null; assignedUserName: string | null
   unreadCount: number; lastMessage: string | null; lastMessageAtUtc: string | null; version: number
+  waitingSinceUtc?: string | null; responseOverdue?: boolean
 }
 export type Attachment = { id: string; fileName: string; contentType: string; length: number; url: string }
 export type MessageState = 'Received' | 'Scheduled' | 'Queued' | 'Sending' | 'Sent' | 'Delivered' | 'Read' | 'Failed' | 'Uncertain' | 'Cancelled'
@@ -23,7 +24,9 @@ export type Message = {
 export type Page<T> = { items: T[]; page: number; pageSize: number; total: number }
 export type MessagePage = { items: Message[]; before: string | null; hasMore: boolean }
 export type SendInput = { operationId: string; text: string; attachmentId?: string | null; purpose?: string; contextKind?: string | null; contextId?: string | null; contextDate?: string | null; scheduledAtUtc?: string | null }
-export type Settings = { botEnabled: boolean; classRemindersEnabled: boolean; rentalRemindersEnabled: boolean; reminderTime: string; version: number }
+export type Settings = { botEnabled: boolean; classRemindersEnabled: boolean; rentalRemindersEnabled: boolean; reminderTime: string; version: number; aiRepliesEnabled?: boolean; responseAlertMinutes?: number }
+export type Knowledge = { id: string; title: string; content: string; approved: boolean; version: number }
+export type Suggestion = { text: string; needsHuman: boolean }
 export type Faq = { id: string; question: string; answer: string; approved: boolean; version: number }
 export type Connection = { state: string; accountId: string | null; detail: string | null; qrCode: string | null; updatedAtUtc: string | null }
 export type Activity = { kind: 'Class' | 'Rental'; id: string; subjectId: string; subjectName: string; label: string; date: string; startTime: string; endTime: string; court: string; confirmation: 'Pending' | 'Going' | 'NotGoing'; version: number }
@@ -81,6 +84,10 @@ export function useMessagingAction() {
 }
 
 export const stateLabel: Record<MessageState, string> = { Received: 'Recebida', Scheduled: 'Agendada', Queued: 'Na fila', Sending: 'Enviando', Sent: 'Enviada', Delivered: 'Entregue', Read: 'Lida', Failed: 'Falhou', Uncertain: 'Resultado incerto', Cancelled: 'Cancelada' }
+export function waitingLabel(since: string, now = Date.now()) {
+  const minutes = Math.max(1, Math.floor((now - new Date(since).getTime()) / 60_000))
+  return minutes < 60 ? `Sem resposta há ${minutes} min` : minutes < 2880 ? `Sem resposta há ${Math.floor(minutes / 60)} h` : `Sem resposta há ${Math.floor(minutes / 1440)} dias`
+}
 export const originLabel = { Customer: 'Cliente', Bot: 'Bot', Staff: 'Equipe', Phone: 'WhatsApp da arena' }
 export const conversationLabel = { NeedsTeam: 'Precisa da equipe', InProgress: 'Em atendimento', Completed: 'Concluída' }
 export function dateTime(value: string | null | undefined) { return value ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }).format(new Date(value)) : 'Ainda sem mensagens' }

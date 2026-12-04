@@ -25,6 +25,7 @@ function fixtures() {
     if (path.endsWith('/settings')) return json({ botEnabled: false, classRemindersEnabled: true, rentalRemindersEnabled: false, reminderTime: '18:00', version: 1 })
     if (path.endsWith('/capabilities')) return json({ aiConfigured: false, dispatchEnabled: true })
     if (path.endsWith('/faqs')) return json([])
+    if (path.endsWith('/knowledge')) return json([])
     if (path.endsWith('/context')) return json(context)
     if (path.endsWith('/messages')) return json({ items: [message], before: null, hasMore: false })
     if (path.endsWith('/conversations') && !init?.method) return json({ items: [conversation, other], total: 2, page: 1, pageSize: 20 })
@@ -378,7 +379,7 @@ it('permite à gestão aprovar resposta da arena e salva a versão da configura�
   fireEvent.click(await screen.findByRole('button', { name: 'Configurar automação' }))
   fireEvent.click(screen.getByLabelText('Ativar respostas automáticas'))
   fireEvent.click(screen.getByRole('button', { name: 'Salvar automação' }))
-  await waitFor(() => expect(writes[1]).toEqual({ url: '/api/v1/messaging/settings', body: { expectedVersion: 1, botEnabled: true, classRemindersEnabled: true, rentalRemindersEnabled: false, reminderTime: '18:00' } }))
+  await waitFor(() => expect(writes[1]).toEqual({ url: '/api/v1/messaging/settings', body: { expectedVersion: 1, botEnabled: true, classRemindersEnabled: true, rentalRemindersEnabled: false, reminderTime: '18:00', aiRepliesEnabled: false, responseAlertMinutes: 15 } }))
 })
 
 it('atendente acompanha automação sem oferecer alterações de configuração e conteúdo', async () => {
@@ -403,4 +404,36 @@ it('identifica destinatário e mensagem automática em Envios e cancela só a me
   fireEvent.click(screen.getByRole('button', { name: 'Cancelar envio' }))
   await waitFor(() => expect(writes).toHaveLength(1))
   expect(writes[0].path).toBe('/api/v1/messaging/messages/message-one/cancel')
+})
+
+it('sugestão da IA e resposta pronta só preenchem o rascunho para revisão', async () => {
+  const fetch = fixtures(); const original = fetch.getMockImplementation()!
+  fetch.mockImplementation(async (url, init) => {
+    const path = new URL(String(url), 'http://test').pathname
+    if (path.endsWith('/capabilities')) return json({ aiConfigured: true, dispatchEnabled: true })
+    if (path.endsWith('/faqs')) return json([{ id: 'faq-one', question: 'Estacionamento', answer: 'Temos estacionamento.', approved: true, version: 1 }, { id: 'faq-two', question: 'Rascunho', answer: 'Não usar.', approved: false, version: 1 }])
+    if (path.endsWith('/suggestion')) return json({ text: 'Vou conferir com a equipe.', needsHuman: true })
+    return original(url, init)
+  })
+  mount()
+  const field = await screen.findByRole('textbox', { name: 'Mensagem' })
+  const ready = await screen.findByRole('combobox', { name: 'Resposta pronta' })
+  expect(within(ready).queryByRole('option', { name: 'Rascunho' })).not.toBeInTheDocument()
+  fireEvent.change(ready, { target: { value: 'faq-one' } })
+  expect(field).toHaveValue('Temos estacionamento.')
+  fireEvent.click(screen.getByRole('button', { name: 'Sugerir resposta' }))
+  await waitFor(() => expect(field).toHaveValue('Temos estacionamento.\nVou conferir com a equipe.'))
+  expect(screen.getByText(/material aprovado não responde esta pergunta/)).toBeVisible()
+  expect(fetch.mock.calls.some(([url, init]) => String(url).endsWith('/messages') && init?.method === 'POST')).toBe(false)
+})
+
+it('destaca a conversa sem resposta e filtra pela espera', async () => {
+  const waiting = { ...conversation, responseOverdue: true, waitingSinceUtc: new Date(Date.now() - 25 * 60_000).toISOString() }
+  const fetch = fixtures(); const original = fetch.getMockImplementation()!
+  fetch.mockImplementation(async (url, init) => new URL(String(url), 'http://test').pathname.endsWith('/conversations') && !init?.method
+    ? json({ items: [waiting], total: 1, page: 1, pageSize: 20 }) : original(url, init))
+  mount('/whatsapp')
+  expect(await screen.findByText('Sem resposta há 25 min')).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'Sem resposta' }))
+  await waitFor(() => expect(fetch.mock.calls.some(([url]) => String(url).includes('waiting=true'))).toBe(true))
 })

@@ -87,7 +87,11 @@ public sealed class MessagingWorker(IServiceScopeFactory scopes,IConfiguration c
         {
             var state=result.State is "Sent" or "Delivered" or "Read" or "Failed"?result.State:"Uncertain";
             m.Transition(state,state=="Failed"?"O WhatsApp recusou o envio. Confira o contato e a conexão.":state=="Uncertain"?"A confirmação ainda não chegou. O sistema está conferindo o mesmo envio.":null);
-            if(MessagingRules.ReceiptRank(m.State)>0)(await db.Set<MessagingConversation>().SingleAsync(x=>x.Id==m.ConversationId,ct)).Observe(m.Text,m.OccurredAtUtc,false,false);
+            if(MessagingRules.ReceiptRank(m.State)>0)
+            {
+                var conversation=await db.Set<MessagingConversation>().SingleAsync(x=>x.Id==m.ConversationId,ct);
+                conversation.Observe(m.Text,m.OccurredAtUtc,false,false);MessagingService.RecordAnswer(conversation,m);
+            }
         }
         await db.SaveChangesAsync(ct);await tx.CommitAsync(ct);
     }

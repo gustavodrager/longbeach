@@ -3,7 +3,7 @@ import { ApiError, apiFetch, apiFetchBlob } from '../../lib/http'
 import { ModalPanel } from '../../components/managementUi'
 import { useAuth } from '../auth/authContext'
 import { hasPermission } from '../auth/access'
-import { MessagingDelivery, MessagingRuntime, dateTime, messagingCommand, messagingPath, originLabel, useMessagingAction, useMessagingQuery, useMessagingRefresh, type Attachment, type Message, type MessagePage, type SendInput } from './api'
+import { type Capabilities, type Faq, type Suggestion, MessagingDelivery, MessagingRuntime, dateTime, messagingCommand, messagingPath, originLabel, useMessagingAction, useMessagingQuery, useMessagingRefresh, type Attachment, type Message, type MessagePage, type SendInput } from './api'
 import { readDraft, saveDraft, type MessageDraft } from './drafts'
 import { ActionNotice, MessageStatus, QueryNotice } from './shared'
 
@@ -104,13 +104,36 @@ export function MessageThread({ conversationId, onSeen }: { conversationId: stri
   </div>
 }
 
-export function MessageComposer({ conversationId, onSent, blockedBy = null }: { conversationId: string; onSent: () => void; blockedBy?: string | null }) {
+function ReplyHelpers({ conversationId, disabled, insert }: { conversationId: string; disabled: boolean; insert: (text: string) => void }) {
+  const capabilities = useMessagingQuery<Capabilities>('/capabilities')
+  const faqs = useMessagingQuery<Faq[]>('/faqs')
+  const action = useMessagingAction(); const [suggested, setSuggested] = useState<Suggestion | null>(null)
+  const approved = Array.isArray(faqs.data) ? faqs.data.filter(faq => faq.approved) : []
+  async function suggest() {
+    setSuggested(null)
+    const result = await action.run(() => messagingCommand<Suggestion>(`/conversations/${conversationId}/suggestion`))
+    if (result) { insert(result.text); setSuggested(result) }
+  }
+  if (!capabilities.data?.aiConfigured && !approved.length) return null
+  return <><div className="whatsapp-reply-helpers">{capabilities.data?.aiConfigured && <button type="button" className="secondary-link" disabled={disabled || action.busy} onClick={() => void suggest()}>{action.busy ? 'Gerando sugestão…' : 'Sugerir resposta'}</button>}{approved.length > 0 && <label>Resposta pronta<select value="" disabled={disabled} onChange={event => { const faq = approved.find(item => item.id === event.target.value); if (faq) insert(faq.answer) }}><option value="">Escolher…</option>{approved.map(faq => <option key={faq.id} value={faq.id}>{faq.question}</option>)}</select></label>}</div>
+    {suggested && <p className="whatsapp-notice" role="status">{suggested.needsHuman ? 'O material aprovado não responde esta pergunta. Confira a informação antes de enviar.' : 'Sugestão da IA no rascunho. Revise antes de enviar.'}</p>}<ActionNotice action={action} /></>
+}
+
+export function MessageComposer({ conversationId, onSent, blockedBy = null, helpers = false }: { conversationId: string; onSent: () => void; blockedBy?: string | null; helpers?: boolean }) {
   const { user } = useAuth(); const environment = useContext(MessagingRuntime); const refresh = useMessagingRefresh()
   const delivery = useContext(MessagingDelivery)
   const [draft, setDraft] = useState<MessageDraft>(() => readDraft(user!.id, conversationId)); const [storageError, setStorageError] = useState('')
   const [canRepeat, setCanRepeat] = useState(false); const action = useMessagingAction(); const upload = useMessagingAction(); const input = useRef<HTMLInputElement>(null)
   const allowed = hasPermission(user, 'messaging:operate'); const busy = action.busy || upload.busy
   const locked = busy || Boolean(draft.pending) || !allowed || Boolean(blockedBy)
+  // A suggestion arrives later, so it is appended to the draft as it is then, not as it was.
+  const current = useRef(draft); current.current = draft
+  // Ready and suggested texts only fill the draft; the attendant reviews and sends.
+  function insert(text: string) {
+    if (current.current.pending) return
+    const existing = current.current.text.trim()
+    change({ ...current.current, text: (existing ? `${existing}\n${text}` : text).slice(0, 16_000) })
+  }
   function change(next: MessageDraft) {
     setDraft(next)
     try { saveDraft(user!.id, conversationId, next); setStorageError(''); return true }
@@ -165,6 +188,7 @@ export function MessageComposer({ conversationId, onSent, blockedBy = null }: { 
   return <form className="whatsapp-composer" onSubmit={event => void send(event)} onInvalidCapture={event => { const field = event.target as HTMLElement; field.closest('details')?.setAttribute('open', ''); requestAnimationFrame(() => field.focus()) }}>
     {blockedBy && <p className="whatsapp-notice" role="status">Esta conversa foi assumida por {blockedBy}. Seu rascunho permanece guardado; aguarde a liberação pela equipe para responder.</p>}
     {draft.pending && <div className="whatsapp-pending-send" role="status"><p>Este envio precisa de confirmação. O rascunho e a mesma operação foram preservados.</p><button className="secondary-link" type="button" disabled={busy || !environment.online} onClick={() => void check()}>Conferir mesma operação</button>{canRepeat && <button className="secondary-link" type="button" disabled={busy || !environment.online || !allowed || Boolean(blockedBy)} onClick={() => void send(undefined, draft.pending!)}>Repetir mesma operação</button>}</div>}
+    {helpers && allowed && <ReplyHelpers conversationId={conversationId} disabled={locked} insert={insert} />}
     <label htmlFor={`message-${conversationId}`}>Mensagem</label><textarea id={`message-${conversationId}`} value={draft.text} maxLength={16_000} rows={3} placeholder={allowed ? 'Escreva sua resposta…' : 'Seu acesso permite acompanhar esta conversa.'} disabled={locked} onChange={event => change({ ...draft, text: event.target.value })} />
     {draft.attachment && <div className="whatsapp-compose-attachment"><span>{draft.attachment.fileName}</span><button type="button" className="text-button" disabled={locked} onClick={() => change({ ...draft, attachment: null })}>Remover anexo</button></div>}
     {allowed && <details className="whatsapp-schedule"><summary>Agendar envio individual</summary><label className="whatsapp-check"><input type="checkbox" disabled={locked} checked={Boolean(draft.scheduleEnabled)} onChange={event => change({ ...draft, scheduleEnabled: event.target.checked })} />Enviar em data e hora</label>{draft.scheduleEnabled && <label className="operation-field">Agendar para (horário de São Paulo)<input type="datetime-local" value={draft.scheduledAtLocal ?? ''} required disabled={locked} onChange={event => change({ ...draft, scheduledAtLocal: event.target.value })} /></label>}</details>}

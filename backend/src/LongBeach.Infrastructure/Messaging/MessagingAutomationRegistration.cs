@@ -9,9 +9,11 @@ public static class MessagingAutomationRegistration
     {
         services.AddScoped<MessagingContextService>();
         services.AddScoped<IMessagingContext>(provider => provider.GetRequiredService<MessagingContextService>());
+        services.AddScoped<MessagingAssistant>();
+        services.AddScoped<IMessagingAssistant>(provider => provider.GetRequiredService<MessagingAssistant>());
         services.AddScoped<IMessagingAutomation, MessagingAutomation>();
         services.AddSingleton<MessagingScheduleGate>();
-        services.AddHttpClient<IMessagingAi, MessagingAi>(client => client.Timeout = TimeSpan.FromSeconds(15))
+        services.AddHttpClient<IMessagingAi, MessagingAi>(client => client.Timeout = TimeSpan.FromSeconds(30))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         return services;
     }

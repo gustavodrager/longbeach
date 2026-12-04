@@ -4,7 +4,8 @@ public sealed record MessagingPage<T>(IReadOnlyList<T> Items, int Page, int Page
 public sealed record AttachmentDto(Guid Id, string FileName, string ContentType, long Length, string Url);
 public sealed record ConversationDto(Guid Id, string ExternalId, string? Phone, string Name, Guid? CustomerId,
     bool IdentityVerified, bool ConsentForReminders, string Status, string Mode, Guid? AssignedUserId,
-    string? AssignedUserName, int UnreadCount, string? LastMessage, DateTimeOffset? LastMessageAtUtc, int Version);
+    string? AssignedUserName, int UnreadCount, string? LastMessage, DateTimeOffset? LastMessageAtUtc, int Version,
+    DateTimeOffset? WaitingSinceUtc = null, bool ResponseOverdue = false);
 public sealed record MessageDto(Guid Id, Guid ConversationId, string Direction, string Origin, string Text,
     DateTimeOffset OccurredAtUtc, string State, string? AuthorName, AttachmentDto? Attachment, Guid? OperationId,
     string Purpose, DateTimeOffset? ScheduledAtUtc, string? FailureReason, string? ContextKind, Guid? ContextId, DateOnly? ContextDate,
@@ -16,8 +17,14 @@ public sealed record ContactLinkInput(Guid OperationId, int ExpectedVersion, Gui
 public sealed record SendMessageInput(Guid OperationId, string Text, Guid? AttachmentId = null, string Purpose = "Manual",
     string? ContextKind = null, Guid? ContextId = null, DateOnly? ContextDate = null, DateTimeOffset? ScheduledAtUtc = null);
 public sealed record CancelMessageInput(Guid OperationId);
-public sealed record MessagingSettingsDto(bool BotEnabled, bool ClassRemindersEnabled, bool RentalRemindersEnabled, string ReminderTime, int Version);
-public sealed record SaveMessagingSettingsInput(int ExpectedVersion, bool BotEnabled, bool ClassRemindersEnabled, bool RentalRemindersEnabled, string ReminderTime);
+public sealed record MessagingSettingsDto(bool BotEnabled, bool ClassRemindersEnabled, bool RentalRemindersEnabled, string ReminderTime, int Version,
+    bool AiRepliesEnabled = false, int ResponseAlertMinutes = 15);
+// Omitted new fields keep their stored value, so an older installed app cannot reset them.
+public sealed record SaveMessagingSettingsInput(int ExpectedVersion, bool BotEnabled, bool ClassRemindersEnabled, bool RentalRemindersEnabled, string ReminderTime,
+    bool? AiRepliesEnabled = null, int? ResponseAlertMinutes = null);
+public sealed record KnowledgeDto(Guid Id, string Title, string Content, bool Approved, int Version);
+public sealed record SaveKnowledgeInput(string Title, string Content, bool Approved, int ExpectedVersion = 0);
+public sealed record MessagingSuggestionDto(string Text, bool NeedsHuman);
 public sealed record FaqDto(Guid Id, string Question, string Answer, bool Approved, int Version);
 public sealed record SaveFaqInput(string Question, string Answer, bool Approved, int ExpectedVersion = 0);
 public sealed record DeleteFaqInput(int ExpectedVersion);
