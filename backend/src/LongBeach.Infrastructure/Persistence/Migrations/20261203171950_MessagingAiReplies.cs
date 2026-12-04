@@ -58,6 +58,30 @@ namespace LongBeach.Infrastructure.Persistence.Migrations
                 name: "IX_messaging_conversations_WaitingSinceUtc",
                 table: "messaging_conversations",
                 column: "WaitingSinceUtc");
+
+            // Conversations already waiting for a reply keep their place in the new alert. Same rule as
+            // MessagingService.RecordAnswer; imported history never opens a wait, but it can answer one.
+            migrationBuilder.Sql("""
+                WITH answers AS (
+                    SELECT "ConversationId", max("OccurredAtUtc") AS answered_at
+                    FROM messaging_messages
+                    WHERE "Direction" = 'Outbound' AND "Purpose" IN ('Manual', 'BarStatement')
+                        AND "State" IN ('Sent', 'Delivered', 'Read')
+                    GROUP BY "ConversationId"
+                ), inbound AS (
+                    SELECT m."ConversationId", max(m."OccurredAtUtc") AS last_at,
+                        min(m."OccurredAtUtc") FILTER (WHERE a.answered_at IS NULL OR m."OccurredAtUtc" > a.answered_at) AS waiting_since
+                    FROM messaging_messages m
+                    LEFT JOIN answers a ON a."ConversationId" = m."ConversationId"
+                    WHERE m."Direction" = 'Inbound' AND NOT m."IsHistory"
+                    GROUP BY m."ConversationId"
+                )
+                UPDATE messaging_conversations c
+                SET "LastInboundAtUtc" = i.last_at,
+                    "WaitingSinceUtc" = CASE WHEN c."Status" = 'Completed' THEN NULL ELSE i.waiting_since END
+                FROM inbound i
+                WHERE i."ConversationId" = c."Id";
+                """);
         }
 
         /// <inheritdoc />

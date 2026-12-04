@@ -147,6 +147,35 @@ public sealed class MessagingAiReplyPostgresTests
     }
 
     [PostgresFact]
+    public async Task Migration_recovers_conversations_that_were_already_waiting()
+    {
+        await using var isolated = await IsolatedMaterialDatabase.Create();
+        var migrator = isolated.Context.GetService<IMigrator>();
+        MessagingConversation Conversation(int number) => new($"551199999000{number}@s.whatsapp.net", $"551199999000{number}", "Contato fictício");
+        MessagingMessage Message(MessagingConversation conversation, int minute, string direction, string state = "Received", string purpose = "Manual", bool history = false) =>
+            new(conversation.Id, direction, direction == "Inbound" ? "Customer" : "Staff", "Texto fictício", Start.AddMinutes(minute), state, $"synthetic-{minute}")
+            { Purpose = purpose, IsHistory = history };
+        var waiting = Conversation(1); var answered = Conversation(2); var completed = Conversation(3); var imported = Conversation(4);
+        completed.Act("complete", Guid.NewGuid());
+        isolated.Context.AddRange(waiting, answered, completed, imported,
+            Message(waiting, 0, "Inbound"), Message(waiting, 1, "Outbound", "Sent"),
+            Message(waiting, 2, "Inbound"), Message(waiting, 3, "Inbound"),
+            Message(waiting, 4, "Outbound", "Sent", "Handoff"), Message(waiting, 5, "Outbound", "Failed"),
+            Message(answered, 0, "Inbound"), Message(answered, 1, "Outbound", "Read"),
+            Message(completed, 0, "Inbound"),
+            Message(imported, 0, "Inbound", history: true));
+        await isolated.Context.SaveChangesAsync();
+        await migrator.MigrateAsync("20261202140000_SefazDistribution");
+        await migrator.MigrateAsync();
+        var rows = await isolated.Context.Set<MessagingConversation>().AsNoTracking().ToDictionaryAsync(row => row.Id);
+        Assert.Equal(Start.AddMinutes(2), rows[waiting.Id].WaitingSinceUtc);
+        Assert.Equal(Start.AddMinutes(3), rows[waiting.Id].LastInboundAtUtc);
+        Assert.Null(rows[answered.Id].WaitingSinceUtc); Assert.Equal(Start, rows[answered.Id].LastInboundAtUtc);
+        Assert.Null(rows[completed.Id].WaitingSinceUtc); Assert.Equal(Start, rows[completed.Id].LastInboundAtUtc);
+        Assert.Null(rows[imported.Id].WaitingSinceUtc); Assert.Null(rows[imported.Id].LastInboundAtUtc);
+    }
+
+    [PostgresFact]
     public async Task Asking_for_a_person_never_calls_the_model()
     {
         await using var isolated = await IsolatedMaterialDatabase.Create();

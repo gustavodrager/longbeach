@@ -21,7 +21,7 @@ O proprietário pediu para trazer ao Long Beach os recursos de atendimento do Pa
 
 ## Dados enviados ao provedor
 
-Material aprovado, as últimas 20 mensagens de texto da conversa e a última mensagem recebida. Na redação, sequências longas de números são ocultadas e ficam fora os extratos, lembretes, convites e respostas com agenda ou confirmação; nome e telefone do contato não são anexados. A classificação, como no ADR-020, recebe a mensagem inteira, as perguntas aprovadas e os próximos encontros do contato, com o nome da pessoa e a quadra. Textos que o cliente ou a equipe digitarem podem conter dados pessoais: a ativação transfere esse conteúdo à Anthropic e deve ser aceita pelo responsável.
+Material aprovado, as últimas 20 mensagens de texto da conversa e a última mensagem recebida. Na redação, sequências longas de números são ocultadas e ficam fora os extratos, lembretes, convites e respostas com agenda ou confirmação; nome e telefone do contato não são anexados. A classificação, como no ADR-020, recebe a mensagem inteira, as perguntas aprovadas e os próximos encontros do contato, com o nome da pessoa e a quadra. Textos que o cliente ou a equipe digitarem podem conter dados pessoais: a ativação transfere esse conteúdo à Anthropic e deve ser aceita pelo responsável. O responsável aceitou essa transferência em 04/12/2026; o aceite não ativa a integração.
 
 As chamadas ao `claude-opus-5-5` (classificação e redação) usam o fallback do provedor para recusas de política, que pode repetir a solicitação em outro modelo Claude.
 
