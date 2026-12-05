@@ -472,6 +472,66 @@ namespace LongBeach.Infrastructure.Persistence.Migrations
                     b.ToTable("bar_sale_items", (string)null);
                 });
 
+            modelBuilder.Entity("LongBeach.Domain.Bar.BarShoppingItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("Details")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTimeOffset?>("ResolvedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ResolvedById")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Urgent")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("ResolvedById");
+
+                    b.HasIndex("State", "ResolvedAtUtc");
+
+                    b.ToTable("bar_shopping_items", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_bar_shopping_item", "\"Kind\" IN ('Purchase','Service') AND \"State\" IN ('Open','Done','Removed')");
+                        });
+                });
+
             modelBuilder.Entity("LongBeach.Domain.Bar.BarTab", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3669,6 +3729,20 @@ namespace LongBeach.Infrastructure.Persistence.Migrations
                         .HasForeignKey("SaleId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("LongBeach.Domain.Bar.BarShoppingItem", b =>
+                {
+                    b.HasOne("LongBeach.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LongBeach.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("ResolvedById")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("LongBeach.Domain.Bar.BarTab", b =>

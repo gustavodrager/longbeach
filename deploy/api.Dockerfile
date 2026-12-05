@@ -16,7 +16,7 @@ COPY backend/src/ src/
 # A new schema requires a reviewed compatibility label update; build args cannot override it.
 RUN migrations="$(sed -n 's/^[[:space:]]*\[Migration("\([^"]*\)")\].*/\1/p' src/LongBeach.Infrastructure/Persistence/Migrations/*.cs | LC_ALL=C sort)" \
     && migration_sha256="$(printf '%s\n' "$migrations" | sha256sum | cut -d ' ' -f 1)" \
-    && test "$migration_sha256" = "fd556fb33ff5041bbfd829b9b56fbb3be90a5b7d6aeadd96f55fb4ba9326e075"
+    && test "$migration_sha256" = "6dc6c76fe1acb88e149d07fb215bef98d33c717019991004abeeb1893e4d4a3e"
 RUN dotnet publish src/LongBeach.Api/LongBeach.Api.csproj \
     --configuration Release \
     --no-restore \
@@ -26,9 +26,9 @@ RUN dotnet publish src/LongBeach.Api/LongBeach.Api.csproj \
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 LABEL com.longbeach.api.customer-registry="v1" \
     com.longbeach.api.staff-access="v1" \
-    com.longbeach.api.schema.migration-count="38" \
-    com.longbeach.api.schema.latest="20261203171950_MessagingAiReplies" \
-    com.longbeach.api.schema.migrations-sha256="fd556fb33ff5041bbfd829b9b56fbb3be90a5b7d6aeadd96f55fb4ba9326e075"
+    com.longbeach.api.schema.migration-count="39" \
+    com.longbeach.api.schema.latest="20261205113256_BarShoppingList" \
+    com.longbeach.api.schema.migrations-sha256="6dc6c76fe1acb88e149d07fb215bef98d33c717019991004abeeb1893e4d4a3e"
 WORKDIR /app
 ENV ASPNETCORE_URLS=http://+:8080 \
     DOTNET_EnableDiagnostics=0
