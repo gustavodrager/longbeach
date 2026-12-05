@@ -9,6 +9,7 @@ import { money, useBarData, type CatalogItem, type Tab, type TabItem } from './a
 import { SaleDestination } from './SaleDestination'
 import { TabNameEditor } from './TabNameEditor'
 import { tabTitle } from './tabTitle'
+import { TabItemHistory } from './TabItemHistory'
 import { useDirectSales } from './useDirectSales'
 import { useDirectSalesPending } from './directSalesPending'
 import './direct-sale.css'
@@ -45,12 +46,12 @@ export function DirectTabSale({ tabId }: { tabId: string }) {
   const quantities = new Map<string, number>()
   tab?.items.filter(item => ['Accepted','Fulfilled'].includes(item.state)).forEach(item => quantities.set(item.productId,(quantities.get(item.productId) ?? 0)+item.quantity))
   const registered = Array.from(quantities,([productId,quantity])=>({productId,quantity}))
-  const consumption = new Map<string, { name: string; quantity: number; unitPrice: number; total: number; state: string; notes?: string | null; removable?: TabItem }>()
+  const consumption = new Map<string, { productId: string; name: string; quantity: number; unitPrice: number; total: number; state: string; notes?: string | null; removable?: TabItem }>()
   tab?.items.filter(item=>['Accepted','Fulfilled'].includes(item.state)).forEach(item=>{
     const key=JSON.stringify([item.productId,item.name,item.unitPrice,item.notes,item.state]); const previous=consumption.get(key)
     // A row action must address this exact price/notes/state group. Older batch
     // rows still use the supervised correction available in the tab details.
-    consumption.set(key,{name:item.name,quantity:(previous?.quantity ?? 0)+item.quantity,unitPrice:item.unitPrice,total:(previous?.total ?? 0)+item.total,state:item.state,notes:item.notes,removable:item.quantity === 1 ? item : previous?.removable})
+    consumption.set(key,{productId:item.productId,name:item.name,quantity:(previous?.quantity ?? 0)+item.quantity,unitPrice:item.unitPrice,total:(previous?.total ?? 0)+item.total,state:item.state,notes:item.notes,removable:item.quantity === 1 ? item : previous?.removable})
   })
   return <BarFrame className="lb-sell lb-direct-sale">
     {known ? <h1 className="lb-direct-screen-title">Vender · {tabTitle(tab!)}</h1> : <Header title="Vender" back={!navigationLocked ? detailsPath : undefined} />}
@@ -65,7 +66,7 @@ export function DirectTabSale({ tabId }: { tabId: string }) {
     {known && <>
       {!open && <p className="ux-notice warning" role="status">Esta comanda está {tab?.state === 'Cancelled' ? 'cancelada' : 'encerrada'} e não recebe novos produtos.{pending.length > 0 && ' Os registros pendentes foram preservados para conferência.'}</p>}
       <div className={`lb-sale-workspace${!open ? ' lb-direct-readonly' : ''}`}>
-        {open && <div className="lb-sale-catalog"><Products variant="bar" products={catalog.data ?? []} cart={registered} onChange={() => {}} onAdd={product => void sales.add(product)} canAdd={product => !pendingProducts.has(product.id)} disabled={blocked} /><p className="lb-direct-help">Cada toque adiciona uma unidade e registra a entrega. Retire unidades no consumo da comanda.</p></div>}
+        {open && <div className="lb-sale-catalog"><Products variant="bar" products={catalog.data ?? []} cart={registered} onChange={() => {}} onAdd={product => void sales.add(product)} canAdd={product => !pendingProducts.has(product.id)} disabled={blocked} /><p className="lb-direct-help">Cada toque adiciona uma unidade e registra a entrega. Use + e − na comanda para repetir ou retirar unidades.</p></div>}
         <aside className="lb-sale-summary" aria-label="Consumo registrado"><section className="ux-panel lb-direct-account">
           <header className="lb-direct-identity">
             {!navigationLocked && <Link className="lb-direct-back" aria-label="Voltar" to={detailsPath}><Icon name="back" /></Link>}
@@ -73,12 +74,17 @@ export function DirectTabSale({ tabId }: { tabId: string }) {
           </header>
           <div className="lb-direct-account-body">
             <div className="lb-direct-identification"><TabNameEditor tab={tab!} disabled={navigationLocked || !connection.online} /><SaleDestination tab={tab} locked={navigationLocked || !connection.online} hasDraft={false} /></div>
-            <h3 className="lb-direct-consumption-title">Na comanda</h3>
+            <div className="lb-direct-consumption-heading"><h3 className="lb-direct-consumption-title">Na comanda</h3><TabItemHistory tab={tab!} /></div>
             {consumption.size === 0 && <p className="ux-note">Nenhum consumo confirmado.</p>}
-            {Array.from(consumption,([key,item])=><article className="lb-direct-consumption-row" key={key} aria-label={`${item.name} · ${money(item.unitPrice)}${item.notes ? ` · ${item.notes}` : ''}`}>
-                <div className="lb-direct-item-description"><strong>{item.quantity} × {item.name}</strong><small>{money(item.unitPrice)} cada</small>{item.notes && <small>{item.notes}</small>}{item.state === 'Accepted' && <small className="lb-direct-delivery-pending">Entrega pendente</small>}</div>
-                <div className="lb-direct-item-controls"><strong>{money(item.total)}</strong>{open && <button type="button" className="lb-direct-minus" aria-label={`Retirar uma unidade de ${item.name}`} disabled={blocked || !canReverse || !settled || !item.removable} onClick={() => { if (!blocked && canReverse && settled && item.removable) void removal.remove(item.removable, true) }}><Icon name="minus" size={18} /></button>}</div>
-              </article>)}
+            {Array.from(consumption,([key,item])=>{
+              // Repeating goes through the same direct sale as the catalog: today's price and no notes.
+              const product = catalog.data?.find(row=>row.id===item.productId)
+              const repeatable = product && product.salePrice === item.unitPrice && !item.notes ? product : undefined
+              return <article className="lb-direct-consumption-row" key={key} aria-label={`${item.name} · ${money(item.unitPrice)}${item.notes ? ` · ${item.notes}` : ''}`}>
+                <div className="lb-direct-item-description"><strong>{item.quantity} × {item.name}</strong><small>{money(item.unitPrice)} cada</small>{item.notes && <small>{item.notes}</small>}{item.state === 'Accepted' && <small className="lb-direct-delivery-pending">Entrega pendente</small>}{open && catalog.data && !repeatable && <small>{!product ? 'Fora do catálogo de venda' : item.notes ? 'Com observação: o + não repete' : 'Preço mudou: adicione pelo catálogo'}</small>}</div>
+                <div className="lb-direct-item-controls"><strong>{money(item.total)}</strong>{open && <div className="lb-direct-row-stepper"><button type="button" className="lb-direct-minus" aria-label={`Retirar uma unidade de ${item.name}`} disabled={blocked || !canReverse || !settled || !item.removable} onClick={() => { if (!blocked && canReverse && settled && item.removable) void removal.remove(item.removable, true) }}><Icon name="minus" size={18} /></button><button type="button" className="lb-direct-repeat" aria-label={`Adicionar mais uma unidade de ${item.name}`} disabled={blocked || !repeatable || pendingProducts.has(item.productId)} onClick={() => { if (repeatable) void sales.add(repeatable) }}><Icon name="plus" size={18} /></button></div>}</div>
+              </article>
+            })}
             {sales.message && <p role="status" className="ux-notice success">{sales.message}</p>}
             {pending.length > 0 && <div id="direct-sales-pending" className="lb-direct-pending" aria-label="Lançamentos pendentes">
               <p role="status">{sales.queue.paused ? 'Há lançamentos em conferência.' : `Registrando ${pending.length} unidade(s)…`}</p>
