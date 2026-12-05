@@ -33,8 +33,10 @@
 .lb-direct-sale .lb-direct-item-description>.lb-direct-delivery-pending { color:#76520c; }
 .lb-direct-sale .lb-direct-item-controls { display:grid; justify-items:end; gap:6px; }
 .lb-direct-sale .lb-direct-item-controls>strong { font-size:16px; white-space:nowrap; font-variant-numeric:tabular-nums; }
-.lb-direct-sale .lb-direct-minus { display:inline-flex; align-items:center; justify-content:center; width:44px; min-width:44px; min-height:44px; border:1px solid var(--ux-line); border-radius:9px; background:var(--ux-paper,#fffdf8); color:inherit; cursor:pointer; }
-.lb-direct-sale .lb-direct-minus:disabled { opacity:.4; cursor:default; }
+.lb-direct-sale .lb-direct-consumption-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.lb-direct-sale .lb-direct-row-stepper { display:flex; gap:6px; }
+.lb-direct-sale :is(.lb-direct-minus,.lb-direct-repeat) { display:inline-flex; align-items:center; justify-content:center; width:44px; min-width:44px; min-height:44px; border:1px solid var(--ux-line); border-radius:9px; background:var(--ux-paper,#fffdf8); color:inherit; cursor:pointer; }
+.lb-direct-sale :is(.lb-direct-minus,.lb-direct-repeat):disabled { opacity:.4; cursor:default; }
 
 .lb-direct-sale .lb-direct-account-footer { flex:0 0 auto; padding:12px 14px; border-top:1px solid var(--ux-line); background:var(--ux-paper,#fffdf8); }
 .lb-direct-sale .lb-bar-summary dl { display:grid; gap:5px; margin:0; }

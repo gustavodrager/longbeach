@@ -1,0 +1,9 @@
+/* The dialog is portaled to the body, outside the Bar layout selectors. */
+.management-dialog.lb-item-history { width:min(440px,95vw); }
+.lb-item-history>:not(header) { margin:0; padding:0 20px; }
+.lb-item-history>p { padding-block:16px; }
+.lb-item-history ol { list-style:none; overflow-y:auto; }
+.lb-item-history li { display:grid; gap:4px; padding:12px 0; border-bottom:1px solid #ded8cb; overflow-wrap:anywhere; }
+.lb-item-history li:last-child { border-bottom:0; }
+.lb-item-history :is(time,small) { font-size:13px; color:#625e55; }
+.lb-item-history li.is-removed strong { text-decoration:line-through; }

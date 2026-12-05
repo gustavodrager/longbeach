@@ -1229,3 +1229,12 @@ it('abas da comanda aceitam teclado e conservam busca e página no retorno',asyn
  expect(screen.getByRole('link',{name:'Voltar'})).toHaveAttribute('href',path);
  expect(requests.mock.calls.filter(([,init])=>init?.method==='POST')).toHaveLength(0);
 })
+
+it('cada comanda da lista oferece o histórico com data, horário e produto, do mais recente ao mais antigo',async()=>{
+  const item={tabId:'tab-a',productId:'water',unitPrice:5,total:5,quantity:1,state:'Fulfilled',source:'Attendant',allowedActions:[]}
+  server({tab:{...makeTab(),items:[{...item,id:'first',name:'Água',createdAtUtc},{...item,id:'second',name:'Suco',createdAtUtc:'2026-10-04T16:30:00Z'}]},pixEnabled:false})
+  mount('/atendimento/comandas',{...actor,roles:['Operations'],permissions:['bar:sales:read']})
+  fireEvent.click(await screen.findByRole('button',{name:/Histórico da Comanda 104/}))
+  const rows=within(screen.getByRole('dialog')).getAllByRole('listitem')
+  expect(rows[0]).toHaveTextContent('04/10/2026, 13:301 × Suco');expect(rows[1]).toHaveTextContent('04/10/2026, 12:001 × Água')
+})

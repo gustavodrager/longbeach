@@ -139,19 +139,18 @@ it('não oferece recebimento ao perfil de Bar sem o menu autorizado',()=>{
  expect(mobile.queryByRole('link',{name:'Receber'})).not.toBeInTheDocument()
  expect(mobile.queryByRole('link',{name:'Caixa'})).not.toBeInTheDocument()
  expect(document.querySelector('.bar-workspace-header a[href="/atendimento/receber"]')).not.toBeInTheDocument()
- expect(mobile.getByRole('button',{name:'Conta'})).toBeInTheDocument()
+ expect(mobile.getByRole('button',{name:'Mais'})).toBeInTheDocument()
  router.dispose()
 })
 
-it('chama de Conta o painel do atendente do Bar, que não tem outras opções', async () => {
+it('leva o atendente do Bar à lista de compras e à conta por Mais', async () => {
  const menus=['bar.sell','bar.tabs','bar.receive','bar.cash']
  const user={...owner,roles:['Operations'],permissions:['bar:sales:operate','bar:sales:read','bar:cash:operate'],staffAccess:{typeId:'bar',name:'Bar',role:'Operations',menus,actions:['bar.sell','bar.receive','bar.cash'],homePath:'/atendimento/vender'}} as AuthUser
  const router=mount(user,'/atendimento/vender')
  const mobile=within(screen.getByRole('navigation',{name:'Atendimento para celular'}))
- expect(mobile.queryByRole('button',{name:'Mais'})).not.toBeInTheDocument()
- await userEvent.click(mobile.getByRole('button',{name:'Conta'}))
- const dialog=within(screen.getByRole('dialog',{name:'Minha conta'}))
- expect(dialog.queryByRole('navigation',{name:'Gestão do Bar'})).not.toBeInTheDocument()
+ await userEvent.click(mobile.getByRole('button',{name:'Mais'}))
+ const dialog=within(screen.getByRole('dialog',{name:'Mais opções do Bar'}))
+ expect(within(dialog.getByRole('navigation',{name:'Gestão do Bar'})).getAllByRole('link').map(link=>link.textContent)).toEqual(['Lista de compras'])
  expect(dialog.getByRole('link',{name:'Segurança'})).toBeInTheDocument()
  expect(dialog.getByRole('button',{name:'Sair'})).toBeInTheDocument()
  router.dispose()

@@ -38,6 +38,8 @@ export function staffPathAllowed(user: AuthUser | null | undefined, pathname: st
   if (canManageStaff(user) && matches(pathname, '/equipe')) return true
   if (matches(pathname,'/notas-recebidas') || matches(pathname,'/bar/notas-recebidas')) return hasStaffMenu(user,'stock') && hasStaffAction(user,'stock.fiscal')
   if (pathname === '/bar') return user!.staffAccess!.menus.some(menu => menu.startsWith('bar.') || menu === 'stock' || menu === 'reports')
+  // Shared by the whole Bar team, without a separate grant in the access types.
+  if (matches(pathname, '/bar/lista-de-compras')) return user!.staffAccess!.menus.some(menu => menu.startsWith('bar.'))
   if (matches(pathname, '/atendimento/comprovante')) return hasStaffMenu(user,'bar.tabs') || hasStaffMenu(user,'bar.receive')
   if (/^\/professor\/turmas\/[^/]+\/?$/.test(pathname)) return hasStaffMenu(user,'teaching.classes') || hasStaffMenu(user,'teaching.attendance')
   const menu = staffMenuForPath(pathname)
