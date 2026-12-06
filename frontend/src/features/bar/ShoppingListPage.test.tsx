@@ -73,10 +73,10 @@ it('só remove depois da confirmação', async () => {
   await screen.findByText('Removido da lista.'); expect(api.rows[0].state).toBe('Removed')
 })
 
-it('fica disponível para quem tem qualquer menu do bar, sem abrir o registro de compras', () => {
+it('fica disponível para toda a equipe, sem abrir o registro de compras', () => {
   const scoped = (menus: string[]): AuthUser => ({ ...user, staffAccess: { typeId: 'bar', name: 'Bar', role: 'Operations', menus, actions: [], homePath: '/conta' } })
   expect(staffPathAllowed(scoped(['bar.tabs']), '/bar/lista-de-compras')).toBe(true)
-  expect(staffPathAllowed(scoped(['customers']), '/bar/lista-de-compras')).toBe(false)
+  expect(staffPathAllowed(scoped(['customers']), '/bar/lista-de-compras')).toBe(true)
   expect(staffPathAllowed(scoped(['bar.tabs']), '/bar/compras')).toBe(false)
   expect(barNavigation.find(item => item.href === '/bar/lista-de-compras')?.permission).toBe('bar:sales:read')
 })
