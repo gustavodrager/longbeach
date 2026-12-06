@@ -35,7 +35,9 @@ API e frontend publicados e verificados em 06/12/2026 (Brasília), com autoriza�
 
 Toda migration nova precisa atualizar `deploy/api.Dockerfile`, `deploy/google/vm/runtime/preflight.py` e `test_preflight.py`; o CI roda esse teste.
 
-A release anterior, da captura SEFAZ (`f753649`, 02/12/2026), tem [recibo próprio](release-sefaz-dfe-2026-12-02.json); a ativação da captura veio depois, conforme [notas-recebidas.md](notas-recebidas.md).
+Em seguida, ainda em 06/12/2026, o commit `92ddb2ea1ba6b1cb25277d5b89c2f7365e9b01df` (PR #114) liberou a lista de compras para toda a equipe, sem migration: só o `API_IMAGE` e o site mudaram, com o schema em 39 e a imagem anterior preservada na VM (retorno possível). CI: https://github.com/gustavodrager/longbeach/actions/runs/47704329987 · Release: https://github.com/gustavodrager/longbeach/actions/runs/47705250079 · [recibo](release-lista-compras-equipe-2026-12-06.json).
+
+A release da captura SEFAZ (`f753649`, 02/12/2026), tem [recibo próprio](release-sefaz-dfe-2026-12-02.json); a ativação da captura veio depois, conforme [notas-recebidas.md](notas-recebidas.md).
 
 Antes dela, a de mensalistas simplificados (`db45713`, 01/12/2026), tem [recibo próprio](release-mensalistas-simples-2026-12-01.json).
 
