@@ -1,6 +1,6 @@
 # Estado de desenvolvimento e publicação
 
-Estado conferido em 02/12/2026 (Brasília). O estado Git e a implantação são independentes.
+Estado conferido em 06/12/2026 (Brasília). O estado Git e a implantação são independentes.
 
 ## Fonte de trabalho
 
@@ -22,24 +22,24 @@ A revisão #78 integrou a exclusão de turmas com histórico (`24ca888`). A revi
 | API pública | https://api.longbeach.quebranunca.com.br |
 | Frontend | Firebase Hosting, site `parsero-prod-20261022` |
 | Site público | https://longbeach.quebranunca.com.br |
-| Banco | PostgreSQL 18 na VM, schema 37 aplicado e conferido em 02/12 |
+| Banco | PostgreSQL 18 na VM, schema 39 aplicado e conferido em 06/12 |
 
 ## Publicação concluída
 
-Fonte publicada de API e interface: `f7536495f4f82530384502e7cbb0e8ce0eaf3bad` (PR #105, captura de NF-e pela SEFAZ, **desligada**; PR #106, contrato do schema 37; PR #104, simplificação da gestão, publicado pela primeira vez).
-CI: https://github.com/gustavodrager/longbeach/actions/runs/46957706643 · Release: https://github.com/gustavodrager/longbeach/actions/runs/46959105126
+Fonte publicada de API e interface: `7ba0b27f3b23ca4b1ff726f8536e38c98449d416` (PR #112: histórico da comanda, botão para repetir produto e lista de compras do Bar). Foram publicados pela primeira vez, no mesmo commit, o PR #110 (menu Financeiro) e o PR #111 (atendimento assistido no WhatsApp, **desligado**).
+CI: https://github.com/gustavodrager/longbeach/actions/runs/47600783096 · Release: https://github.com/gustavodrager/longbeach/actions/runs/47601524929
 
-API e frontend publicados e verificados em 02/12/2026 (Brasília), com autorização do proprietário e aprovação de Production. Aplicada a migration `20261202140000_SefazDistribution` (schema 36 → 37) em transação única como `longbeach_migrator`, com a API e o bridge pausados de 17:38:02 a 17:39:30, após cópia privada do banco. O preflight da VM passou a exigir o schema 37 e, no `runtime.env`, só o `API_IMAGE` mudou. Postgres, Caddy e o contêiner do WhatsApp foram preservados. O [recibo desta release](release-sefaz-dfe-2026-12-02.json) registra os artefatos e as verificações. Os 114 arquivos públicos correspondem ao artefato; as rotas privadas testadas respondem 401 sem sessão. A interface autenticada não foi conferida e nenhum dado real foi gravado para testar.
+API e frontend publicados e verificados em 06/12/2026 (Brasília), com autorização do proprietário e aprovação de Production. Aplicadas as migrations `20261203171950_MessagingAiReplies` e `20261205113256_BarShoppingList` (schema 37 → 39) em transação única como `longbeach_migrator`, com a API e o bridge pausados de 00:11:18 a 00:12:47, após cópia privada do banco. O preflight da VM passou a exigir o schema 39 e, no `runtime.env`, só o `API_IMAGE` mudou. Postgres, Caddy, o contêiner do WhatsApp, a configuração privada e o certificado da SEFAZ foram preservados. Mensagens e IA continuam desligadas. O [recibo desta release](release-lista-compras-2026-12-06.json) registra os artefatos e as verificações. Os 116 arquivos públicos correspondem ao artefato; as rotas privadas testadas respondem 401 sem sessão. A interface autenticada não foi conferida e nenhum dado foi gravado para testar.
 
-A captura da SEFAZ não tem certificado nem configuração. A ativação é uma etapa separada, descrita em [notas-recebidas.md](notas-recebidas.md).
+**Retorno:** a API anterior exige exatamente o schema 37 e não sobe sobre o 39. Prefira corrigir para a frente.
 
-**Retorno:** a API anterior exige exatamente o schema 36 e não sobe sobre o 37. Prefira corrigir para a frente.
+Toda migration nova precisa atualizar `deploy/api.Dockerfile`, `deploy/google/vm/runtime/preflight.py` e `test_preflight.py`; o CI roda esse teste.
 
-O commit `5602346` não foi publicado: o run 46945750655 falhou porque o contrato de schema ainda fixava 36. Toda migration nova precisa atualizar `deploy/api.Dockerfile`, `deploy/google/vm/runtime/preflight.py` e `test_preflight.py`; o CI agora roda esse teste.
+A release anterior, da captura SEFAZ (`f753649`, 02/12/2026), tem [recibo próprio](release-sefaz-dfe-2026-12-02.json); a ativação da captura veio depois, conforme [notas-recebidas.md](notas-recebidas.md).
 
-A release anterior, de mensalistas simplificados (`db45713`, 01/12/2026), tem [recibo próprio](release-mensalistas-simples-2026-12-01.json).
+Antes dela, a de mensalistas simplificados (`db45713`, 01/12/2026), tem [recibo próprio](release-mensalistas-simples-2026-12-01.json).
 
-Antes dela, a de exclusão de produtos do estoque (`0c8ce6f`, PR #100, 30/11/2026), tem recibo em `../evidencias/publicacao-exclusao-estoque-2026-11-30/0c8ce6f/` (ainda não copiado para esta pasta). Antes dessa, a do botão menos para atendentes, está em [release-menos-atendentes-2026-11-17.json](release-menos-atendentes-2026-11-17.json).
+Antes ainda, a de exclusão de produtos do estoque (`0c8ce6f`, PR #100, 30/11/2026), tem recibo em `../evidencias/publicacao-exclusao-estoque-2026-11-30/0c8ce6f/` (ainda não copiado para esta pasta). Antes dessa, a do botão menos para atendentes, está em [release-menos-atendentes-2026-11-17.json](release-menos-atendentes-2026-11-17.json).
 
 ## Ferramenta Google Cloud local
 
