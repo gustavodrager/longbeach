@@ -9,4 +9,4 @@ Em `/bar/lista-de-compras` (no menu **Mais** do Bar) a equipe anota o que precis
 
 ## Publicação
 
-A migration `BarShoppingList` cria a tabela `bar_shopping_items` e precisa ser aplicada pelo job controlado antes da API nova. A reversão da migration é recusada enquanto houver registros; Voltar apenas a API **não** é uma opção: o preflight da VM exige o schema exato (39), então a API anterior não sobe sobre ele. Em caso de problema, corrigir para a frente.
+Publicada em 06/12/2026 com a migration `BarShoppingList` (schema 39); ver o [recibo](release-lista-compras-2026-12-06.json). A reversão da migration é recusada enquanto houver registros. Voltar apenas a API **não** é uma opção: o preflight da VM exige o schema exato, então a API anterior não sobe sobre ele. Em caso de problema, corrigir para a frente.

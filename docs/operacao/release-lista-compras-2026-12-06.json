@@ -1,0 +1,124 @@
+{
+  "recorded_at_utc": "2026-12-06T03:14:50+00:00",
+  "published_date_sao_paulo": "2026-12-06",
+  "status": "published-and-verified",
+  "source_commit": "7ba0b27f3b23ca4b1ff726f8536e38c98449d416",
+  "pr": [
+    108,
+    110,
+    111,
+    112
+  ],
+  "authorization": "Owner asked to publish and update main, chose to publish as soon as possible and authorized approving this exact run with the owner account",
+  "ci_run": 47600783096,
+  "ci_url": "https://github.com/gustavodrager/longbeach/actions/runs/47600783096",
+  "workflow_run": 47601524929,
+  "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/47601524929",
+  "workflow_conclusion": "success",
+  "workflow_note": "release-images reused the approved main CI for this commit; its quality gate job was skipped by design",
+  "environment_approval": "Production approved through GitHub CLI with the owner account, as authorized, for this exact run",
+  "scope": "Bar tab history and repeat product button; Bar shopping list; first publication of PR #110 (Financeiro menu) and PR #111 (assisted WhatsApp replies, disabled). PR #108 SEFAZ secrets runtime was already installed on the VM. WhatsApp image not promoted",
+  "tests": {
+    "backend_unit_passed": 832,
+    "backend_integration_passed": 819,
+    "backend_integration_shards": 4,
+    "frontend_passed": 1633,
+    "preflight_contract_passed": 37
+  },
+  "google_project": "parsero-prod-20261022",
+  "vm": "longbeach-economy",
+  "zone": "southamerica-east1-a",
+  "vm_access": "gcloud compute ssh --tunnel-through-iap",
+  "previous_api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:32fb7d838664e1dd05ec4e25d8de3ddeb0229bb54efe7cedb04f572ce0f923db",
+  "api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:2ddffae5d281c6489af5a8f60e00ff3ac4229fb24684f414a9aedb1ff6b9ea01",
+  "api_digest": "sha256:2ddffae5d281c6489af5a8f60e00ff3ac4229fb24684f414a9aedb1ff6b9ea01",
+  "web_image_digest": "sha256:d11c45ef62b956d0b9ea49c488252f74ed4d1e6de2b85a0deec2bdd6d05ce6a9",
+  "bootstrap_updated": false,
+  "preflight_updated": true,
+  "preflight_installed_sha256": "ee015bd15d0a0f73cefbf0fc090017e2c7d2164af95ba78287251de39f0b2335",
+  "migrations_applied": 2,
+  "schema_migration_count": 39,
+  "migration": {
+    "ids": [
+      "20261203171950_MessagingAiReplies",
+      "20261205113256_BarShoppingList"
+    ],
+    "method": "Guarded single transaction with SET LOCAL ROLE longbeach_migrator, generated from the EF delta; run once",
+    "job_sql_sha256": "78f7e50686cfd1a5fea801a540b0781ab9fab7a309160fa8cc8749ed35bc9b9b",
+    "tables": [
+      {
+        "table": "bar_shopping_items",
+        "owner": "longbeach_migrator",
+        "acl": "{longbeach_migrator=arwdDxtm/longbeach_migrator,longbeach_runtime=arw/longbeach_migrator}"
+      },
+      {
+        "table": "messaging_knowledge",
+        "owner": "longbeach_migrator",
+        "acl": "{longbeach_migrator=arwdDxtm/longbeach_migrator,longbeach_runtime=arwd/longbeach_migrator}"
+      }
+    ],
+    "data_update": "MessagingAiReplies backfilled waiting timestamps on existing messaging conversations",
+    "rehearsed_locally": "PostgreSQL 18 disposable database without real data: forced rollback, apply, replay refused, runtime cannot delete shopping items",
+    "rows_after": {
+      "bar_shopping_items": 0,
+      "messaging_knowledge": 0
+    }
+  },
+  "maintenance_window": {
+    "api_stopped_from": "2026-12-06T00:11:18-03:00",
+    "api_healthy_by": "2026-12-06T00:12:47-03:00"
+  },
+  "backup": {
+    "sha256": "ffca4ee052dbd8fe3e91048c50400ebcb364fe6ec4686848aa942c7fe3b99c4c",
+    "bytes": 9481043,
+    "schema": 37,
+    "location": "Private VM release folder and private local evidence copy",
+    "integrally_read": true,
+    "restored": false
+  },
+  "rollback": {
+    "old_api_resumable": false,
+    "note": "The previous API and preflight require exactly schema 37. Prefer fixing forward; restoring the backup loses later writes and needs separate authorization"
+  },
+  "messaging_enabled": false,
+  "messaging_ai_enabled": false,
+  "sefaz_configured": true,
+  "sefaz_files_preserved": true,
+  "firebase": {
+    "file_map_sha256": "bc4765b84a35852427803038a6b64855eaa17a02ae1aeccd1c53079bdcc93ebf",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1796526799391000",
+    "source": "7ba0b27f3b23ca4b1ff726f8536e38c98449d416",
+    "run": 47601524929,
+    "version": "sites/parsero-prod-20261022/versions/1b31aed3d1a8d2cc"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/2923cebe891a4db7",
+  "preserved_containers": [
+    "postgres",
+    "caddy",
+    "whatsapp-bridge"
+  ],
+  "whatsapp_bridge_note": "Same container and image; stopped and started during the window",
+  "protected_config_preserved": true,
+  "verification": {
+    "source": "7ba0b27f3b23ca4b1ff726f8536e38c98449d416",
+    "public_files_verified": 116,
+    "api_readiness": 200,
+    "anonymous_classes": 401,
+    "anonymous_shopping_list": 401,
+    "anonymous_shopping_add": 401,
+    "anonymous_received_invoices": 401,
+    "business_writes": 0,
+    "authenticated_ui_verified": false,
+    "api_restarts": 0,
+    "api_error_log_lines": 0,
+    "health_units_active": true,
+    "failed_system_units": 0
+  },
+  "evidence_relative_to_checkout": "../evidencias/publicacao-lista-compras-2026-12-05",
+  "cleanup": {
+    "keychain_ghcr_entry_after_release": "absent",
+    "temporary_registry_auth_on_vm": "none left",
+    "local_temporary_test_containers_remaining": 0,
+    "previous_api_image_kept_on_vm": true
+  }
+}
