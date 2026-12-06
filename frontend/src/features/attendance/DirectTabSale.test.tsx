@@ -301,3 +301,25 @@ it.each([
  expect(screen.getByRole('link',{name:'Voltar'})).toHaveAttribute('href',expected)
  expect(screen.getByRole('link',{name:'Ver comanda e corrigir itens'})).toHaveAttribute('href',expected)
 })
+
+it('plus repeats a registered product through the direct sale and the history lists each launch with date and time',async()=>{
+ const api=server();mount();fireEvent.click(await addButton());await settledQueue()
+ const plus=await screen.findByRole('button',{name:'Adicionar mais uma unidade de Água'});await waitFor(()=>expect(plus).toBeEnabled());fireEvent.click(plus)
+ await waitFor(()=>expect(api.tab.total).toBe(10));await settledQueue();expect(await screen.findByText('2 × Água')).toBeInTheDocument()
+ expect(posts(api.fetch).at(-1)).toMatchObject({items:[{productId:'water',quantity:1}],deliver:true,directSale:true,expectedUnitPrice:5})
+ fireEvent.click(await minusButton());await waitFor(()=>expect(api.tab.total).toBe(5))
+ fireEvent.click(screen.getByRole('button',{name:'Histórico da Comanda 42 - Visitante teste'}))
+ const dialog=screen.getByRole('dialog');const rows=within(dialog).getAllByRole('listitem')
+ expect(rows).toHaveLength(2);rows.forEach(row=>{expect(row).toHaveTextContent('17/11/2026, 07:00');expect(row).toHaveTextContent('1 × Água')})
+ expect(within(dialog).getAllByText('Retirado')).toHaveLength(1)
+ fireEvent.click(within(dialog).getByRole('button',{name:/Fechar Histórico/}));expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+it('plus never repeats a row whose price changed or that carries notes',async()=>{
+ const api=server()
+ const item={tabId:'tab-direct',productId:'water',name:'Água',quantity:1,state:'Fulfilled',source:'Attendant',createdAtUtc:now,allowedActions:[]}
+ api.clientState({total:9,due:9,payable:9,items:[{...item,id:'old-price',unitPrice:4,total:4},{...item,id:'noted',unitPrice:5,total:5,notes:'Sem gelo'}]})
+ mount();await addButton()
+ for(const button of screen.getAllByRole('button',{name:'Adicionar mais uma unidade de Água'}))expect(button).toBeDisabled()
+ expect(screen.getByText('Preço mudou: adicione pelo catálogo')).toBeInTheDocument();expect(screen.getByText('Com observação: o + não repete')).toBeInTheDocument()
+})

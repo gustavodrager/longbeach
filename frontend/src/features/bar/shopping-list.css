@@ -1,0 +1,16 @@
+.lb-shopping .ux-page { max-width:760px; }
+.lb-shopping .lb-shopping-form { display:grid; gap:12px; margin-bottom:12px; }
+.lb-shopping .lb-shopping-form .ux-actions { margin:0; }
+.lb-shopping .lb-shopping-form .ux-field { margin:0; }
+.lb-shopping .lb-shopping-urgent { display:flex; align-items:center; gap:10px; min-height:44px; }
+.lb-shopping .lb-shopping-urgent input { width:22px; height:22px; }
+.lb-shopping .lb-shopping-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:12px 0; border-bottom:1px solid var(--ux-line); }
+.lb-shopping .lb-shopping-row:last-child { border-bottom:0; }
+.lb-shopping .lb-shopping-row>div:first-child { display:grid; flex:1 1 220px; min-width:0; gap:4px; overflow-wrap:anywhere; }
+.lb-shopping .lb-shopping-row :is(p,.ux-actions) { margin:0; }
+.lb-shopping .lb-shopping-row small { color:var(--ux-muted); }
+.lb-shopping .lb-shopping-tags { display:flex; gap:6px; font-size:12px; }
+.lb-shopping .lb-shopping-tags span { padding:2px 8px; border:1px solid var(--ux-line); border-radius:99px; }
+.lb-shopping .lb-shopping-tags .is-urgent { border-color:#a33b2b; color:#a33b2b; font-weight:700; }
+.lb-shopping .lb-shopping-done { margin-top:12px; }
+.lb-shopping .lb-shopping-done summary { min-height:44px; display:flex; align-items:center; cursor:pointer; font-weight:700; }

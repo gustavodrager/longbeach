@@ -42,6 +42,22 @@ public sealed class StaffScopeAuthorizationTests
         Assert.False(StaffApiScope.Allowed(Principal(["bar.sell", "bar.orders"], ["bar.sell", "bar.orders"]), "POST", path.Replace("remove-unit", "reverse")));
     }
 
+    [Theory]
+    [InlineData("bar.sell")]
+    [InlineData("bar.tabs")]
+    [InlineData("bar.orders")]
+    [InlineData("bar.receive")]
+    [InlineData("bar.cash")]
+    public void Any_bar_menu_shares_the_shopping_list_without_opening_purchases(string menu)
+    {
+        var user = Principal([menu], []);
+        Assert.True(StaffApiScope.Allowed(user, "GET", "/api/v1/bar/shopping-list"));
+        Assert.True(StaffApiScope.Allowed(user, "POST", "/api/v1/bar/shopping-list"));
+        Assert.True(StaffApiScope.Allowed(user, "POST", "/api/v1/bar/shopping-list/11111111-1111-1111-1111-111111111111/done"));
+        Assert.False(StaffApiScope.Allowed(user, "GET", "/api/v1/bar/purchases"));
+        Assert.False(StaffApiScope.Allowed(Principal(["customers"], ["customers.operate"]), "GET", "/api/v1/bar/shopping-list"));
+    }
+
     [Fact]
     public void Cancellation_requires_the_existing_tabs_menu_and_supervision_action()
     {

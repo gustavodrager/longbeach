@@ -63,3 +63,7 @@ O fechamento `24:00` representa o fim da data selecionada. Abertura e início de
 Uma quadra nova inicia com `scheduleConfirmed=false`. O cadastro e a agenda mostram suas horas de funcionamento, mas a disponibilidade retorna `null` até o responsável conferir as reservas e aulas atuais e marcar **Agenda atual conferida**. Manutenção continua com zero horas disponíveis. Registros anteriores sem os novos campos preservam seu contrato: funcionamento diário e agenda já conferida. Os campos são aditivos no registro operacional e dispensam migration. O indicador `closedForDay` permanece no contrato, sempre falso, para clientes compatíveis.
 
 Publique API e web compatíveis com o funcionamento diário e com horários até `24:00`. Uma API anterior pode reintroduzir o fechamento por listas legadas de dias e não deve ser usada para gravar ou calcular essa agenda. Para correções, prefira avançar a versão preservando os registros e sua auditoria.
+
+## Lista de compras do Bar
+
+A lista de compras e serviços do Bar não tem menu próprio: quem tem qualquer menu do Bar pode usá-la, e ela não é desligada em Equipe. Ver `bar-lista-de-compras.md`.

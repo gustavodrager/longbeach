@@ -20,6 +20,7 @@ import { SaleDestination } from './SaleDestination'
 import { TabSettlement } from './TabSettlement'
 import { DirectSalesSettlementGuardError, itemActionCanCloseTab, useDirectSalesPending, withDirectSalesSettled } from './directSalesPending'
 import { AccessQr } from './AccessQr'
+import { TabItemHistory } from './TabItemHistory'
 
 import { BarFrame, LoadState, useCart, useConfirmationGate, useBarConnection, readCart } from './Core'
 import { barLocation } from './serviceLocation'
@@ -119,10 +120,11 @@ function TabCard({ tab, now, canSell, canReceive, returnTo, owner }: { tab: Tab;
       <span className="ux-total">{tab.state === 'Open' ? localPending.blocked ? 'Saldo confirmado' : 'Falta pagar' : 'Total da comanda'}<strong>{money(tab.state === 'Open' ? tab.due : tab.total)}</strong></span>
       <span className={`lb-tab-card-cta ${selling ? 'is-selling' : ''}`}>{selling ? <><Icon name="plus" />Vender</> : <>Ver detalhes <span aria-hidden="true">→</span></>}</span>
     </Link>
-    {(selling || tab.state === 'Open' && tab.payable > 0 && canReceive && !localPending.blocked) && <div className="ux-actions lb-tab-primary-actions">
+    <div className="ux-actions lb-tab-primary-actions">
       {selling && <Link className="ux-button secondary lb-tab-details-link" to={details} aria-label={`Detalhes da ${tabTitle(tab)}`}>Detalhes</Link>}
       {tab.state === 'Open' && tab.payable > 0 && canReceive && !localPending.blocked && <Link className="ux-button secondary" to={`/atendimento/receber/${tab.id}`}>Receber</Link>}
-    </div>}
+      <TabItemHistory tab={tab} />
+    </div>
   </article>
 }
 
@@ -264,7 +266,7 @@ export function TabDetailsPage() {
         {adjusting && <form className="ux-panel" onSubmit={async event => { event.preventDefault(); if (removalBlocked) return; const amount = adjustmentKind === 'Courtesy' ? tab.payable : parseAmount(adjustmentValue); if (!Number.isFinite(amount) || amount <= 0 || amount > tab.payable) { command.setError('Confira o valor autorizado.'); return } const result = await command.run(() => postBar<Tab>(`/tabs/${tabId}/adjustments`, { operationId: intent('adjustment'), kind: adjustmentKind, amount, reason: adjustmentReason })); if (result.ok) { intent('adjustment', true); setAdjusting(false); setAdjustmentReason(''); setAdjustmentValue(''); command.setMessage('Autorização registrada.') } }}><h2>Autorização do Gestor</h2><label className="ux-field">Tipo<select value={adjustmentKind} disabled={command.busy || removalBlocked} onChange={event => { setAdjustmentKind(event.target.value); intent('adjustment', true) }}><option value="Discount">Desconto por valor</option><option value="Courtesy">Cortesia de todo o saldo disponível</option></select></label>{adjustmentKind === 'Discount' && <label className="ux-field">Valor do desconto (R$)<FormattedInput format="money" required value={adjustmentValue} disabled={command.busy || removalBlocked} onValueChange={value => { setAdjustmentValue(value); intent('adjustment', true) }} /></label>}<label className="ux-field">Motivo obrigatório<input required minLength={3} maxLength={500} value={adjustmentReason} disabled={command.busy || removalBlocked} onChange={event => { setAdjustmentReason(event.target.value); intent('adjustment', true) }} /></label><div className="ux-actions"><button className="ux-button primary" disabled={command.busy || removalBlocked}>Confirmar autorização</button><button type="button" className="ux-button secondary" disabled={command.busy || removalBlocked} onClick={() => setAdjusting(false)}>Voltar</button></div></form>}<Payments tab={tab} />
       </div>
       <div className="lb-tab-section" role="tabpanel" id={`panel-${tabId}-historico`} aria-labelledby={`tab-${tabId}-historico`} hidden={section !== 'historico'} tabIndex={0}>
-        <section className="ux-panel"><h2>Histórico da comanda</h2>{!tab.history?.length && <p>Nenhum evento registrado.</p>}<ol className="ux-timeline">{tab.history?.map(row => <li key={row.id}>{historyLabel(row.kind)}{row.amount !== 0 && ` · ${money(row.amount)}`}<small>{dateTime(row.createdAtUtc)}{row.reason && ` · ${row.reason}`}</small></li>)}</ol></section>
+        <section className="ux-panel"><h2>Histórico da comanda</h2>{!tab.history?.length && <p>Nenhum evento registrado.</p>}<ol className="ux-timeline">{tab.history?.map(row => { const item = tab.items.find(entry => entry.id === row.itemId); return <li key={row.id}>{historyLabel(row.kind)}{item && ` · ${item.quantity} × ${item.name}`}{row.amount !== 0 && ` · ${money(row.amount)}`}<small>{dateTime(row.createdAtUtc)}{row.reason && ` · ${row.reason}`}</small></li> })}</ol></section>
       </div>
             {selectedItem && selectedAction && removalAllowed && <ItemRemovalConfirmation key={selectedItem.id} item={selectedItem} title={tabTitle(tab)} action={selectedAction} busy={Boolean(removalUnavailable)} pending={Boolean(pendingRemoval)} onConfirm={() => void removeItem()} onCancel={() => { setSelected(null); removalButtons.current.get(selectedItem.id)?.focus() }} />}
 

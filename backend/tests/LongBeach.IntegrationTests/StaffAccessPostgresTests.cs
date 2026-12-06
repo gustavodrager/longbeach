@@ -386,6 +386,12 @@ public sealed class StaffAccessPostgresTests
         Assert.Equal(["bar.receive"], after.User.StaffAccess!.Menus); Assert.Equal("/atendimento/receber", after.User.StaffAccess.HomePath);
         Assert.Equal(HttpStatusCode.OK, (await staff.GetAsync("/api/v1/bar/tabs")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await staff.GetAsync("/api/v1/bar/cash/current")).StatusCode);
+        // The shared shopping list needs no menu of its own and opens nothing else.
+        var wanted = Guid.NewGuid();
+        Assert.Equal(HttpStatusCode.OK, (await staff.PostAsJsonAsync("/api/v1/bar/shopping-list", new { id = wanted, kind = "Purchase", description = "Gelo" })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await staff.PostAsJsonAsync($"/api/v1/bar/shopping-list/{wanted}/done", new { })).StatusCode);
+        Assert.Contains("Gelo", await staff.GetStringAsync("/api/v1/bar/shopping-list"));
+        Assert.Equal(HttpStatusCode.Forbidden, (await staff.GetAsync("/api/v1/bar/purchases")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await staff.PostAsJsonAsync("/api/v1/bar/tabs", new { name = "proibido" })).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await staff.PostAsJsonAsync($"/api/v1/bar/tabs/{Guid.NewGuid()}/items", new { })).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await staff.PostAsJsonAsync("/api/v1/bar/cash/sessions", new { })).StatusCode);

@@ -39,6 +39,7 @@ public sealed class LongBeachDbContext(
         PaymentModel.Configure(modelBuilder);
         TabModel.Configure(modelBuilder);
         RecipeModel.Configure(modelBuilder);
+        ShoppingListModel.Configure(modelBuilder);
         ConfigureUser(modelBuilder);
         ConfigureRole(modelBuilder);
         ConfigurePermission(modelBuilder);
