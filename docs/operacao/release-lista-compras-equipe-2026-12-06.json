@@ -1,0 +1,71 @@
+{
+  "recorded_at_utc": "2026-12-06T21:44:35+00:00",
+  "published_date_sao_paulo": "2026-12-06",
+  "status": "published-and-verified",
+  "source_commit": "92ddb2ea1ba6b1cb25277d5b89c2f7365e9b01df",
+  "pr": [
+    114
+  ],
+  "authorization": "Owner asked for the shopping list to appear for all users and chose to merge and publish; approval of this exact run through GitHub CLI was part of that choice",
+  "ci_run": 47704329987,
+  "ci_url": "https://github.com/gustavodrager/longbeach/actions/runs/47704329987",
+  "workflow_run": 47705250079,
+  "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/47705250079",
+  "workflow_conclusion": "success",
+  "workflow_note": "release-images reused the approved main CI for this commit; its quality gate job was skipped by design",
+  "scope": "Shopping list available to the whole team (Manager and Operations) whatever the access type; no migration, schema stays 39; WhatsApp image not promoted",
+  "tests": {
+    "frontend_passed": 1633,
+    "backend_scope_tests_passed": 65,
+    "main_ci": "success"
+  },
+  "google_project": "parsero-prod-20261022",
+  "vm": "longbeach-economy",
+  "zone": "southamerica-east1-a",
+  "previous_api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:2ddffae5d281c6489af5a8f60e00ff3ac4229fb24684f414a9aedb1ff6b9ea01",
+  "api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:332b2b22266e56f7ec9aebaee79c2a63779e7ffc169460928e09c7132e813659",
+  "api_digest": "sha256:332b2b22266e56f7ec9aebaee79c2a63779e7ffc169460928e09c7132e813659",
+  "web_image_digest": "sha256:3c4e7da2f05e4e3b5f274fc8f809730cb69bb378ae061dd83aa73508de59a024",
+  "schema_migration_count": 39,
+  "migrations_applied": 0,
+  "bootstrap_updated": false,
+  "preflight_updated": false,
+  "method": "Only runtime.env API_IMAGE changed; the API container was recreated while postgres, caddy and the WhatsApp bridge kept running. The previous image (7ba0b27) is compatible with schema 39 and was kept on the VM",
+  "api_recreated_at": "2026-12-06T18:42:40-03:00",
+  "api_healthy_by": "2026-12-06T18:43:18-03:00",
+  "rollback": {
+    "possible": true,
+    "note": "Same schema 39: the previous API image can be restored by the rollback phase"
+  },
+  "firebase": {
+    "file_map_sha256": "ce800c9a3a680652b22657faf5bb0d4fb61abecea40839ffdef4b309334cf87c",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1796593425796000",
+    "source": "92ddb2ea1ba6b1cb25277d5b89c2f7365e9b01df",
+    "run": 47705250079,
+    "version": "sites/parsero-prod-20261022/versions/4348dfa82ccbd860"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/1b31aed3d1a8d2cc",
+  "preserved_containers": [
+    "postgres",
+    "caddy",
+    "whatsapp-bridge"
+  ],
+  "protected_config_preserved": true,
+  "messaging_ai_enabled": false,
+  "verification": {
+    "source": "92ddb2ea1ba6b1cb25277d5b89c2f7365e9b01df",
+    "public_files_verified": 116,
+    "api_readiness": 200,
+    "anonymous_classes": 401,
+    "anonymous_shopping_list": 401,
+    "anonymous_shopping_add": 401,
+    "anonymous_received_invoices": 401,
+    "business_writes": 0,
+    "authenticated_ui_verified": false,
+    "api_restarts": 0,
+    "api_error_log_lines": 0,
+    "failed_system_units_after": 0
+  },
+  "incident_note": "longbeach-health.service reported attention once at 18:43:07 while the API was starting; the next run was healthy and no unit stayed failed",
+  "evidence_relative_to_checkout": "../evidencias/publicacao-lista-compras-2026-12-05/release2"
+}
