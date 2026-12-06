@@ -55,7 +55,21 @@ public sealed class StaffScopeAuthorizationTests
         Assert.True(StaffApiScope.Allowed(user, "POST", "/api/v1/bar/shopping-list"));
         Assert.True(StaffApiScope.Allowed(user, "POST", "/api/v1/bar/shopping-list/11111111-1111-1111-1111-111111111111/done"));
         Assert.False(StaffApiScope.Allowed(user, "GET", "/api/v1/bar/purchases"));
-        Assert.False(StaffApiScope.Allowed(Principal(["customers"], ["customers.operate"]), "GET", "/api/v1/bar/shopping-list"));
+    }
+
+    [Theory]
+    [InlineData("customers")]
+    [InlineData("stock")]
+    [InlineData("finance")]
+    [InlineData("agenda")]
+    public void The_shopping_list_is_shared_by_the_whole_team_whatever_the_menus(string menu)
+    {
+        var user = Principal([menu], []);
+        Assert.True(StaffApiScope.Allowed(user, "GET", "/api/v1/bar/shopping-list"));
+        Assert.True(StaffApiScope.Allowed(user, "POST", "/api/v1/bar/shopping-list"));
+        Assert.True(StaffApiScope.Allowed(user, "POST", "/api/v1/bar/shopping-list/11111111-1111-1111-1111-111111111111/remove"));
+        // The list grants nothing else: purchases keep following the stock area.
+        Assert.Equal(menu == "stock", StaffApiScope.Allowed(user, "GET", "/api/v1/bar/purchases"));
     }
 
     [Fact]

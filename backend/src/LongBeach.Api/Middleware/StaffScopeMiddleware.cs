@@ -113,8 +113,9 @@ public static class StaffApiScope
         if (!path.StartsWith("/api/v1/bar/", StringComparison.Ordinal)) return false;
 
         var bar = path["/api/v1/bar/".Length..];
-        // Shared by the whole Bar team, without a separate grant in the stored access types.
-        if (bar == "shopping-list" || bar.StartsWith("shopping-list/", StringComparison.Ordinal)) return AnyBar();
+        // Shared by the whole team, whatever the access type. The endpoint still requires the Bar sales
+        // permission, so teachers and customers stay out; no grant is stored in the access types.
+        if (bar == "shopping-list" || bar.StartsWith("shopping-list/", StringComparison.Ordinal)) return true;
         if (bar is "catalog" or "categories") return read ? AnyBar() || Menu("stock") : Area("stock");
         if (bar is "tabs/catalog" or "tabs/config" or "tabs/locations" or "tabs/customers" || bar == "payments/config")
             return read && AnyBar();

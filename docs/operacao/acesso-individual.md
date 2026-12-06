@@ -66,4 +66,4 @@ Publique API e web compatíveis com o funcionamento diário e com horários até
 
 ## Lista de compras do Bar
 
-A lista de compras e serviços do Bar não tem menu próprio: quem tem qualquer menu do Bar pode usá-la, e ela não é desligada em Equipe. Ver `bar-lista-de-compras.md`.
+A lista de compras e serviços do Bar não tem menu próprio: toda a equipe (Gestor e Operação) pode usá-la, seja qual for o tipo de acesso, e ela não é desligada em Equipe. Ver `bar-lista-de-compras.md`.
