@@ -15,8 +15,8 @@ import './attendance.css'
 import './reports.css'
 import { Header, ItemStatus, PaymentStatus, Summary } from './components'
 import { dateTime, money, paymentLabels, useBarData, type PageResult, type Tab, type TabReport, type TabReportRow } from './api'
-const currentMetrics = [['open-tabs', 'Comandas abertas'], ['orders', 'Pedidos aguardando equipe'], ['pending-payments', 'Pagamentos pendentes'], ['low-stock-bar', 'Estoque baixo no Bar'], ['cash', 'Dinheiro no caixa']]
-const isCurrentMetric = (metric: string) => currentMetrics.some(([key]) => key === metric) || ['low-stock', 'receivable', 'requests', 'pending', 'lowStock'].includes(metric)
+const currentMetrics = [['open-tabs', 'Comandas abertas'], ['pending-payments', 'Pagamentos pendentes'], ['low-stock-bar', 'Estoque baixo no Bar'], ['cash', 'Dinheiro no caixa']]
+const isCurrentMetric = (metric: string) => currentMetrics.some(([key]) => key === metric) || ['low-stock', 'receivable', 'orders', 'requests', 'pending', 'lowStock'].includes(metric)
 const periodMetrics = [['consumption', 'Consumo confirmado'], ['received', 'Recebimentos confirmados'], ['refunds', 'Estornos confirmados'], ['fees', 'Taxas registradas'], ['cash-differences', 'Diferenças de caixa']]
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
 function ReportFrame({ children }: { children: ReactNode }) {

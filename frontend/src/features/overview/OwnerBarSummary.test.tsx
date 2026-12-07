@@ -10,7 +10,7 @@ const json = (value: unknown, status = 200) => new Response(JSON.stringify(value
 const rows = { items: [], page: 1, pageSize: 1, total: 0 }
 const metric = (value: number, unit = 'count') => ({ metric: 'x', title: 'x', value, unit, current: true, fromUtc: '', toUtc: '', updatedAtUtc: '2026-12-06T15:00:00Z', explanation: '', rows })
 const values: Record<string, [number, string]> = {
-  'open-tabs': [7, 'count'], orders: [2, 'count'], 'pending-payments': [123.5, 'money'], cash: [480, 'money'],
+  'open-tabs': [7, 'count'], 'pending-payments': [123.5, 'money'], cash: [480, 'money'],
   'low-stock-bar': [3, 'count'], received: [1300, 'money'],
 }
 // Consumption by period (first day / day after the last one).
@@ -49,7 +49,8 @@ it('resume o Bar com os indicadores de agora, de hoje e a lista de compras, cada
   const tile = async (label: string) => (await within(section).findByText(label)).closest('a')!
   expect(await tile('Comandas abertas')).toHaveTextContent('7')
   expect(await tile('Comandas abertas')).toHaveAttribute('href', '/bar/indicadores/open-tabs')
-  expect(await tile('Pedidos aguardando a equipe')).toHaveTextContent('2')
+  expect(within(section).queryByText(/Pedidos aguardando/)).not.toBeInTheDocument()
+  expect(fetch.mock.calls.some(call => String(call[0]).includes('/tabs/reports/orders'))).toBe(false)
   expect(await tile('Pix aguardando confirmação')).toHaveTextContent('R$ 123,50')
   expect(await tile('Dinheiro no caixa')).toHaveTextContent('R$ 480,00')
   expect(await tile('Estoque baixo no Bar')).toHaveTextContent('3')

@@ -12,7 +12,6 @@ type Metric = { key: string; title: string; note: string; period?: boolean }
 // "Agora" metrics ignore the period; "Hoje" metrics cover the current day in São Paulo.
 const metrics: Metric[] = [
   { key: 'open-tabs', title: 'Comandas abertas', note: 'Agora' },
-  { key: 'orders', title: 'Pedidos aguardando a equipe', note: 'Agora' },
   { key: 'pending-payments', title: 'Pix aguardando confirmação', note: 'Agora · ainda não é recebimento' },
   { key: 'cash', title: 'Dinheiro no caixa', note: 'Agora' },
   { key: 'low-stock-bar', title: 'Estoque baixo no Bar', note: 'Agora' },
@@ -73,7 +72,7 @@ export function OwnerBarSummary() {
     if (query.data.available === false) return 'Ainda não disponível'
     return query.data.unit === 'money' ? money(query.data.value) : quantity(query.data.value)
   }
-  const attention = (metric: Metric, query: (typeof reports)[number]) => Boolean(query.data && query.data.available !== false && query.data.value > 0 && ['orders', 'pending-payments', 'low-stock-bar'].includes(metric.key))
+  const attention = (metric: Metric, query: (typeof reports)[number]) => Boolean(query.data && query.data.available !== false && query.data.value > 0 && ['pending-payments', 'low-stock-bar'].includes(metric.key))
   return <section className="owner-section owner-bar" aria-labelledby="owner-bar-heading">
     <div className="owner-section-heading"><div><h2 id="owner-bar-heading">Bar</h2><p>O que importa agora e o movimento de hoje.</p></div><Link className="owner-detail-link" to="/bar/indicadores">Abrir resumo do Bar <span aria-hidden="true">→</span></Link></div>
     <div className="owner-bar-grid">
