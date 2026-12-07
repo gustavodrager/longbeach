@@ -10,6 +10,10 @@
 .finance-clean .source-hash { overflow-wrap:anywhere; }
 .finance-clean .management-disclosure { margin-block:16px; }
 .finance-clean .arena-hint { max-width:78ch; }
+.finance-clean .monthly-open-month { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-block:16px; }
+.finance-clean .monthly-remove { margin-top:12px; color:var(--danger, #9f2d20); }
+/* Large values break mid-number in two columns on phones. */
+@media(max-width:540px) { .finance-clean.monthly-control .arena-metric-grid { grid-template-columns:minmax(0,1fr); } .finance-clean.monthly-control .arena-metric-grid .arena-metric { min-height:0; gap:6px; } }
 @media(max-width:700px) {
   .app-shell .arena-page.finance-clean .page-heading h1,.finance-clean .page-heading h1 { font-size:28px; }
   .finance-clean :is(.operation-field,.arena-field) { min-width:0; max-width:100%; }
