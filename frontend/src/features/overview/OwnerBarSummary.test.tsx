@@ -11,13 +11,25 @@ const rows = { items: [], page: 1, pageSize: 1, total: 0 }
 const metric = (value: number, unit = 'count') => ({ metric: 'x', title: 'x', value, unit, current: true, fromUtc: '', toUtc: '', updatedAtUtc: '2026-12-06T15:00:00Z', explanation: '', rows })
 const values: Record<string, [number, string]> = {
   'open-tabs': [7, 'count'], orders: [2, 'count'], 'pending-payments': [123.5, 'money'], cash: [480, 'money'],
-  'low-stock-bar': [3, 'count'], consumption: [1520.9, 'money'], received: [1300, 'money'],
+  'low-stock-bar': [3, 'count'], received: [1300, 'money'],
 }
+// Consumption by period (first day / day after the last one).
+const consumption: Record<string, number> = {
+  '2026-12-07/2026-12-08': 1520.9, '2026-12-01/2026-12-08': 9800, '2026-11-01/2026-12-01': 41250.5,
+  '2027-01-01/2027-01-02': 310, '2026-12-01/2027-01-01': 52000,
+}
+const now = (instant: string) => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(instant)) }
 const clients: QueryClient[] = []
 function routed(list: unknown = { open: [{ id: 'a', urgent: true }, { id: 'b', urgent: false }], done: [] }, failing: string[] = []) {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
     const url = String(input)
     if (url.includes('/api/v1/bar/shopping-list')) return failing.includes('shopping-list') ? json({}, 500) : json(list)
+    if (url.includes('/tabs/reports/consumption?')) {
+      // Each period answers with its own figure, so swapped months cannot pass.
+      const params = new URL(url, 'http://test').searchParams
+      const value = consumption[`${params.get('fromUtc')?.slice(0, 10)}/${params.get('toUtc')?.slice(0, 10)}`]
+      return failing.includes('consumption') || value === undefined ? json({}, 500) : json(metric(value, 'money'))
+    }
     const key = Object.keys(values).find(name => url.includes(`/tabs/reports/${name}?`))
     if (key) return failing.includes(key) ? json({}, 500) : json(metric(...values[key]))
     return json({ message: 'unexpected' }, 404)
@@ -28,7 +40,8 @@ function mount(ui = <OwnerBarSummary />, user: AuthUser = owner) {
   const auth = { user, isBootstrapping: false } as unknown as AuthContextValue
   return render(<QueryClientProvider client={client}><AuthContext.Provider value={auth}><MemoryRouter>{ui}</MemoryRouter></AuthContext.Provider></QueryClientProvider>)
 }
-afterEach(() => { clients.splice(0).forEach(client => client.clear()); vi.restoreAllMocks() })
+beforeEach(() => now('2026-12-07T15:00:00Z'))
+afterEach(() => { clients.splice(0).forEach(client => client.clear()); vi.useRealTimers(); vi.restoreAllMocks() })
 
 it('resume o Bar com os indicadores de agora, de hoje e a lista de compras, cada um com seu link', async () => {
   const fetch = routed(); mount()
@@ -48,7 +61,34 @@ it('resume o Bar com os indicadores de agora, de hoje e a lista de compras, cada
   expect(shopping).toHaveAttribute('href', '/bar/lista-de-compras')
   expect(await within(section).findByText(/Atualizado em/)).toBeVisible()
   const periodCalls = fetch.mock.calls.map(call => String(call[0])).filter(url => /consumption|received/.test(url))
-  expect(periodCalls).toHaveLength(2); periodCalls.forEach(url => expect(url).toMatch(/fromUtc=.+&toUtc=.+&pageSize=1/))
+  // Today's consumption and receipts, plus consumption of this month and of the previous one.
+  expect(periodCalls).toHaveLength(4); periodCalls.forEach(url => expect(url).toMatch(/fromUtc=.+&toUtc=.+&pageSize=1/))
+})
+
+it('mostra no cartão de consumo o total do mês vigente e o do mês anterior, cada um com seu link', async () => {
+  routed(); mount()
+  const month = await screen.findByRole('link', { name: /Dezembro até hoje/ })
+  await within(month).findByText('R$ 9.800,00')
+  expect(month).toHaveAttribute('href', '/bar/indicadores/consumption?de=2026-12-01&ate=2026-12-07')
+  const previous = screen.getByRole('link', { name: /Novembro/ })
+  await within(previous).findByText('R$ 41.250,50')
+  expect(previous).toHaveAttribute('href', '/bar/indicadores/consumption?de=2026-11-01&ate=2026-11-30')
+})
+
+it('em 1º de janeiro compara com dezembro do ano anterior', async () => {
+  now('2027-01-01T15:00:00Z')
+  routed(); mount()
+  const month = await screen.findByRole('link', { name: /Janeiro até hoje/ })
+  await within(month).findByText('R$ 310,00')
+  const previous = screen.getByRole('link', { name: /Dezembro/ })
+  await within(previous).findByText('R$ 52.000,00')
+  expect(previous).toHaveAttribute('href', '/bar/indicadores/consumption?de=2026-12-01&ate=2026-12-31')
+  expect(screen.getByText('Consumo de hoje').closest('a')).toHaveTextContent('R$ 310,00')
+})
+
+it('não mostra zero quando os totais do consumo falham', async () => {
+  routed(undefined, ['consumption']); mount()
+  for (const name of [/Dezembro até hoje/, /Novembro/]) await within(await screen.findByRole('link', { name })).findByText('Falha ao carregar')
 })
 
 it('não mostra zero quando um indicador falha: avisa e deixa tentar de novo', async () => {
