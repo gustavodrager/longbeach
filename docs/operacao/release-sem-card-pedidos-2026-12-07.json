@@ -1,0 +1,45 @@
+{
+  "published_date_sao_paulo": "2026-12-07",
+  "status": "published-and-verified",
+  "source_commit": "fdc37fde1154fb25ec095336045042857e20fdb1",
+  "pr": [
+    121
+  ],
+  "authorization": "Owner said yes to merge and publish and chose 'Aprove por mim' for the Production approval of this exact run",
+  "workflow_run": 47849202833,
+  "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/47849202833",
+  "workflow_conclusion": "success",
+  "scope": "Frontend only: the 'orders waiting for the team' card was removed from the owners' overview and the Bar summary. API, VM, database and schema untouched (schema 39)",
+  "tests": {
+    "frontend_passed": 1640,
+    "main_ci": "success"
+  },
+  "web_image_digest": "sha256:14c8e745a460d9881dbe5426b8cf5e49e718ee018e7edc0b6e81a66326eed076",
+  "api_digest_built_not_deployed": "sha256:31f99de2d744da14bae2d3cb4f3805c61ddc8ecffa808855d93402fef3fbe26d",
+  "migrations_applied": 0,
+  "firebase": {
+    "file_map_sha256": "62b7694e8675e2c9940576694e0f68b49b553236b369b855c111522b324961ca",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1796658078427000",
+    "run": 47849202833,
+    "source": "fdc37fde1154fb25ec095336045042857e20fdb1",
+    "version": "sites/parsero-prod-20261022/versions/f7700495eac60184"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/30a8c46fd218bab7",
+  "rollback": {
+    "possible": true,
+    "note": "Republish the previous Firebase Hosting version; API unchanged"
+  },
+  "verification": {
+    "source": "fdc37fde1154fb25ec095336045042857e20fdb1",
+    "public_files_verified": 115,
+    "api_readiness": 200,
+    "anonymous_classes": 401,
+    "anonymous_shopping_list": 401,
+    "anonymous_shopping_add": 401,
+    "anonymous_received_invoices": 401,
+    "removed_card_titles_found": [],
+    "business_writes": 0,
+    "authenticated_ui_verified": false
+  },
+  "evidence_relative_to_checkout": "../evidencias/publicacao-sem-card-pedidos-2026-12-07"
+}
