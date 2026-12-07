@@ -10,6 +10,18 @@ O dono confirmado recebe todas as permissões de `Manager`, `CanManageStaff = tr
 
 `GET /api/v1/owner-overview?month=AAAA-MM` exige a política de dono, além da regra explícita do escopo da API. A interface consulta e apresenta o painel somente com a capacidade de dono. Uma resposta `401` ou `403` oculta valores anteriormente carregados. A definição de uma conta de operação do Bar permanece no fluxo de Equipe e acessos; este painel não amplia seus menus nem suas ações.
 
+## Resumo do Bar no topo
+
+A primeira seção da página é o **Bar**, antes de alunos, financeiro e metas. Ela é independente do painel `owner-overview`: usa os mesmos indicadores da página *Resumo do bar* (`/api/v1/bar/tabs/reports/{indicador}`) e a lista de compras, e continua aparecendo mesmo que o painel dos donos falhe.
+
+| Cartão | Origem | Referência |
+| --- | --- | --- |
+| Comandas abertas, Pedidos aguardando a equipe, Pix aguardando confirmação, Dinheiro no caixa, Estoque baixo no Bar | `open-tabs`, `orders`, `pending-payments`, `cash`, `low-stock-bar` | Agora, sem filtro de período. Pix aguardando não é recebimento confirmado. |
+| Consumo de hoje, Recebido hoje no Bar | `consumption`, `received` | Dia corrente no horário de São Paulo, o mesmo critério da página do Bar. O seletor de mês não os altera. |
+| Lista de compras | `/api/v1/bar/shopping-list` | Itens pendentes e quantos são urgentes. |
+
+Cada cartão leva à lista que o originou. Falha em um indicador mostra "Falha ao carregar", nunca zero, e oferece nova tentativa. Os indicadores exigem `bar:finance:read` e a lista exige `bar:sales:read`; sem nenhuma das duas, a seção não aparece. Os valores atualizam a cada 30 segundos (lista a cada 60). Cartões com pedidos aguardando, Pix pendente, estoque baixo ou compras urgentes ficam destacados.
+
 ## Base atual e metas
 
 O painel tem duas referências temporais. A base de contratos e a grade refletem `AsOfDate`, no horário de São Paulo. O mês escolhido altera somente os blocos financeiros; não reconstrói uma carteira histórica a partir do status atual dos cadastros.

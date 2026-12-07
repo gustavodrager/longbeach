@@ -3,6 +3,7 @@ import { ApiError } from '../../lib/http'
 import { today } from '../../pages/arenaUi'
 import { canManageStaff } from '../auth/access'
 import { useAuth } from '../auth/authContext'
+import { OwnerBarSummary } from './OwnerBarSummary'
 import { useOwnerOverview, validOverviewMonth, type OwnerOverview } from './ownerOverviewApi'
 import './owner-overview.css'
 
@@ -93,6 +94,7 @@ export function OwnerOverviewPage() {
   }
   return <main className="operation-page arena-page owner-overview">
     <header className="owner-heading"><div><h1>Visão geral</h1></div><div className="owner-header-actions"><label className="owner-month-field">Mês<input type="month" value={validMonth ? month : ''} min="2000-01" max="2099-12" onChange={event => changeMonth(event.target.value)} /></label><button type="button" className="secondary-link" disabled={query.isFetching || !validMonth} onClick={() => void query.refetch()}>{query.isFetching ? 'Atualizando…' : 'Atualizar'}</button></div></header>
+    <OwnerBarSummary />
     {!validMonth && <p role="alert" className="owner-message owner-error">Escolha uma competência válida para consultar o painel.</p>}
     {validMonth && query.isPending && <p role="status" className="owner-message">Carregando a visão geral da arena…</p>}
     {query.isError && <div role="alert" className="owner-message owner-error"><p>{report ? 'Não foi possível atualizar. A última leitura está preservada e pode estar desatualizada.' : denied ? 'Sua conta não possui acesso à visão dos donos.' : 'Não foi possível carregar a visão geral. Tente novamente.'}</p>{!denied && <button type="button" className="secondary-link" disabled={query.isFetching} onClick={() => void query.refetch()}>Tentar novamente</button>}</div>}
