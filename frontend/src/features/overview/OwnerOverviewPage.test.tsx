@@ -8,6 +8,9 @@ import { DashboardPage } from '../../pages/DashboardPage'
 import { OwnerOverviewPage } from './OwnerOverviewPage'
 import type { GoalEstimate, OwnerOverview } from './ownerOverviewApi'
 
+// The Bar block has its own requests and tests (OwnerBarSummary.test.tsx); here only the owners' report is under test.
+vi.mock('./OwnerBarSummary', () => ({ OwnerBarSummary: () => <section aria-label="Resumo do Bar (teste)" /> }))
+
 const owner: AuthUser = { id: 'owner-overview-test', name: 'Dono de teste', email: 'owner@example.test', roles: ['Manager'], permissions: [], canManageStaff: true }
 const price = (amount: number, multiplier: number): GoalEstimate => ({ estimatedMonthlyCents: amount * multiplier, averageMonthlyCents: amount, sampleCount: 2, priceReference: 'segment', usesFallback: true })
 function report(): OwnerOverview {
@@ -49,6 +52,14 @@ it('abre a visão dos donos sem depender dos cadastros carregados pelo painel op
   expect(screen.getByText(/Há mensalidades a combinar/)).toBeVisible()
   expect(fetch).toHaveBeenCalledTimes(1)
   expect(String(fetch.mock.calls[0][0])).toBe('/api/v1/owner-overview?month=2026-11')
+})
+
+it('mostra primeiro o resumo do Bar, antes da base de alunos e do financeiro', async () => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(report())); mount()
+  const bar = await screen.findByRole('region', { name: 'Resumo do Bar (teste)' })
+  const school = await screen.findByRole('article', { name: 'Alunos' })
+  expect(bar.compareDocumentPosition(school) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(bar.compareDocumentPosition(screen.getByRole('heading', { name: /^Mês de/ })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
 
 it('não repete o menu lateral nem mostra estimativas e o Bar antigo', async () => {
