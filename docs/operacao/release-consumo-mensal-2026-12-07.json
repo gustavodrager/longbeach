@@ -1,0 +1,45 @@
+{
+  "published_date_sao_paulo": "2026-12-07",
+  "status": "published-and-verified",
+  "source_commit": "6e5c0bdd1f4937a84dadfe1c9791442a192b793b",
+  "pr": [
+    117,
+    118
+  ],
+  "authorization": "Owner said yes to merge and publish and chose 'Aprove por mim' for the Production approval of this exact run",
+  "workflow_run": 47834369385,
+  "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/47834369385",
+  "workflow_conclusion": "success",
+  "scope": "Frontend only: current and previous month consumption on the owners' Bar summary. API, VM, database and schema untouched (schema 39)",
+  "tests": {
+    "frontend_passed": 1640,
+    "main_ci": "success"
+  },
+  "web_image_digest": "sha256:189520c532758d92d1c5814bf271ee56b50a96f96252c8ff806edf42a18682b7",
+  "api_digest_built_not_deployed": "sha256:3afd38306f6679895e1fa40bfb98e45a804faaff4602b1af1a857d8214546b3d",
+  "migrations_applied": 0,
+  "firebase": {
+    "file_map_sha256": "9b57dcc0581d9baa1f5921c316e61e89c45b15a647b457843e8a4806ebb919ea",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1796654199707000",
+    "run": 47834369385,
+    "source": "6e5c0bdd1f4937a84dadfe1c9791442a192b793b",
+    "version": "sites/parsero-prod-20261022/versions/30a8c46fd218bab7"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/ad3905d68cf4cf3d",
+  "rollback": {
+    "possible": true,
+    "note": "Republish the previous Firebase Hosting version; API unchanged"
+  },
+  "verification": {
+    "source": "6e5c0bdd1f4937a84dadfe1c9791442a192b793b",
+    "public_files_verified": 115,
+    "api_readiness": 200,
+    "anonymous_classes": 401,
+    "anonymous_shopping_list": 401,
+    "anonymous_shopping_add": 401,
+    "anonymous_received_invoices": 401,
+    "business_writes": 0,
+    "authenticated_ui_verified": false
+  },
+  "evidence_relative_to_checkout": "../evidencias/publicacao-consumo-mensal-2026-12-07"
+}

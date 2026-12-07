@@ -39,6 +39,8 @@ Em seguida, ainda em 06/12/2026, o commit `92ddb2ea1ba6b1cb25277d5b89c2f7365e9b0
 
 Em 07/12/2026, o commit `32cf7cbddd2bb11bcba609dbcfc4a236dbaad04e` (PR #116) colocou o resumo do Bar no topo da Visão geral dos donos. Mudança somente de frontend: só o site (Firebase Hosting) foi publicado; API, VM e banco não foram alterados e o schema segue em 39. Release: https://github.com/gustavodrager/longbeach/actions/runs/47741804902 · Recibo: `release-resumo-bar-2026-12-07.json`. Retorno: republicar a versão anterior do Hosting.
 
+Ainda em 07/12/2026, o commit `6e5c0bdd1f4937a84dadfe1c9791442a192b793b` (PR #118) acrescentou o consumo do mês vigente e do anterior ao resumo do Bar, também somente no site (schema 39). Release: https://github.com/gustavodrager/longbeach/actions/runs/47834369385 · Recibo: `release-consumo-mensal-2026-12-07.json`.
+
 A release da captura SEFAZ (`f753649`, 02/12/2026), tem [recibo próprio](release-sefaz-dfe-2026-12-02.json); a ativação da captura veio depois, conforme [notas-recebidas.md](notas-recebidas.md).
 
 Antes dela, a de mensalistas simplificados (`db45713`, 01/12/2026), tem [recibo próprio](release-mensalistas-simples-2026-12-01.json).
