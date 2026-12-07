@@ -16,12 +16,14 @@ A primeira seção da página é o **Bar**, antes de alunos, financeiro e metas.
 
 | Cartão | Origem | Referência |
 | --- | --- | --- |
-| Comandas abertas, Pedidos aguardando a equipe, Pix aguardando confirmação, Dinheiro no caixa, Estoque baixo no Bar | `open-tabs`, `orders`, `pending-payments`, `cash`, `low-stock-bar` | Agora, sem filtro de período. Pix aguardando não é recebimento confirmado. |
+| Comandas abertas, Pix aguardando confirmação, Dinheiro no caixa, Estoque baixo no Bar | `open-tabs`, `pending-payments`, `cash`, `low-stock-bar` | Agora, sem filtro de período. Pix aguardando não é recebimento confirmado. |
 | Consumo de hoje, Recebido hoje no Bar | `consumption`, `received` | Dia corrente no horário de São Paulo, o mesmo critério da página do Bar. O seletor de mês não os altera. |
 | Totais mensais no cartão de consumo | `consumption` | Mês vigente do dia 1º até hoje e mês anterior completo, no horário de São Paulo, cada um com link para a sua lista. É consumo confirmado (itens aceitos ou entregues), não recebimento: não se compara diretamente com o *recebido líquido* do bloco do mês. |
 | Lista de compras | `/api/v1/bar/shopping-list` | Itens pendentes e quantos são urgentes. |
 
-Cada cartão leva à lista que o originou. Falha em um indicador mostra "Falha ao carregar", nunca zero, e oferece nova tentativa. Os indicadores exigem `bar:finance:read` e a lista exige `bar:sales:read`; sem nenhuma das duas, a seção não aparece. Os valores atualizam a cada 30 segundos (lista a cada 60). Cartões com pedidos aguardando, Pix pendente, estoque baixo ou compras urgentes ficam destacados.
+Cada cartão leva à lista que o originou. Falha em um indicador mostra "Falha ao carregar", nunca zero, e oferece nova tentativa. Os indicadores exigem `bar:finance:read` e a lista exige `bar:sales:read`; sem nenhuma das duas, a seção não aparece. Os valores atualizam a cada 30 segundos (lista a cada 60). Cartões com Pix pendente, estoque baixo ou compras urgentes ficam destacados.
+
+Por decisão do proprietário em 07/12/2026, o controle de pedidos não é usado: não há cartão de pedidos aguardando a equipe aqui nem no *Resumo do bar*.
 
 ## Base atual e metas
 

@@ -46,7 +46,9 @@ it('mantém a operação atual consultável com datas inválidas e recupera os r
   const attention = screen.getByRole('region', { name: 'Atenção agora' })
   await waitFor(() => expect(within(attention).getByRole('link', { name: /Comandas abertas/ })).toHaveTextContent('7'))
   expect(screen.getByRole('alert')).toHaveTextContent('data final')
-  expect(fetch.mock.calls).toHaveLength(5)
+  // Four figures for now: order control is not used, so it is neither shown nor queried.
+  expect(fetch.mock.calls).toHaveLength(4)
+  expect(within(attention).queryByRole('link', { name: /Pedidos aguardando/ })).not.toBeInTheDocument()
   expect(fetch.mock.calls.every(([input]) => !new URL(String(input), 'http://test.invalid').searchParams.has('fromUtc'))).toBe(true)
   fireEvent.click(within(attention).getByRole('link', { name: /Estoque baixo no Bar/ }))
   expect(await screen.findByRole('heading', { name: 'Estoque baixo no Bar' })).toBeInTheDocument()
