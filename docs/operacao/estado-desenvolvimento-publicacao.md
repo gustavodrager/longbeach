@@ -33,6 +33,8 @@ API e frontend publicados e verificados em 06/12/2026 (Brasília), com autoriza�
 
 **Retorno:** a API anterior exige exatamente o schema 37 e não sobe sobre o 39. Prefira corrigir para a frente.
 
+A captura da SEFAZ foi publicada desligada e **ligada em 03/12/2026**, sem trocar imagens nem o banco ([recibo da ativação](release-sefaz-ativacao-2026-12-03.json), operação em [notas-recebidas.md](notas-recebidas.md)). O certificado A1 vence em 16/03/2027.
+
 Toda migration nova precisa atualizar `deploy/api.Dockerfile`, `deploy/google/vm/runtime/preflight.py` e `test_preflight.py`; o CI roda esse teste.
 
 Em seguida, ainda em 06/12/2026, o commit `92ddb2ea1ba6b1cb25277d5b89c2f7365e9b01df` (PR #114) liberou a lista de compras para toda a equipe, sem migration: só o `API_IMAGE` e o site mudaram, com o schema em 39 e a imagem anterior preservada na VM (retorno possível). CI: https://github.com/gustavodrager/longbeach/actions/runs/47704329987 · Release: https://github.com/gustavodrager/longbeach/actions/runs/47705250079 · [recibo](release-lista-compras-equipe-2026-12-06.json).

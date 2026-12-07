@@ -1,0 +1,137 @@
+{
+  "recorded_at_utc": "2026-12-03T18:53:50.409879+00:00",
+  "activated_date_sao_paulo": "2026-12-03",
+  "status": "enabled-and-collecting",
+  "scope": "Activation of SEFAZ DF-e capture on the production VM. No API or web image changed, no migration.",
+  "source_commit": "0d1b86b8387a5c29f7a866f9c70c8977811be170",
+  "pr": [
+    108
+  ],
+  "previous_release_receipt": "release-sefaz-dfe-2026-12-02.json",
+  "google_project": "parsero-prod-20261022",
+  "vm": "longbeach-economy",
+  "zone": "southamerica-east1-a",
+  "authorization": "Owner confirmed in sequence: secret creation and VM read permission, install with capture disabled, enabling capture",
+  "secrets": {
+    "certificate": {
+      "id": "longbeach-sefaz-a1-pfx",
+      "version": "1"
+    },
+    "password": {
+      "id": "longbeach-sefaz-a1-password",
+      "version": "1"
+    },
+    "replication": "user-managed, southamerica-east1",
+    "accessor": "roles/secretmanager.secretAccessor on these two secrets only, for the VM service account longbeach-economy-vm",
+    "managed_outside_terraform": true,
+    "uploaded_by": "Owner, from their own computer"
+  },
+  "manifest": {
+    "path": "/etc/longbeach/sefaz-bootstrap.json",
+    "enabled": true,
+    "autoAcknowledge": false,
+    "uf": "35",
+    "trustedRootsSha256": null
+  },
+  "installed_files_sha256": {
+    "compose.yaml": "85fb8021b2ab797b7d97e450d0cc9013040cc21ce1258d870c524c6ddd8e4136",
+    "longbeach-runtime.service": "6cea7d64d9e16846ec02b7e42d9788e718fbd3c66863b134236553f5bf36876f",
+    "sefaz-secrets.py": "ef4b854de1c6eb1480e2c857ac964846652a1cd752038f0a3fab6f9c7c603adf",
+    "longbeach-sefaz-secrets.service": "5d996688b3097c27b2076a1f012d5d6df2a0c545943749f8ed14027791aaf1a0"
+  },
+  "previous_files_sha256": {
+    "compose.yaml": "95da8461aa4dcab3550d43428748594f7adb225adc7192fe453401e3f40472d8",
+    "longbeach-runtime.service": "acbdd4ceaf81d50dd7f9c753c2d89822cbfe645be47554b2044102d676c024d4"
+  },
+  "preflight_unchanged_sha256": "b4a6166d36ba4622100b6b57ceb087f6b77378dc6962fe109ec3c64d460e0d28",
+  "rollback_copies": "VM /var/lib/longbeach/sefaz-install-20261203 (previous files, no secrets); keep until a reboot proves the new boot path",
+  "install_disabled": {
+    "api_recreate_seconds": 33,
+    "verified": [
+      "unit succeeded under systemd",
+      "only the disabled SefazDfe section was added to the API configuration",
+      "certificate bytes and password verified",
+      "certificate readable by the API user through a read-only mount",
+      "no failed units"
+    ]
+  },
+  "enable": {
+    "api_started_at_utc": "2026-12-03T16:16:09Z",
+    "api_recreate_seconds": 35
+  },
+  "preserved_containers": [
+    "postgres",
+    "caddy",
+    "whatsapp-bridge"
+  ],
+  "tls": {
+    "icp_brasil_roots_installed": false,
+    "note": "On 2026-12-03 neither SEFAZ host presented an ICP-Brasil chain: one chains to GlobalSign Root R46, the other to Let's Encrypt. Handshakes from the .NET 10 runtime image succeeded without extra roots. The missing intermediate of one host is fetched by .NET from the issuer URL (AIA)."
+  },
+  "first_collection": {
+    "at_utc": "2026-12-03T16:17:11Z",
+    "status": "138",
+    "last_nsu": 598,
+    "max_nsu": 598,
+    "failures": 0,
+    "documents": {
+      "Invoice": 34,
+      "Summary": 34,
+      "EventSummary": 26,
+      "Event": 6
+    },
+    "event_types": {
+      "CT-e/MDF-e event summaries (610600, 610614)": 26,
+      "110110 correction letter": 5,
+      "110140": 1
+    },
+    "inbox": {
+      "new_unclassified": 25,
+      "matched_to_previous_manual_import": 9,
+      "duplicates": 0,
+      "cancelled": 0,
+      "awaiting_full_xml": 0
+    },
+    "issued_from": "2026-09-04",
+    "issued_to": "2026-12-01"
+  },
+  "second_collection": {
+    "at_utc": "2026-12-03T18:19:10Z",
+    "status": "137",
+    "message": "Nenhum documento localizado",
+    "failures": 0,
+    "api_error_log_lines": 0,
+    "containers_healthy": true
+  },
+  "next_day_check": {
+    "read_at_utc": "2026-12-04T14:29:20Z",
+    "last_success_utc": "2026-12-04T12:37:10Z",
+    "last_status": "137",
+    "failures": 0,
+    "last_nsu": 598,
+    "max_nsu": 598,
+    "documents_changed": false,
+    "api_error_log_lines_last_30_minutes": 0,
+    "containers_healthy": true,
+    "interval_note": "The last success is exactly ten steps of 122 minutes after the first collection"
+  },
+  "certificate": {
+    "subject_matches_recipient_cnpj": true,
+    "expires": "2027-03-16T15:00:00-03:00",
+    "screen_shows_or_warns_expiry": false
+  },
+  "rollback": {
+    "disable": "Set enabled=false in the manifest, start longbeach-sefaz-secrets.service and recreate only the API",
+    "migration_down_blocked": true
+  },
+  "not_verified": [
+    "Boot path after a VM reboot",
+    "Pedir XML completo (Ciência da Operação) in production",
+    "Authenticated Notas recebidas screen, not checked by the operator of this activation"
+  ],
+  "known_issues": [
+    "Effective interval is about two hours: the collector's 61-minute timer starts before the first run, while the next allowed time is 61 minutes after the run ends, so every other tick is skipped",
+    "Full XMLs arrived without our acknowledgement; possibly another tool already acknowledges with the company certificate (unconfirmed, ask the accountant)"
+  ],
+  "business_writes": "The collector stored the documents above and created 25 received invoices to be classified; no purchase, payment or stock movement"
+}

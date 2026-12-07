@@ -47,11 +47,11 @@ Rollback preferencial: reverter o artefato da aplicação e manter a migration a
 
 ## Captura automática pela SEFAZ (Distribuição DF-e)
 
-Decisão: [ADR-025](../adr/ADR-025-captura-sefaz-dfe.md). O código está publicado **desligado**. Sem configuração, a API sobe normalmente e a tela mostra "Captura automática pela SEFAZ: desligada".
+Decisão: [ADR-025](../adr/ADR-025-captura-sefaz-dfe.md). Ligada em produção em 03/12/2026 ([recibo](release-sefaz-ativacao-2026-12-03.json)), com a Ciência automática desligada. Sem configuração, a API sobe normalmente e o quadro "Captura automática pela SEFAZ" da tela informa "Desligada".
 
 ### Como funciona
 
-1. A cada 61 minutos ou mais, o servidor consulta a SEFAZ pelo NSU e grava os documentos emitidos para o CNPJ da Arena. O botão **Buscar notas agora** respeita o mesmo intervalo.
+1. O servidor consulta a SEFAZ pelo NSU e grava os documentos emitidos para o CNPJ da Arena. Entre consultas há no mínimo 61 minutos, e o botão **Buscar notas agora** respeita esse intervalo. Na versão publicada em 02/12/2026, a consulta automática ocorre na prática a cada duas horas: o temporizador de 61 minutos começa antes da primeira consulta, e o intervalo exigido conta a partir do fim dela, de modo que um disparo sim, outro não, chega cedo e é ignorado.
 2. XML completo vira nota **A classificar** na caixa, com o mesmo fluxo da importação manual: finalidade, compra do bar conferida e recebimento no estoque.
 3. Resumo aparece em **Notas aguardando o XML completo**. **Pedir XML completo** envia a Ciência da Operação (210210) e busca o XML pela chave. A ciência não confirma a compra.
 4. Uma importação manual anterior da mesma chave prevalece. O documento da SEFAZ é vinculado a ela.
@@ -60,7 +60,7 @@ Decisão: [ADR-025](../adr/ADR-025-captura-sefaz-dfe.md). O código está public
 
 1. Confirmar que a migration `20261202140000_SefazDistribution` está aplicada. Em produção, foi aplicada em 02/12/2026 ([recibo](release-sefaz-dfe-2026-12-02.json)); não repetir.
 2. Instalar na VM a materialização descrita em [Captura SEFAZ no runtime da VM](../../deploy/google/vm/runtime/README.md#captura-sefaz-opcional-na-mesma-vm). Sem manifesto, ela só cria o diretório vazio e a captura continua desligada.
-3. Criar dois segredos exclusivos no Secret Manager de produção (`longbeach-sefaz-a1-pfx` e `longbeach-sefaz-a1-password`) e gravar o `.pfx` e a senha a partir do computador do responsável, com `deploy/google/upload-secret.sh`. Nunca enviar o certificado ou a senha por chat, e-mail ou repositório. O arquivo da senha precisa ser criado sem que ela apareça no histórico do terminal, e apagado depois do envio:
+3. Criar dois segredos exclusivos no Secret Manager de produção (`longbeach-sefaz-a1-pfx` e `longbeach-sefaz-a1-password`) e gravar o `.pfx` e a senha a partir do computador do responsável, com `GCP_ENVIRONMENT=production GCP_PROJECT_ID=parsero-prod-20261022 bash deploy/google/upload-secret.sh SEGREDO ARQUIVO --apply` (o arquivo não é executável; sem `--apply`, o script só mostra o comando). Nunca enviar o certificado ou a senha por chat, e-mail ou repositório. O arquivo da senha precisa ser criado sem que ela apareça no histórico do terminal, e apagado depois do envio:
 
    ```sh
    chmod 600 certificado.pfx   # o envio recusa arquivo legível por outros
@@ -72,10 +72,18 @@ Decisão: [ADR-025](../adr/ADR-025-captura-sefaz-dfe.md). O código está public
 
 4. Dar à conta de serviço da VM `roles/secretmanager.secretAccessor` somente nesses dois segredos. Essa permissão fica fora do Terraform.
 5. Gravar o manifesto com `enabled=false`, aplicar e conferir. Essa etapa prova o acesso aos segredos, a montagem e a configuração, mas a API não abre o certificado com a captura desligada. Só então mudar para `enabled=true` e aplicar de novo. Manter `autoAcknowledge=false` até a decisão com a contabilidade; o script recusa outro valor.
-6. Conferir na tela a primeira consulta e a situação; é a primeira vez que a API abre o certificado. Uma falha de TLS (`SEFAZ_NETWORK`) indica cadeia ICP-Brasil não confiável: instalar as raízes ICP-Brasil, sem desligar a validação. Não repetir consultas manuais: o bloqueio por consumo indevido dura cerca de uma hora.
+6. Conferir na tela a primeira consulta e a situação; é a primeira vez que a API abre o certificado. `SEFAZ_NETWORK` indica falha de rede ou de TLS. Em 03/12/2026, os dois endereços usavam autoridades públicas (GlobalSign e Let's Encrypt), não ICP-Brasil, e nenhuma raiz extra foi necessária. Conferir a cadeia apresentada antes de instalar qualquer raiz, e nunca desligar a validação. Não repetir consultas manuais: o bloqueio por consumo indevido dura cerca de uma hora.
 7. Registrar a ativação, o NSU inicial e os resultados no recibo da release.
 
-Depois do primeiro documento gravado, o retorno da migration `20261202140000_SefazDistribution` fica bloqueado.
+Depois do primeiro documento gravado, o retorno da migration `20261202140000_SefazDistribution` fica bloqueado. Em produção, isso já ocorreu.
+
+### Depois de reiniciar a VM
+
+A captura é opcional na inicialização: se a materialização do certificado falhar, a API sobe com a SEFAZ desligada. Conferir se o quadro da tela mostra a última consulta (e não "Desligada") e se `systemctl --failed` não lista `longbeach-sefaz-secrets.service`. Esse caminho ainda não foi exercitado por uma reinicialização em produção.
+
+### Vencimento do certificado
+
+O certificado em uso vence em **16/03/2027, 15:00** (Brasília). A tela não avisa. Providenciar a renovação no início de março, criar uma versão nova dos dois segredos, apontar o manifesto para elas, aplicar e recriar somente a API.
 
 ### Desativar
 
