@@ -16,6 +16,14 @@ Validação: regras de preços/horários/permissões, revisão idempotente e con
 
 Rollback: conservar registros e auditorias; restaurar API e web anteriores retorna à visão de histórico importado, que não conhece a composição revisada. Preferir corrigir para frente. Referências privadas e pacotes de dados não devem entrar no Git.
 
+## Abrir um mês novo — 2026-12-03
+
+Quando o mês exibido não tem controle, ou o mês corrente ainda não foi aberto, a tela oferece **Abrir** a partir do último mês registrado anterior a ele. A cópia usa identificadores novos, mantém a classificação por unidade e marca todos os valores como estimativa, com o mês de referência original e a anotação "Copiado de". Nada é gravado antes de o responsável conferir e salvar. Sem mês anterior registrado, resta a importação de revisão.
+
+Cada estimativa pode ser confirmada sem mudar o valor, corrigida ou excluída do mês. Excluir exige confirmação na tela e fica na auditoria da gravação; o controle continua exigindo ao menos uma receita e uma despesa. A alteração é só da interface: API, banco e regras permanecem. As receitas do Bar ainda não são trazidas do sistema.
+
+Desde a simplificação da gestão, a Visão geral não mostra o controle mensal. A revisão mais recente até o mês corrente aparece em Financeiro → Histórico → Saldos e contas → Histórico: última referência disponível, marcada como estimada enquanto houver estimativas.
+
 ## Conferência de produção — 2026-10-06
 
 O incremento foi incorporado à publicação conjunta `12281ec8a29f2fff1bf6dee7b0104393129e85f1`, CI `37530868604` aprovado. API `d61045f2-4e33-495f-a703-a654a35cb429` e web `023e0ca8-cb91-473c-9bb9-488858422403`, ambas SUCCESS. O snapshot final corresponde ao estado live, sem drift.

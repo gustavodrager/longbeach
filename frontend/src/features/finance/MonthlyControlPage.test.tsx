@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
-import { MonthlyControlPage, controlTotals, type MonthlyControl } from './MonthlyControlPage'
+import { MonthlyControlPage, controlTotals, draftFromMonth, type MonthlyControl } from './MonthlyControlPage'
 const auth = vi.hoisted(() => ({ roles: ['Manager'] }))
 vi.mock('../auth/authContext', () => ({ useAuth: () => ({ user: { id: 'owner-test', roles: auth.roles } }) }))
 const control: MonthlyControl = { month:'2026-09',version:3,notes:'Referência anterior, sem pagamento presumido',lines:[
@@ -10,7 +10,7 @@ const control: MonthlyControl = { month:'2026-09',version:3,notes:'Referência a
   { id:'22222222-2222-2222-2222-222222222222',label:'Energia teste',direction:'Despesa',category:'Fixa',costCenter:'Arena',amountCents:14000,basis:'Estimado',source:'Mês de referência',sourceMonth:'2026-08' },
 ] }
 function wrap(path = "/"){ return render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><MemoryRouter initialEntries={[path]}><MonthlyControlPage /></MemoryRouter></QueryClientProvider>) }
-afterEach(()=>{vi.restoreAllMocks();auth.roles=['Manager']})
+afterEach(()=>{vi.useRealTimers();vi.restoreAllMocks();auth.roles=['Manager']})
 it('separa estimativas, conserva déficit e bloqueia consulta de equipe',async()=>{
   expect(controlTotals(control.lines)).toEqual({income:10000,expense:14000,result:-4000,estimated:14000,hasEstimates:true})
   const fetch=vi.spyOn(globalThis,'fetch').mockResolvedValue(new Response(JSON.stringify({month:'2026-09',months:['2026-09'],control})))
@@ -84,4 +84,84 @@ it('revisa unidade e filtra linhas sem alterar o total mensal nem ratear despesa
   expect(screen.getByRole('button',{name:'Editar Energia teste'})).toBeInTheDocument()
   expect(screen.queryByRole('button',{name:'Editar Receita teste'})).not.toBeInTheDocument()
   expect(screen.getByText('-R$ 40,00')).toBeInTheDocument()
+})
+
+// Fictitious previous month with a unit classification and an estimate that already had an older reference.
+const previous:MonthlyControl={...control,lines:[
+  {...control.lines[0],allocationScope:'Shared',businessUnitId:null,source:'x'.repeat(1500)},
+  control.lines[1],
+]}
+function server(initial:Record<string,MonthlyControl>){
+  const saved:Record<string,MonthlyControl>={...initial}
+  const fetch=vi.spyOn(globalThis,'fetch').mockImplementation(async (input,init)=>{
+    const url=new URL(String(input),'http://test.local')
+    if(init?.method==='PUT'){
+      const month=url.pathname.split('/').at(-1)!;const body=JSON.parse(String(init.body))
+      saved[month]={month,...body,version:body.version+1}
+      return new Response(JSON.stringify(saved[month]))
+    }
+    const months=Object.keys(saved).sort().reverse();const month=url.searchParams.get('month')??months[0]
+    return new Response(JSON.stringify({month,months,control:saved[month]??null}))
+  })
+  const puts=()=>fetch.mock.calls.filter(([,init])=>init?.method==='PUT').map(([url,init])=>({url:String(url),body:JSON.parse(String(init!.body))}))
+  return {puts}
+}
+function december(){vi.useFakeTimers({toFake:['Date']});vi.setSystemTime(new Date('2026-12-03T15:00:00Z'))}
+
+it('copia o mês anterior como estimativa, com identificadores novos e sem perder a classificação',()=>{
+  const draft=draftFromMonth(previous,'2026-12')
+  expect(draft).toMatchObject({month:'2026-12',version:0})
+  expect(draft.lines.map(line=>line.basis)).toEqual(['Estimado','Estimado'])
+  expect(draft.lines.map(line=>line.sourceMonth)).toEqual(['2026-09','2026-08'])
+  expect(draft.lines.map(line=>line.amountCents)).toEqual([10000,14000])
+  expect(new Set([...draft.lines,...previous.lines].map(line=>line.id)).size).toBe(4)
+  expect(draft.lines[0]).toMatchObject({allocationScope:'Shared',businessUnitId:null})
+  expect(draft.lines.every(line=>line.source.startsWith('Copiado de setembro de 2026 · ')&&line.source.length<=1500)).toBe(true)
+  expect(draftFromMonth(draft,'2027-01').lines[1].source).toBe('Copiado de dezembro de 2026 · Mês de referência')
+})
+
+it('abre o mês atual a partir do último registrado somente depois da conferência',async()=>{
+  december();const {puts}=server({'2026-09':previous});const user=userEvent.setup();wrap()
+  await user.click(await screen.findByRole('button',{name:'Abrir dezembro de 2026'}))
+  expect(await screen.findByText(/Copiados de setembro de 2026 como estimativas/)).toBeInTheDocument()
+  expect(puts()).toHaveLength(0)
+  await user.click(screen.getByRole('button',{name:'Salvar controle mensal'}))
+  await screen.findByText('Controle atualizado.')
+  expect(puts()).toHaveLength(1)
+  expect(puts()[0].url).toContain('/monthly-controls/2026-12')
+  expect(puts()[0].body.version).toBe(0)
+  expect(await screen.findByText(/Valores a confirmar: 2 de 2/)).toBeInTheDocument()
+  expect(screen.queryByRole('button',{name:/^Abrir /})).not.toBeInTheDocument()
+})
+
+it('não oferece abrir mês já registrado nem mês sem referência anterior',async()=>{
+  december();server({'2026-09':control,'2026-12':{...control,month:'2026-12'}});const view=wrap()
+  expect(await screen.findByRole('button',{name:'Editar Energia teste'})).toBeInTheDocument()
+  expect(screen.queryByRole('button',{name:/^Abrir /})).not.toBeInTheDocument()
+  view.unmount();wrap('/financeiro/controle-mensal?month=2026-08')
+  expect(await screen.findByText('Nenhum controle registrado nesta competência.')).toBeInTheDocument()
+  expect(screen.queryByRole('button',{name:/^Abrir /})).not.toBeInTheDocument()
+})
+
+it('confirma uma estimativa sem alterar o valor nem as outras linhas',async()=>{
+  const {puts}=server({'2026-09':control});const user=userEvent.setup();wrap()
+  await user.click(await screen.findByRole('button',{name:'Confirmar Energia teste'}))
+  await screen.findByText('Controle atualizado.')
+  expect(puts()[0].body.version).toBe(3)
+  expect(puts()[0].body.lines[0]).toEqual(control.lines[0])
+  expect(puts()[0].body.lines[1]).toMatchObject({basis:'Informado',sourceMonth:'2026-09',amountCents:14000,source:'Confirmado para setembro de 2026 · Mês de referência'})
+  expect(screen.queryByRole('button',{name:'Confirmar Energia teste'})).not.toBeInTheDocument()
+})
+
+it('exclui um valor do mês somente com confirmação',async()=>{
+  const extra={...control.lines[1],id:'33333333-3333-3333-3333-333333333333',label:'Acerto teste',category:'Acerto' as const}
+  const {puts}=server({'2026-09':{...control,lines:[...control.lines,extra]}});const user=userEvent.setup();wrap()
+  const ask=vi.spyOn(window,'confirm').mockReturnValue(false)
+  await user.click(await screen.findByRole('button',{name:'Editar Acerto teste'}))
+  await user.click(screen.getByRole('button',{name:'Excluir deste mês'}))
+  expect(puts()).toHaveLength(0)
+  ask.mockReturnValue(true)
+  await user.click(screen.getByRole('button',{name:'Excluir deste mês'}))
+  await screen.findByText('Controle atualizado.')
+  expect(puts()[0].body.lines.map((line:{label:string})=>line.label)).toEqual(['Receita teste','Energia teste'])
 })
