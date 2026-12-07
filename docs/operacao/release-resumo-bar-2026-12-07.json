@@ -1,0 +1,46 @@
+{
+  "recorded_at_utc": "2026-12-07T03:50:00+00:00",
+  "published_date_sao_paulo": "2026-12-07",
+  "status": "published-and-verified",
+  "source_commit": "32cf7cbddd2bb11bcba609dbcfc4a236dbaad04e",
+  "pr": [
+    116
+  ],
+  "authorization": "Owner asked for the Bar summary on the owners' overview, said yes to merge and publish, and chose 'Aprove por mim' for the Production approval of this exact run",
+  "workflow_run": 47741804902,
+  "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/47741804902",
+  "workflow_conclusion": "success",
+  "workflow_note": "release-images reused the approved main CI for this commit; its quality gate job was skipped by design",
+  "scope": "Frontend only: Bar summary at the top of the owners' overview. API, VM, database and schema untouched (schema stays 39; API image from 92ddb2e keeps running; backend identical)",
+  "tests": {
+    "frontend_passed": 1637,
+    "main_ci": "success"
+  },
+  "web_image_digest": "sha256:0d87e816f34e5346b8049e1aacd498705adb65abb1620378b07b6f641e956926",
+  "api_digest_built_not_deployed": "sha256:b4ab7836a2fa5cb85390c32bfdfc262f80c4c4f036ec1c6a95a827133b6c3ff0",
+  "migrations_applied": 0,
+  "firebase": {
+    "file_map_sha256": "0dc32fca1085524a8f1da9b0e87da791543cdd668416e5adabae1c1b6e09daac",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1796614381057000",
+    "source": "32cf7cbddd2bb11bcba609dbcfc4a236dbaad04e",
+    "run": 47741804902,
+    "version": "sites/parsero-prod-20261022/versions/ad3905d68cf4cf3d"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/4348dfa82ccbd860",
+  "rollback": {
+    "possible": true,
+    "note": "Republish the previous Firebase Hosting version; API unchanged"
+  },
+  "verification": {
+    "source": "32cf7cbddd2bb11bcba609dbcfc4a236dbaad04e",
+    "public_files_verified": 115,
+    "api_readiness": 200,
+    "anonymous_classes": 401,
+    "anonymous_shopping_list": 401,
+    "anonymous_shopping_add": 401,
+    "anonymous_received_invoices": 401,
+    "business_writes": 0,
+    "authenticated_ui_verified": false
+  },
+  "evidence_relative_to_checkout": "../evidencias/publicacao-resumo-bar-2026-12-07"
+}
