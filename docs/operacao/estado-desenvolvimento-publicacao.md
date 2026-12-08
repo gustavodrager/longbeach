@@ -26,6 +26,8 @@ A revisão #78 integrou a exclusão de turmas com histórico (`24ca888`). A revi
 
 ## Publicação concluída
 
+**Mais recente (08/12/2026):** API e interface no commit `f962a952ef3f3560e82e54f4dd4972e69ff273d8` (PR #123, investimentos dos sócios; inclui o PR #120, abertura de mês novo no controle mensal), sem migration (schema 39). Release: https://github.com/gustavodrager/longbeach/actions/runs/48143065666 · Recibo: `release-investimentos-socios-2026-12-08.json`. Os parágrafos abaixo são o histórico anterior.
+
 Fonte publicada de API e interface: `7ba0b27f3b23ca4b1ff726f8536e38c98449d416` (PR #112: histórico da comanda, botão para repetir produto e lista de compras do Bar). Foram publicados pela primeira vez, no mesmo commit, o PR #110 (menu Financeiro) e o PR #111 (atendimento assistido no WhatsApp, **desligado**).
 CI: https://github.com/gustavodrager/longbeach/actions/runs/47600783096 · Release: https://github.com/gustavodrager/longbeach/actions/runs/47601524929
 
