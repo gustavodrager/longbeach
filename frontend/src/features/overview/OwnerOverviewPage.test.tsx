@@ -10,6 +10,7 @@ import type { GoalEstimate, OwnerOverview } from './ownerOverviewApi'
 
 // The Bar block has its own requests and tests (OwnerBarSummary.test.tsx); here only the owners' report is under test.
 vi.mock('./OwnerBarSummary', () => ({ OwnerBarSummary: () => <section aria-label="Resumo do Bar (teste)" /> }))
+vi.mock('./OwnerInvestmentsSummary', () => ({ OwnerInvestmentsSummary: () => null }))
 
 const owner: AuthUser = { id: 'owner-overview-test', name: 'Dono de teste', email: 'owner@example.test', roles: ['Manager'], permissions: [], canManageStaff: true }
 const price = (amount: number, multiplier: number): GoalEstimate => ({ estimatedMonthlyCents: amount * multiplier, averageMonthlyCents: amount, sampleCount: 2, priceReference: 'segment', usesFallback: true })

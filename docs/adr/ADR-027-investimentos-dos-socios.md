@@ -13,6 +13,8 @@ Os totais por sócio mostram investido, a devolver e já devolvido. Um valor a d
 
 ## Acesso
 
+A Visão geral dos donos mostra, só para leitura, o total acumulado por sócio e o valor a devolver.
+
 A tela e `/api/v1/partner-investments` exigem a política de dono (ADR-024). As devoluções continuam visíveis em Despesas e pagamentos para quem opera o financeiro.
 
 ## Importação
