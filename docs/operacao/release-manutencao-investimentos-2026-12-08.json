@@ -1,0 +1,62 @@
+{
+  "published_date_sao_paulo": "2026-12-08",
+  "status": "published-and-verified",
+  "source_commit": "4a3514d2a3d3b37dc16b27d253bbd8fd07e6159a",
+  "pr": [
+    127
+  ],
+  "authorization": "Owner approved building the maintenance page and asked to publish it to Production and update main",
+  "ci_run": 48181017278,
+  "workflow_run": 48182583707,
+  "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/48182583707",
+  "workflow_conclusion": "success",
+  "scope": "Partner records maintenance page and API (edit, change type, cancel with history) and fix of the unsaved changes question after saving. No migration, schema stays 39; WhatsApp image built but not promoted",
+  "google_project": "parsero-prod-20261022",
+  "vm": "longbeach-economy",
+  "zone": "southamerica-east1-a",
+  "previous_api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:18ca99d7890aea9653c7ce4d2288a9e786397ad9e900db03fbf55b6b91c64d4c",
+  "api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:9a80569ec706e8928e20c532510250fa9c23134ddf2db39fa38b260162ea9183",
+  "api_digest": "sha256:9a80569ec706e8928e20c532510250fa9c23134ddf2db39fa38b260162ea9183",
+  "web_image_digest": "sha256:6fb84496b7455e0965a7ad71d55d89a853a58457c1ae2b480b60a02446c7ee82",
+  "schema_migration_count": 39,
+  "migrations_applied": 0,
+  "bootstrap_updated": false,
+  "preflight_updated": false,
+  "method": "Only runtime.env API_IMAGE changed; the API container was recreated while postgres, caddy and the WhatsApp bridge kept running. The previous image (f962a95) is compatible with schema 39 and was kept on the VM",
+  "api_recreated_at": "2026-12-08T20:05:39-03:00",
+  "post_check": {
+    "api_error_log_lines": 0,
+    "api_restart_count": 0,
+    "all_containers_healthy": true,
+    "preflight": "ready",
+    "failed_units": 0,
+    "temporary_registry_auth_left": 0,
+    "sefaz_configured": true
+  },
+  "firebase": {
+    "file_map_sha256": "e97a3325da2cd6d5f209efd909f71e413b98dc023c664eee42c3fe19df3b81cf",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1796771219841000",
+    "run": 48182583707,
+    "source": "4a3514d2a3d3b37dc16b27d253bbd8fd07e6159a",
+    "version": "sites/parsero-prod-20261022/versions/449a789d950cf730"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/0d5b07f2e85f2233",
+  "rollback": {
+    "possible": true,
+    "note": "Same schema 39: restore the previous API image (rollback phase) and republish the previous Firebase Hosting version. Records edited with the new operations stay readable"
+  },
+  "verification": {
+    "source": "4a3514d2a3d3b37dc16b27d253bbd8fd07e6159a",
+    "public_files_verified": 117,
+    "api_readiness": 200,
+    "anonymous_classes": 401,
+    "anonymous_shopping_list": 401,
+    "anonymous_shopping_add": 401,
+    "anonymous_received_invoices": 401,
+    "anonymous_partner_investments": 401,
+    "business_writes": 0,
+    "authenticated_ui_verified": true,
+    "authenticated_ui_scope": "Owner session, read only: maintenance list totals match the investments summary and one record history loaded. No edit, change of type or cancellation was saved"
+  },
+  "evidence_relative_to_checkout": "../evidencias/publicacao-manutencao-investimentos-2026-12-08"
+}
