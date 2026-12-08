@@ -1,5 +1,5 @@
 import { apiFetch } from '../../lib/http'
-import { expenseApi, parseExpenseMoney, type ExpensePartner, type ExpenseRow } from './expenses'
+import { expenseApi, parseExpenseMoney, type ExpenseDetail, type ExpensePartner, type ExpenseRow } from './expenses'
 
 export const investmentCategories = ['Material', 'Obra e equipamentos', 'Bar e cozinha', 'Banheiro e vestiário', 'Limpeza e higiene', 'Alimentação', 'Suplementos', 'Aporte em dinheiro', 'Outros'] as const
 export type Investment = {
@@ -8,6 +8,8 @@ export type Investment = {
 }
 export type InvestmentOverview = { investments: Investment[]; reimbursements: ExpenseRow[]; partners: ExpensePartner[] }
 export type NewInvestment = { description: string; amount: number; investedDate: string; partnerId: string; category: string; notes?: string }
+export type RecordUpdate = { version: number; description: string; amount: number; date: string; partnerId: string; category: string; notes: string | null }
+export type RecordHistory = { at: string; actor: string; action: string; changes: { field: string; before: string | null; after: string | null }[] }
 
 const base = '/api/v1/partner-investments'
 export const investmentApi = {
@@ -15,6 +17,11 @@ export const investmentApi = {
   create: (id: string, value: NewInvestment) => apiFetch<Investment>(`${base}/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(value) }),
   cancel: (id: string, value: { version: number; reason: string }) => apiFetch<Investment>(`${base}/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: JSON.stringify(value) }),
   fromExpense: (id: string, version: number) => apiFetch<Investment>(`${base}/from-expense/${encodeURIComponent(id)}`, { method: 'POST', body: JSON.stringify({ version }) }),
+  update: (id: string, value: RecordUpdate) => apiFetch<Investment>(`${base}/${encodeURIComponent(id)}/update`, { method: 'POST', body: JSON.stringify(value) }),
+  toReimbursement: (id: string, version: number) => apiFetch<ExpenseDetail>(`${base}/${encodeURIComponent(id)}/to-reimbursement`, { method: 'POST', body: JSON.stringify({ version }) }),
+  updateReimbursement: (id: string, value: RecordUpdate) => apiFetch<ExpenseDetail>(`${base}/reimbursements/${encodeURIComponent(id)}/update`, { method: 'POST', body: JSON.stringify(value) }),
+  cancelReimbursement: (id: string, value: { version: number; reason: string }) => apiFetch<ExpenseDetail>(`${base}/reimbursements/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: JSON.stringify(value) }),
+  history: (id: string, signal?: AbortSignal) => apiFetch<RecordHistory[]>(`${base}/${encodeURIComponent(id)}/history`, { signal }),
 }
 
 export type InvestmentKind = 'investment' | 'refund'

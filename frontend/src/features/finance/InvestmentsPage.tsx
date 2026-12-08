@@ -1,6 +1,7 @@
 import { FormattedInput } from '../../components/FormattedInput'
 import { useRef, useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { Disclosure, EditorPanel, useContextSearchParams, useUnsavedChanges } from '../../components/managementUi'
 import { ApiError } from '../../lib/http'
 import { displayDate, Heading, NoAccess, today, validDate } from '../../pages/arenaUi'
@@ -54,6 +55,7 @@ export function InvestmentsPage() {
         {totals.length > 1 && <select aria-label="Filtrar por sócio" className="expenses-filter" value={partner} onChange={event => navigate({ socio: event.target.value || null }, true)}><option value="">Todos os sócios</option>{totals.map(total => <option key={total.name} value={total.name}>{total.name}</option>)}</select>}
         <select aria-label="Filtrar por tipo" className="expenses-filter" value={type} onChange={event => navigate({ tipo: event.target.value || null }, true)}><option value="">Todos os tipos</option><option value="investment">Investimento</option><option value="refund">A devolver e devolvidos</option></select>
         <button type="button" className="investments-import" onClick={() => { setNotice(''); navigate({ acao: 'importar', registro: null }) }}>Importar planilha</button>
+        <Link className="investments-import investments-maintenance" to="/financeiro/investimentos/manutencao">Manutenção</Link>
       </div>
       <div className="expenses-table"><table aria-label="Investimentos dos sócios"><thead><tr><th scope="col">Lançamento</th><th scope="col">Valor</th><th scope="col">Situação</th><th scope="col">Ação</th></tr></thead><tbody>{shown.map(row => <tr key={row.id}>
         <td><button type="button" className="expenses-record" onClick={() => navigate({ acao: 'ver', registro: row.id })}><strong>{row.description}</strong><small>{[displayDate(row.date), row.partner, row.category].filter(Boolean).join(' · ')}</small></button></td>
@@ -71,11 +73,11 @@ export function InvestmentsPage() {
 }
 
 function ConvertExpense({ detail, onDone }: { detail: ExpenseDetail; onDone: () => void }) {
-  const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const row = detail.expense
+  const guard = useUnsavedChanges(); const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const row = detail.expense
   if (row.status !== 'Pending' || row.paidAmount > 0 || row.purchaseId) return null
   async function convert() {
     setBusy(true); setError('')
-    try { await investmentApi.fromExpense(row.id, row.version); onDone() }
+    try { await investmentApi.fromExpense(row.id, row.version); guard.markSaved(); onDone() }
     catch (cause) { setError(cause instanceof ApiError ? cause.message : 'Não foi possível confirmar. Tente novamente.'); setBusy(false) }
   }
   return <Disclosure title="Este valor é investimento?"><p className="expenses-muted">A arena deixa de dever {expenseMoney(row.amount)} e o valor passa a somar no que {row.partnerName || 'o sócio'} investiu.</p>
@@ -83,11 +85,11 @@ function ConvertExpense({ detail, onDone }: { detail: ExpenseDetail; onDone: () 
 }
 
 function InvestmentDetail({ row, onClose, onCanceled }: { row: Investment; onClose: () => void; onCanceled: () => void }) {
-  const [reason, setReason] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState('')
+  const guard = useUnsavedChanges(); const [reason, setReason] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState('')
   async function cancel(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (busy || !reason.trim()) return
     setBusy(true); setError('')
-    try { await investmentApi.cancel(row.id, { version: row.version, reason: reason.trim() }); onCanceled() }
+    try { await investmentApi.cancel(row.id, { version: row.version, reason: reason.trim() }); guard.markSaved(); onCanceled() }
     catch (cause) { setError(cause instanceof ApiError ? cause.message : 'Não foi possível confirmar. Tente novamente.'); setBusy(false) }
   }
   return <EditorPanel title="Detalhes do investimento" onClose={onClose} busy={busy} className="expenses-editor finance-clean">

@@ -20,7 +20,7 @@ public sealed class ExpensesService(LongBeachDbContext db, IAuditContext audit, 
         string? AccountReference, Guid ActorId, string Fingerprint);
     private sealed record CancellationRecord(Guid ExpenseId, string Reason, Guid ActorId, string Fingerprint);
     private static string Serialize<T>(T value) => JsonSerializer.Serialize(value, ExpenseRules.Json);
-    private static string Hash<T>(T value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Serialize(value))));
+    internal static string Hash<T>(T value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Serialize(value))));
     private static JsonObject Body(OperationalRecord row) => JsonNode.Parse(row.Payload)!.AsObject();
     private static JsonElement Element(OperationalRecord row) => JsonSerializer.SerializeToElement(Body(row));
     private static string Text(JsonObject row, string key) => row[key]?.ToString() ?? "";
@@ -143,6 +143,23 @@ public sealed class ExpensesService(LongBeachDbContext db, IAuditContext audit, 
         return rows.FirstOrDefault(x => Payable(x) && Text(Body(x), "status") != "Cancelado" &&
             (Metadata(Body(x))?.PurchaseId == id || Text(Body(x), "sourceKind") == "barPurchases" && Text(Body(x), "sourceId") == id.ToString()));
     }
+    // The only shape of a managed payable; a partner record returned from an investment uses it too.
+    internal static JsonObject Payload(Guid id, ExpenseInput input, string? partnerName, string beneficiary, string? reference, decimal paid, string fingerprint)
+    {
+        var metadata = new ExpenseMetadata(1, input.Kind, input.Category, beneficiary, input.ExpenseDate, input.DueDate, input.PaidBy,
+            input.PartnerId, partnerName, input.TeamMemberId, input.TeamBasis, input.ReferenceMonth, input.WorkDate, input.Shift, reference, input.PurchaseId, paid, fingerprint);
+        return new JsonObject
+        {
+            ["id"] = id.ToString(), ["name"] = input.Description, ["direction"] = "Pagar", ["amount"] = input.Amount,
+            ["dueDate"] = (input.DueDate ?? input.ExpenseDate).ToString("yyyy-MM-dd"), ["paidDate"] = input.PaidDate?.ToString("yyyy-MM-dd") ?? "",
+            ["status"] = paid == input.Amount ? "Pago" : "Pendente", ["origin"] = input.Origin,
+            ["sourceKind"] = input.PurchaseId is null ? "" : "barPurchases", ["sourceId"] = input.PurchaseId?.ToString() ?? "",
+            ["month"] = input.ReferenceMonth ?? input.ExpenseDate.ToString("yyyy-MM"), ["notes"] = input.Notes,
+            ["documentReference"] = input.DocumentReference, ["paymentMethod"] = input.PaymentMethod,
+            ["paymentAccountReference"] = input.AccountReference, ["allocationScope"] = input.AllocationScope,
+            ["businessUnitId"] = input.BusinessUnitId, ["version"] = 1, ["expense"] = JsonSerializer.SerializeToNode(metadata, ExpenseRules.Json)
+        };
+    }
     public async Task<ExpenseDetail> Create(Guid id, ExpenseInput input, CancellationToken ct)
     {
         if (id == Guid.Empty) throw new ExpenseRuleException("Informe a chave da despesa.");
@@ -192,19 +209,7 @@ public sealed class ExpensesService(LongBeachDbContext db, IAuditContext audit, 
                 throw new ExpenseRuleException("Já existe um lançamento para esta pessoa e referência. Abra o registro existente.", true);
         }
         var paid = input.PaidBy == "Company" ? input.Amount : 0m;
-        var metadata = new ExpenseMetadata(1, input.Kind, input.Category, beneficiary, input.ExpenseDate, input.DueDate, input.PaidBy,
-            input.PartnerId, partnerName, input.TeamMemberId, input.TeamBasis, input.ReferenceMonth, input.WorkDate, input.Shift, reference, input.PurchaseId, paid, fingerprint);
-        var payload = new JsonObject
-        {
-            ["id"] = id.ToString(), ["name"] = input.Description, ["direction"] = "Pagar", ["amount"] = input.Amount,
-            ["dueDate"] = (input.DueDate ?? input.ExpenseDate).ToString("yyyy-MM-dd"), ["paidDate"] = input.PaidDate?.ToString("yyyy-MM-dd") ?? "",
-            ["status"] = paid == input.Amount ? "Pago" : "Pendente", ["origin"] = input.Origin,
-            ["sourceKind"] = input.PurchaseId is null ? "" : "barPurchases", ["sourceId"] = input.PurchaseId?.ToString() ?? "",
-            ["month"] = input.ReferenceMonth ?? input.ExpenseDate.ToString("yyyy-MM"), ["notes"] = input.Notes,
-            ["documentReference"] = input.DocumentReference, ["paymentMethod"] = input.PaymentMethod,
-            ["paymentAccountReference"] = input.AccountReference, ["allocationScope"] = input.AllocationScope,
-            ["businessUnitId"] = input.BusinessUnitId, ["version"] = 1, ["expense"] = JsonSerializer.SerializeToNode(metadata, ExpenseRules.Json)
-        };
+        var payload = Payload(id, input, partnerName, beneficiary, reference, paid, fingerprint);
         var record = new OperationalRecord(id, "financeEntries", input.Description, payload.ToJsonString()); db.Add(record);
         if (paid > 0m) AddPayment(id, new(Guid.NewGuid(), paid, input.PaidDate!.Value, 0, input.PaymentMethod, input.AccountReference));
         Audit("ExpenseCreated", id, new { input.Amount, input.PaidBy, input.Kind, input.PartnerId, input.TeamMemberId, input.ReferenceMonth, input.WorkDate, input.PurchaseId, input.DueDate, PaidAmount = paid });
