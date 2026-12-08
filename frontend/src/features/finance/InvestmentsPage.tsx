@@ -10,6 +10,7 @@ import { ExpenseDetailPanel } from './ExpenseDetail'
 import { expenseApi, expenseMoney, parseExpenseMoney, type ExpenseDetail, type ExpensePartner, type ExpenseRow } from './expenses'
 import { investmentApi, investmentCategories, partnerTotals, saveRecord, type Investment, type InvestmentFormValues as FormValues, type InvestmentKind as Kind } from './investments'
 import { InvestmentImport } from './InvestmentImport'
+import { PartnerShares } from './PartnerShares'
 import './expenses.css'
 import './finance-clean.css'
 
@@ -47,9 +48,8 @@ export function InvestmentsPage() {
     {query.isPending && <p role="status">Carregando investimentos…</p>}
     {query.isError && <p className="expenses-error" role="alert">Não foi possível carregar os investimentos. <button type="button" className="expenses-retry" onClick={() => void query.refetch()}>Tentar novamente</button></p>}
     {data && <>
-      <section className="expenses-summary" aria-label="Total por sócio">{totals.length ? totals.map((total, index) => <article key={`${total.name}-${index}`}>
-        <span>{total.name}</span><strong>{expenseMoney(total.invested)}</strong><small>investido</small><small>{total.pending > 0 ? `${expenseMoney(total.pending)} a devolver` : 'Nada a devolver'}{total.returned > 0 && ` · ${expenseMoney(total.returned)} já devolvido`}</small>
-      </article>) : <article><span>Total investido</span><strong>{expenseMoney(0)}</strong><small>Nenhum investimento registrado</small></article>}</section>
+      <section className="investments-summary" aria-label="Total por sócio">{totals.length ? <PartnerShares totals={totals} />
+        : <div className="expenses-summary"><article><span>Total investido</span><strong>{expenseMoney(0)}</strong><small>Nenhum investimento registrado</small></article></div>}</section>
       <div className="expenses-toolbar">
         {totals.length > 1 && <select aria-label="Filtrar por sócio" className="expenses-filter" value={partner} onChange={event => navigate({ socio: event.target.value || null }, true)}><option value="">Todos os sócios</option>{totals.map(total => <option key={total.name} value={total.name}>{total.name}</option>)}</select>}
         <select aria-label="Filtrar por tipo" className="expenses-filter" value={type} onChange={event => navigate({ tipo: event.target.value || null }, true)}><option value="">Todos os tipos</option><option value="investment">Investimento</option><option value="refund">A devolver e devolvidos</option></select>

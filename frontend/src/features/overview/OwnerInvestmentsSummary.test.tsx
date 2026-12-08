@@ -14,10 +14,12 @@ function mount(user = owner, status = 200) {
 }
 afterEach(() => vi.restoreAllMocks())
 
-it('mostra o investido por sócio e o total que a arena deve', async () => {
+it('mostra o total, a participação de cada sócio e o que a arena deve', async () => {
   mount(); const section = screen.getByRole('region', { name: 'Investimentos dos sócios' })
-  expect(await within(section).findByRole('link', { name: /Sócio A/ })).toHaveTextContent('R$ 1.000,00Investido · R$ 600,00 a receber da arena')
-  expect(within(section).getByRole('link', { name: /Sócio B/ })).toHaveTextContent('R$ 5.000,00Investido')
+  expect(await within(section).findByRole('link', { name: /Sócio A/ })).toHaveTextContent('R$ 1.000,0016,7% do total investidoR$ 600,00 a devolver')
+  expect(within(section).getByRole('link', { name: /Sócio B/ })).toHaveTextContent('R$ 5.000,0083,3% do total investidoNada a devolver')
+  expect(within(section).getAllByRole('link', { name: /Sócio [AB]/ }).map(link => link.textContent?.slice(0, 7))).toEqual(['Sócio B', 'Sócio A'])
+  expect(section).toHaveTextContent('Total investido pelos sóciosR$ 6.000,00')
   expect(within(section).getByRole('link', { name: /tem a devolver/ })).toHaveTextContent('R$ 600,00')
 })
 it('avisa a falha sem mostrar zero', async () => {
