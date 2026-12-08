@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent } from 'react'
-import { EditorPanel } from '../../components/managementUi'
+import { EditorPanel, useUnsavedChanges } from '../../components/managementUi'
 import { displayDate, today } from '../../pages/arenaUi'
 import { expenseApi, expenseMoney, type ExpenseRow } from './expenses'
 import { parseImport, saveRecord, type ImportRow, type InvestmentOverview } from './investments'
@@ -18,7 +18,7 @@ const sum = (rows: ImportRow[]) => rows.reduce((total, row) => total + Math.roun
 /** Nothing is saved before the review. Records with the same date and value start unchecked. */
 export function InvestmentImport({ overview, onClose, onDone }: { overview: InvestmentOverview; onClose: () => void; onDone: (message: string) => void }) {
   const [rows, setRows] = useState<Checked[]>([]); const [selected, setSelected] = useState(new Set<string>())
-  const [partnerId, setPartnerId] = useState(''); const [busy, setBusy] = useState(false); const [progress, setProgress] = useState(0); const [error, setError] = useState('')
+  const guard = useUnsavedChanges(); const [partnerId, setPartnerId] = useState(''); const [busy, setBusy] = useState(false); const [progress, setProgress] = useState(0); const [error, setError] = useState('')
   const chosen = rows.filter(row => selected.has(row.id)); const saved = rows.filter(row => row.state === 'saved').length
   async function read(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]; if (!file) return
@@ -38,7 +38,7 @@ export function InvestmentImport({ overview, onClose, onDone }: { overview: Inve
     setBusy(true); setError(''); setProgress(0); let count = 0
     try {
       for (const row of chosen) { await saveRecord(row.id, row.kind, { description: row.description, category: row.category, amount: row.amount, date: row.date, partnerId, notes: row.notes || undefined }); setProgress(++count) }
-      onDone(`${count} lançamentos importados.`)
+      guard.markSaved(); onDone(`${count} lançamentos importados.`)
     } catch (cause) { setError(`${count} de ${chosen.length} lançamentos salvos. ${cause instanceof Error ? cause.message : ''} Tente novamente: os já salvos não serão repetidos.`) }
     finally { setBusy(false) }
   }
