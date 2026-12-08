@@ -46,8 +46,9 @@ it('separa o investido do que a arena deve, sem contar cancelados', () => {
 it('mostra totais por sócio e só oferece devolução do que é a devolver', async () => {
   mockRequests(); mount()
   const summary = await screen.findByRole('region', { name: 'Total por sócio' })
-  expect(summary).toHaveTextContent('Sócio AR$ 1.000,00investidoR$ 600,00 a devolver · R$ 50,00 já devolvido')
-  expect(summary).toHaveTextContent('Sócio BR$ 5.000,00investidoNada a devolver')
+  expect(summary).toHaveTextContent('Total investido pelos sóciosR$ 6.000,00A arena tem a devolverR$ 600,00')
+  expect(within(summary).getByRole('link', { name: /Sócio A/ })).toHaveTextContent('R$ 1.000,0016,7% do total investidoR$ 600,00 a devolver · R$ 50,00 já devolvido')
+  expect(within(summary).getByRole('link', { name: /Sócio B/ })).toHaveTextContent('R$ 5.000,0083,3% do total investidoNada a devolver')
   const table = screen.getByRole('table', { name: 'Investimentos dos sócios' })
   expect(within(table).getAllByRole('button', { name: /^Marcar devolvido/ })).toHaveLength(1)
   expect(within(table).getByRole('button', { name: 'Marcar devolvido Carnes teste' })).toBeVisible()
