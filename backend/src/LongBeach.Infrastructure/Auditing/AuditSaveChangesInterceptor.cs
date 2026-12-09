@@ -124,6 +124,10 @@ public sealed class AuditSaveChangesInterceptor(
                 {
                     Before = entry.State == EntityState.Added ? null : Classification(entry.Property(nameof(OperationalRecord.Payload)).OriginalValue as string),
                     After = Classification(record.Payload)
+                }, Values = new
+                {
+                    Before = entry.State == EntityState.Added ? null : FinancialValues(entry.Property(nameof(OperationalRecord.Payload)).OriginalValue as string),
+                    After = FinancialValues(record.Payload)
                 }, Data = "[OMITTED: may contain personal data]" };
             return new { record.Kind, Data = "[OMITTED: may contain personal data]" };
         }
@@ -166,6 +170,40 @@ public sealed class AuditSaveChangesInterceptor(
             BusinessUnitId = Read("businessUnitId", "bar", "quadra"),
             ReceiptSource = Read("receiptSource", "PagBankTerminal", "PagVendas", "CourtPix"),
             ReceivingAccount = Read("receivingAccount", "PagBank", "C6")
+        };
+    }
+
+    /// <summary>
+    /// Valor, estado e datas do lançamento, antes e depois, para reconstruir quem mudou o dinheiro.
+    /// Só campos enumerados e validados entram; nome, observações e demais textos continuam omitidos.
+    /// </summary>
+    private static object? FinancialValues(string? payload)
+    {
+        if (payload is null) return null;
+        using var doc = JsonDocument.Parse(payload);
+        var root = doc.RootElement;
+        string? Allowed(string key, params string[] allowed) => root.TryGetProperty(key, out var value)
+            && value.ValueKind == JsonValueKind.String && allowed.Contains(value.GetString()) ? value.GetString() : null;
+        string? Date(string key) => root.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String
+            && DateOnly.TryParseExact(value.GetString(), "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var date)
+            ? date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) : null;
+        string? Month(string key) => root.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String
+            && DateOnly.TryParseExact(value.GetString() + "-01", "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out _)
+            ? value.GetString() : null;
+        string? SourceId() => root.TryGetProperty("sourceId", out var value) && value.ValueKind == JsonValueKind.String
+            && Guid.TryParse(value.GetString(), out var id) ? id.ToString() : null;
+        decimal? Amount() => root.TryGetProperty("amount", out var value) && value.ValueKind == JsonValueKind.Number
+            && value.TryGetDecimal(out var amount) ? amount : null;
+        return new
+        {
+            Direction = Allowed("direction", "Receber", "Pagar"),
+            Amount = Amount(),
+            DueDate = Date("dueDate"),
+            Status = Allowed("status", "Pendente", "Pago", "Cancelado"),
+            PaidDate = Date("paidDate"),
+            SourceKind = Allowed("sourceKind", "enrollments", "reservations", "projects", "maintenance", "rentalMonths", "barPurchases"),
+            SourceId = SourceId(),
+            Month = Month("month")
         };
     }
 

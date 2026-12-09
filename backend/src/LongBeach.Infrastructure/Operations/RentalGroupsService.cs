@@ -13,7 +13,7 @@ namespace LongBeach.Infrastructure.Operations;
 
 public sealed class RentalGroupsService(LongBeachDbContext db, TimeProvider time) : IRentalGroups
 {
-    private DateOnly Today => DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime.AddHours(-3));
+    private DateOnly Today => LongBeach.Application.Operations.ArenaClock.Today(time);
     private static JsonElement Parse(string json) => JsonSerializer.Deserialize<JsonElement>(json);
     private static Dictionary<string, JsonElement[]> Snapshot(IEnumerable<OperationalRecord> rows) => rows.GroupBy(r => r.Kind).ToDictionary(g => g.Key, g => g.Select(r => Parse(r.Payload)).ToArray());
     private static JsonElement Group(Guid id, IEnumerable<OperationalRecord> rows) => Parse(rows.SingleOrDefault(r => r.Kind == "rentalGroups" && r.Id == id)?.Payload ?? throw new RentalRuleException("Grupo mensalista não encontrado."));

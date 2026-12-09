@@ -158,9 +158,9 @@ public static class OperationalEndpoints
             if (!publicDemo)
                 await CustomerOperationalRecords.PrepareWriteAsync(customers, kind, id, incoming, record?.Payload, ct,
                     allowReassignment: ProfileAccess.IsManagement(http.User.FindAll(ClaimTypes.Role).Select(x => x.Value)) && http.User.HasClaim("permission", SystemPermissions.CustomersMerge));
-            if (kind == "classes") ClassScheduleDefaults.Prepare(incoming, record?.Payload, DateOnly.FromDateTime(DateTime.UtcNow.AddHours(-3)));
+            if (kind == "classes") ClassScheduleDefaults.Prepare(incoming, record?.Payload, ArenaClock.Today(TimeProvider.System));
             body = JsonSerializer.SerializeToElement(incoming);
-            var error = OperationalValidation.Validate(kind, id, body, snapshot, DateOnly.FromDateTime(DateTime.UtcNow.AddHours(-3)));
+            var error = OperationalValidation.Validate(kind, id, body, snapshot, ArenaClock.Today(TimeProvider.System));
             if (error is not null) return Results.BadRequest(new { message = error });
             // All courts operate daily. Preserve legacy records until an authorized edit,
             // then store the compatibility field consistently, after validating its shape.
@@ -243,7 +243,7 @@ public static class OperationalEndpoints
         var snapshot = records.GroupBy(row => row.Kind).ToDictionary(grouping => grouping.Key,
             grouping => grouping.Select(row => ParsePayload(row.Payload)).ToArray());
         var reservations = snapshot.GetValueOrDefault(kind, []).ToList();
-        var today = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(-3));
+        var today = ArenaClock.Today(TimeProvider.System);
         Guid? recurringCustomerId = input.CustomerId;
         foreach (var occurrence in expanded)
         {
@@ -280,9 +280,7 @@ public static class OperationalEndpoints
         return http.User.HasClaim("permission", write ? permission.Write : permission.Read);
     }
     private static bool CanFinance(HttpContext http, bool write, bool publicDemo, string kind) =>
-        (publicDemo && OperationalValidation.LegacyKinds.Contains(kind)) ||
-        (!http.User.HasClaim("staff_managed", "true") || http.User.HasClaim("staff_menu", "finance") && (!write || http.User.HasClaim("staff_action", "finance.operate"))) &&
-        http.User.HasClaim("permission", SystemPermissions.FinanceRead) && (!write || http.User.HasClaim("permission", SystemPermissions.FinanceWrite));
+        (publicDemo && OperationalValidation.LegacyKinds.Contains(kind)) || FinanceClaims.Allows(http.User, write);
     private static string VisiblePayload(string json, string kind, HttpContext http, bool publicDemo) =>
         OperationalRecordAccess.VisiblePayload(json, kind, CanFinance(http, false, publicDemo, kind));
     private static string StaffDependencyPayload(string json, string kind, HttpContext http)

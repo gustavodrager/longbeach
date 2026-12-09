@@ -22,12 +22,12 @@ Os números de arquivo e linha vêm de um levantamento de leitura feito em 09/12
 
 | # | Pré-requisito | Por quê |
 |---|---|---|
-| P1 | A auditoria de `financeEntries` passa a registrar valor, status, `paidDate` e ator, antes e depois (`AuditSaveChangesInterceptor.cs:120-128,157-169`). | Hoje só a classificação é registrada. Marcar como pago sem rastro de valor viola o AGENTS.md. |
-| P2 | `ClientPortalService.Decide` não grava `Amount` de reserva sem permissão financeira (`ClientPortalService.cs:323`, via `Apply`). | Esse valor pré-preenche o recebível; hoje o atendente o altera sem `finance:write`. |
-| P3 | Substituto do `BillingWriteGuard` (`OperationalEndpoints.cs:132`): lançamento com recebimento registrado não tem valor, status nem data alterados pelo PUT genérico. | O guard sai com o Billing e nada o substitui. |
-| P4 | Fuso único America/Sao_Paulo no PUT de operações, no mensalista e no portal (hoje `AddHours(-3)` fixo). | Evitar divergência de competência e de "vencido". |
-| P5 | Cada endpoint novo registrado no `StaffScopeMiddleware.cs` e em `staffScope.ts`. | Senão a equipe gerenciada fica bloqueada. |
-| P6 | Leitura de `financeEntries` com filtro e paginação para as telas T3 e T4. | O GET atual devolve todos os registros e o cliente recarrega a cada 30 s. |
+| P1 | A auditoria de `financeEntries` passa a registrar valor, status, `paidDate` e ator, antes e depois (`AuditSaveChangesInterceptor.cs:120-128,157-169`). **Entregue** (PR dos pré-requisitos, 09/12/2026). | Hoje só a classificação é registrada. Marcar como pago sem rastro de valor viola o AGENTS.md. |
+| P2 | `ClientPortalService.Decide` não grava `Amount` de reserva sem permissão financeira (`ClientPortalService.cs:323`, via `Apply`). **Entregue** (mesmo PR): sem `finance:write`, o valor combinado não muda e a remarcação preserva o valor da reserva. | Esse valor pré-preenche o recebível; hoje o atendente o altera sem `finance:write`. |
+| P3 | Substituto do `BillingWriteGuard` (`OperationalEndpoints.cs:132`): lançamento com recebimento registrado não tem valor, status nem data alterados pelo PUT genérico. **Vai com a T1**, porque depende do diário `entryReceipts`. | O guard sai com o Billing e nada o substitui. |
+| P4 | Fuso único America/Sao_Paulo no PUT de operações, no mensalista e no portal (hoje `AddHours(-3)` fixo). **Entregue** em `ArenaClock` (mesmo PR) para o PUT, o mensalista, o portal (data de hoje), o controle mensal e a importação. Restam, sem efeito prático por não haver horário de verão: horário do dia e meia-noite em `ClientPortalService` (linhas 137 e 181), `TeachingService`, `BarStockService`, `SefazDfeCollector` e `SefazDfeRules`; `FinancialHistoryService`, `PagBankEdiWorker` e `BillingService.Subscriptions` saem na remoção. | Evitar divergência de competência e de "vencido". |
+| P5 | Cada endpoint novo registrado no `StaffScopeMiddleware.cs` e em `staffScope.ts`. **Vai com cada tela** (T1 e T3), porque só existe quando o endpoint existe. | Senão a equipe gerenciada fica bloqueada. |
+| P6 | Leitura de `financeEntries` com filtro e paginação para as telas T3 e T4. **Vai com a T3**, junto do endpoint `GET /api/v1/receivables`. | O GET atual devolve todos os registros e o cliente recarrega a cada 30 s. |
 
 ## T1 — Registrar recebimento
 
@@ -142,7 +142,7 @@ Os números de arquivo e linha vêm de um levantamento de leitura feito em 09/12
 
 ## Ordem sugerida
 
-1. P1 a P6 (pré-requisitos), em um PR próprio e pequeno.
+1. P1, P2 e P4 (pré-requisitos), em um PR próprio e pequeno. P3, P5 e P6 acompanham T1 e T3, que são o objeto deles.
 2. T1, porque T3 e T4 dependem da ação de registrar recebimento.
 3. T3, que substitui o painel administrativo do Billing.
 4. T2, antes do corte do Billing, junto com a cópia dos vínculos para `portalLinks`.

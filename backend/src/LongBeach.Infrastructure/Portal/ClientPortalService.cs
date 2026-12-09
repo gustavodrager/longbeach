@@ -22,7 +22,7 @@ namespace LongBeach.Infrastructure.Portal;
 public sealed class ClientPortalService(LongBeachDbContext db, TimeProvider time, IConfiguration config) : IClientPortal
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-    private DateOnly Today => DateOnly.FromDateTime(time.GetUtcNow().ToOffset(TimeSpan.FromHours(-3)).DateTime);
+    private DateOnly Today => LongBeach.Application.Operations.ArenaClock.Today(time);
     private static JsonObject Data(OperationalRecord r) => JsonNode.Parse(r.Payload)!.AsObject();
     private static string Text(JsonObject p, string k) => p[k]?.ToString() ?? "";
     private static Guid Id(JsonObject p, string k) => Guid.TryParse(Text(p,k),out var id) ? id : Guid.Empty;
@@ -248,11 +248,14 @@ public sealed class ClientPortalService(LongBeachDbContext db, TimeProvider time
         Save(records,Guid.NewGuid(),"portalIntents","Identidade da solicitação",new {operationId=input.OperationId,userId=user,fingerprint=Fingerprint(input),originalFingerprint});
         Save(records,request.Id,"portalRequests","Solicitação do cliente",request);await db.SaveChangesAsync(ct);await tx.CommitAsync(ct);return request;
     }
-    public async Task<PortalRequest> Decide(Guid id,RequestDecision input,CancellationToken ct)
+    public async Task<PortalRequest> Decide(Guid id,RequestDecision input,bool canSetAmount,CancellationToken ct)
     {
         await using var tx=await db.Database.BeginTransactionAsync(ct);await Lock(ct);var rows=await db.OperationalRecords.ToListAsync(ct);
         var row=rows.SingleOrDefault(r=>r.Kind=="portalRequests"&&r.Id==id);Require(row is not null,"Solicitação não encontrada.");var request=ReadRequest(row!);
         Require(request.Version==input.Version,"Esta solicitação mudou. Atualize antes de responder.");
+        // O valor combinado vira o recebível da reserva: só quem tem permissão financeira o define ou altera.
+        if(!canSetAmount&&input.Amount is not null&&input.Amount!=(request.Amount??0))
+            throw new BarTabAccessException(BarTabAccessFailure.Forbidden,"Sua conta pode responder solicitações. Peça à gestão para definir ou alterar valores.");
         Require((request.History?.Count??0)<50,"Esta solicitação já possui muitas alterações. Conclua o atendimento com a equipe.");
         Require(request.Status is "Sent" or "Reviewing" or "Alternative","Solicitação já concluída.");
         Require(request.Status!="Alternative"||input.Action is "Alternative" or "Declined","A alternativa precisa ser aceita pelo cliente.");
@@ -265,7 +268,7 @@ public sealed class ClientPortalService(LongBeachDbContext db, TimeProvider time
         if(input.Action=="Confirmed")
         {
             if(request.Kind is "Trial" or "Reservation" or "Reschedule")Require(next.Date==request.Date&&next.StartTime==request.StartTime&&next.EndTime==request.EndTime,"Envie uma alternativa para o cliente aceitar a mudança de horário.");
-            next=await Apply(rows,next,ct);
+            next=await Apply(rows,next,canSetAmount,ct);
         }
         next=WithHistory(request,next);
         Save(rows,id,"portalRequests",row!.Name,next);await db.SaveChangesAsync(ct);await tx.CommitAsync(ct);return next;
@@ -277,11 +280,11 @@ public sealed class ClientPortalService(LongBeachDbContext db, TimeProvider time
         if(request is null||request.UserId!=user)throw new BarTabAccessException(BarTabAccessFailure.Forbidden,"Solicitação não disponível.");
         if(request.Status=="Confirmed"&&request.Version==input.Version+1)return request;
         Require(request.Status=="Alternative"&&request.Version==input.Version,"Esta proposta mudou. Confira a resposta mais recente.");
-        var next=await Apply(rows,request with {Status="Confirmed",Version=request.Version+1,UpdatedAtUtc=time.GetUtcNow()},ct);
+        var next=await Apply(rows,request with {Status="Confirmed",Version=request.Version+1,UpdatedAtUtc=time.GetUtcNow()},true,ct);
         next=WithHistory(request,next);
         Save(rows,id,"portalRequests",row!.Name,next);await db.SaveChangesAsync(ct);await tx.CommitAsync(ct);return next;
     }
-    private async Task<PortalRequest> Apply(List<OperationalRecord> rows,PortalRequest request,CancellationToken ct)
+    private async Task<PortalRequest> Apply(List<OperationalRecord> rows,PortalRequest request,bool canSetAmount,CancellationToken ct)
     {
         if(request.Kind=="Help")return request;
         PortalAppointment? original=null;
@@ -313,6 +316,8 @@ public sealed class ClientPortalService(LongBeachDbContext db, TimeProvider time
         var old=rows.SingleOrDefault(r=>r.Id==id);var p=old is null?new JsonObject():Data(old);
         if(old is not null)
         {
+            // Sem permissão financeira o valor não é informado por quem responde: a remarcação mantém o da reserva.
+            if(!canSetAmount)request=request with {Amount=p["amount"]?.GetValue<decimal>()??0};
             Require(p["amount"]?.GetValue<decimal>()==request.Amount,"A remarcação preserva o valor original. Trate ajustes pelo financeiro.");
             Require(Id(p,"rentalGroupId")==Guid.Empty||Text(p,"date")[..7]==request.Date[..7],"A remarcação do mensalista deve permanecer no mesmo mês.");
         }
