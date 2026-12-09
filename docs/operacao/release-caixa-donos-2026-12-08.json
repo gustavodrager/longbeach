@@ -1,0 +1,62 @@
+{
+  "published_date_sao_paulo": "2026-12-08",
+  "status": "published-and-verified",
+  "source_commit": "37880fc43ab840ccc3188eef2bdcaba121680df4",
+  "pr": [
+    129
+  ],
+  "authorization": "Owner asked for the rule change and confirmed in chat the Production release of this commit, its approval, the publication and the receipt merge",
+  "ci_run": 48195207533,
+  "workflow_run": 48196504082,
+  "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/48196504082",
+  "workflow_conclusion": "success",
+  "scope": "Owners can record supply, withdrawal and expense in a Bar cash session opened by someone else; everyone else stays restricted to their own session. Open, close and reopen unchanged. No migration, schema stays 39; WhatsApp image not promoted",
+  "google_project": "parsero-prod-20261022",
+  "vm": "longbeach-economy",
+  "zone": "southamerica-east1-a",
+  "previous_api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:9a80569ec706e8928e20c532510250fa9c23134ddf2db39fa38b260162ea9183",
+  "api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:d65e47eb8d342976a39efc429e35685b2aaa55cd52f9d50358278905154e72b8",
+  "api_digest": "sha256:d65e47eb8d342976a39efc429e35685b2aaa55cd52f9d50358278905154e72b8",
+  "web_image_digest": "sha256:1a04cd34ecbf9ab7e758041eb67e1d4c390cf79069a6c80c5cfc8f651bd0067c",
+  "schema_migration_count": 39,
+  "migrations_applied": 0,
+  "bootstrap_updated": false,
+  "preflight_updated": false,
+  "method": "Only runtime.env API_IMAGE changed; the API container was recreated while postgres, caddy and the WhatsApp bridge kept running. The previous image (4a3514d) is compatible with schema 39 and was kept on the VM",
+  "api_recreated_at": "2026-12-08T21:33:19-03:00",
+  "post_check": {
+    "api_error_log_lines": 0,
+    "api_restart_count": 0,
+    "all_containers_healthy": true,
+    "preflight": "ready",
+    "failed_units": 0,
+    "temporary_registry_auth_left": 0,
+    "sefaz_configured": true
+  },
+  "firebase": {
+    "file_map_sha256": "70e6bf3070a1ffb35acffd5731e251570201309f17b6d94b89afc8ac6a9891f2",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1796776475357000",
+    "run": 48196504082,
+    "source": "37880fc43ab840ccc3188eef2bdcaba121680df4",
+    "version": "sites/parsero-prod-20261022/versions/182688eb11a1d2b8"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/449a789d950cf730",
+  "rollback": {
+    "possible": true,
+    "note": "Same schema 39: restore the previous API image (rollback phase) and republish the previous Firebase Hosting version. Recorded cash movements remain"
+  },
+  "verification": {
+    "source": "37880fc43ab840ccc3188eef2bdcaba121680df4",
+    "public_files_verified": 117,
+    "api_readiness": 200,
+    "anonymous_classes": 401,
+    "anonymous_shopping_list": 401,
+    "anonymous_shopping_add": 401,
+    "anonymous_received_invoices": 401,
+    "anonymous_partner_investments": 401,
+    "business_writes": "One cash withdrawal requested by the owner, recorded through the screen after publication",
+    "authenticated_ui_verified": true,
+    "authenticated_ui_scope": "Owner session saw the movement actions on a session opened by another user and the resulting balance"
+  },
+  "evidence_relative_to_checkout": "../evidencias/publicacao-caixa-donos-2026-12-08"
+}
