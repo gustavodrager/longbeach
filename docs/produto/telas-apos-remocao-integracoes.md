@@ -1,6 +1,6 @@
 # Especificação das telas depois da remoção das integrações
 
-Data: 09/12/2026. Origem: decisão 4 do [ADR-029](../adr/ADR-029-remocao-integracoes-bancarias-e-mensageria.md). Status: **aprovada pelo proprietário em 09/12/2026, exceto a D5** (texto de orientação de pagamento do portal), que continua pendente. Nenhuma tela foi implementada.
+Data: 09/12/2026. Origem: decisão 4 do [ADR-029](../adr/ADR-029-remocao-integracoes-bancarias-e-mensageria.md). Status: **aprovada pelo proprietário em 09/12/2026** (decisões D1 a D7 registradas ao final). Nenhuma tela foi implementada.
 
 Os números de arquivo e linha vêm de um levantamento de leitura feito em 09/12/2026 e devem ser reconfirmados na implementação. Onde a especificação escolhe um caminho, a escolha vem marcada como *recomendação* e depende de uma das decisões da seção final.
 
@@ -69,7 +69,7 @@ Os números de arquivo e linha vêm de um levantamento de leitura feito em 09/12
 
 **Comportamento.**
 1. Lista **A pagar** (Pendente) e **Histórico** (Pago, Cancelado) com descrição, competência, vencimento e valor. Os filtros e `competenceLabel` de `billing/paymentOverview.ts` são reaproveitados.
-2. Mostra um texto fixo de orientação ("pague na recepção ou combine com a Long Beach"), definido em D5. Sem QR, sem copia-e-cola, sem cartão.
+2. Mostra um texto fixo de orientação, definido em D5: "Para pagar, procure a recepção da Long Beach ou combine o pagamento com a equipe. Aceitamos dinheiro, Pix e cartão." Sem QR, sem copia-e-cola, sem cartão online. O texto fica em um único lugar do código para ser ajustado sem mexer na tela.
 3. Comandas abertas do bar continuam acessíveis na aba do bar, pelo vínculo `BillingAccount` Kind=Bar mantido pela decisão 1.
 
 **Quem aparece (recomendação, D4).** A mesma visibilidade de hoje: só o que o gestor vinculou ao cliente (`portalLinks`, responsável autorizado, vínculo da comanda). Não derivar de tudo o que o cliente aparece como pagador.
@@ -158,7 +158,7 @@ Cada item é um PR com testes de regra, autorização, auditoria e do fluxo prin
 | D2 | O atendente pode registrar recebimento? | Sim, com uma permissão própria (`finance:receive`) que não mostra despesas nem o restante do financeiro. Hoje só o Gestor tem `finance:*`. **Decidido em 09/12/2026: sim.** |
 | D3 | Formas de pagamento da Quadra | Dinheiro, Pix, Cartão de débito, Cartão de crédito, Transferência, Outro. **Decidido em 09/12/2026: aprovado.** |
 | D4 | O que o cliente vê no portal | Só o que foi vinculado a ele, como hoje. **Decidido em 09/12/2026: sim.** |
-| D5 | Texto de orientação de pagamento no portal | A definir por você (um parágrafo curto). **Pendente.** |
+| D5 | Texto de orientação de pagamento no portal | A definir por você (um parágrafo curto). **Decidido em 09/12/2026:** "Para pagar, procure a recepção da Long Beach ou combine o pagamento com a equipe. Aceitamos dinheiro, Pix e cartão." Pode ser ajustado depois. |
 | D6 | Tolerância de data na conferência | Valor exato e até 3 dias de diferença. **Decidido em 09/12/2026: aprovado.** |
 | D7 | Quem é o pagador do mensalista | O organizador do grupo, até haver um campo próprio. **Decidido em 09/12/2026: aprovado.** |
 
