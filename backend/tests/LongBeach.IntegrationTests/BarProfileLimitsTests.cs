@@ -52,8 +52,33 @@ public sealed class BarProfileLimitsTests
         Assert.Equal(row, await client.GetFromJsonAsync<CashHistoryRow>(path));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Only_an_owner_is_allowed_to_move_a_cash_session_opened_by_someone_else(bool owner)
+    {
+        var manager = TestSessionUsers.Register(Guid.NewGuid(), "Manager");
+        var cash = new Cash(new CashHistoryRow(Guid.NewGuid(), Guid.NewGuid(), "Operador", "Bar", "Terminal", "Open", 0, 100, DateTimeOffset.UtcNow));
+        await using var factory = new LongBeachWebApplicationFactory().WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+        {
+            services.AddSingleton<IBarCash>(cash);
+            services.PostConfigure<LongBeach.Application.Staff.StaffAccessOptions>(options => options.OwnerUserIds = owner ? [manager.Id] : []);
+        }));
+        using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", ProfileAuthorizationTests.Token(manager.Id, ["Manager"], registerUser: false));
+        foreach (var action in new[] { "supply", "withdraw", "expense" })
+            await client.PostAsJsonAsync($"/api/v1/bar/cash/sessions/{Guid.NewGuid()}/{action}", new CashMovementInput(1, "Teste", Guid.NewGuid()));
+        Assert.Equal([owner, owner, owner], cash.OwnerMoves);
+    }
+
     private sealed class Cash(CashHistoryRow row) : IBarCash
     {
+        public List<bool> OwnerMoves { get; } = [];
+        public Task<CashSession> Move(Guid id, CashMovementInput input, string kind, Guid actor, bool owner, CancellationToken ct)
+        {
+            OwnerMoves.Add(owner);
+            return Task.FromResult(new CashSession(Guid.NewGuid(), Guid.NewGuid(), row.OpenedBy, "Teste", 0));
+        }
         public Task<CashHistoryRow?> Current(CancellationToken ct) => Task.FromResult<CashHistoryRow?>(row);
         public Task<CashHistoryPage> History(string? search, string? state, int page, CancellationToken ct) => throw new NotSupportedException();
         public Task<CashDetails> Details(Guid id, CancellationToken ct) => throw new NotSupportedException();

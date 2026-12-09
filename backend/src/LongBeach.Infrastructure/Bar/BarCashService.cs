@@ -57,13 +57,14 @@ public sealed class BarCashService(LongBeachDbContext db) : IBarCash
         }, ct);
         return await Session(id, ct);
     }
-    public async Task<CashSession> Move(Guid id, CashMovementInput input, string kind, Guid actor, CancellationToken ct)
+    public Task<CashSession> Move(Guid id, CashMovementInput input, string kind, Guid actor, CancellationToken ct) => Move(id, input, kind, actor, false, ct);
+    public async Task<CashSession> Move(Guid id, CashMovementInput input, string kind, Guid actor, bool owner, CancellationToken ct)
     {
         var result = await Operation(input.OperationId, new { action = "cashMove", id, input, kind, actor }, async () =>
         {
             BarRules.Money(input.Amount); if (input.Amount == 0 || kind is not ("Supply" or "Withdraw" or "Expense")) throw new BarRuleException("Valor e tipo de movimentação obrigatórios.");
             var session = await LockedSession(id, ct);
-            if (session.OpenedBy != actor) throw new BarRuleException("Você só pode movimentar seu próprio caixa.");
+            if (session.OpenedBy != actor && !owner) throw new BarRuleException("Você só pode movimentar seu próprio caixa.");
             var previous = await db.Set<CashMovement>().SingleOrDefaultAsync(x => x.OriginId == input.OperationId && x.Kind == kind, ct);
             if (previous is not null) { if (previous.SessionId != id || previous.ActorId != actor || previous.Amount != (kind == "Supply" ? input.Amount : -input.Amount) || previous.Reason != input.Reason.Trim()) throw new BarRuleException("Chave reutilizada para outra movimentação."); return session.Id; }
             db.Add(new CashMovement(session, kind == "Supply" ? input.Amount : -input.Amount, kind, input.Reason, actor, input.OperationId));

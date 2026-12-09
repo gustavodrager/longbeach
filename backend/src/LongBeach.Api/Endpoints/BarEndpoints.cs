@@ -52,7 +52,7 @@ public static class BarEndpoints
         foreach (var action in new[] { ("supply", "Supply"), ("withdraw", "Withdraw"), ("expense", "Expense") })
         {
             var kind = action.Item2;
-            bar.MapPost($"/cash/sessions/{{id:guid}}/{action.Item1}", (Guid id, CashMovementInput i, HttpContext h, IBarCash s, CancellationToken ct) => s.Move(id,i,kind,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarCashOperate);
+            bar.MapPost($"/cash/sessions/{{id:guid}}/{action.Item1}", (Guid id, CashMovementInput i, HttpContext h, IBarCash s, CancellationToken ct) => s.Move(id,i,kind,Actor(h),Owner(h),ct)).RequireAuthorization(SystemPermissions.BarCashOperate);
         }
         bar.MapPost("/cash/sessions/{id:guid}/close", (Guid id, CloseCashInput i, HttpContext h, IBarCash s, CancellationToken ct) => s.Close(id,i,Actor(h),Has(h,SystemPermissions.BarSupervise),ct)).RequireAuthorization(SystemPermissions.BarCashOperate);
         bar.MapPost("/cash/sessions/{id:guid}/reopen", (Guid id, ApprovalInput i, HttpContext h, IBarCash s, CancellationToken ct) => s.Reopen(id,i.Reason,Actor(h),i.OperationId,ct)).RequireAuthorization(SystemPermissions.BarSupervise);
@@ -117,6 +117,8 @@ public static class BarEndpoints
     }
     private static Guid Actor(HttpContext h) => Guid.TryParse(h.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? h.User.FindFirstValue("sub"), out var id) ? id : throw new BarRuleException("Sessão sem operador válido.");
     private static bool Has(HttpContext h, string p) => h.User.HasClaim("permission",p);
+    // Rebuilt from the current account on every request, never trusted from the token alone.
+    private static bool Owner(HttpContext h) => h.User.HasClaim("can_manage_staff","true");
     private static bool Supervises(HttpContext h) => Has(h,SystemPermissions.BarSupervise) || !h.User.HasClaim("staff_managed", "true") && Has(h,SystemPermissions.BarFinanceRead);
     private static bool Costs(HttpContext h) => Has(h,SystemPermissions.BarFinanceRead) || Has(h,SystemPermissions.BarCatalogWrite);
 }
