@@ -22,11 +22,13 @@ A revisão #78 integrou a exclusão de turmas com histórico (`24ca888`). A revi
 | API pública | https://api.longbeach.quebranunca.com.br |
 | Frontend | Firebase Hosting, site `parsero-prod-20261022` |
 | Site público | https://longbeach.quebranunca.com.br |
-| Banco | PostgreSQL 18 na VM, schema 39 aplicado e conferido em 06/12 |
+| Banco | PostgreSQL 18 na VM, schema 40 aplicado e conferido em 09/12 |
 
 ## Publicação concluída
 
-**Mais recente (08/12/2026):** site no commit `6894b82047ede8d227d9717b49d27c7355b7e9e9` (PR #131, lista de compras no menu superior do Bar); somente o site foi publicado e a API segue em `37880fc` (schema 39). Release: https://github.com/gustavodrager/longbeach/actions/runs/48202884808 · Recibo: `release-menu-lista-compras-2026-12-08.json`. Os parágrafos abaixo são o histórico anterior.
+**Mais recente (09/12/2026):** API e site no commit `942e5e359f1ce81f56fe66e348bec5e1378a2976` (PR #133, clientes pendentes e importação de contatos), com a migration `20261209120000_CustomerLeadStatus` (schema 40). Release: https://github.com/gustavodrager/longbeach/actions/runs/48303688875 · Recibo: `release-clientes-pendentes-2026-12-09.json`. Os parágrafos abaixo são o histórico anterior.
+
+Antes, em 08/12/2026: site no commit `6894b82047ede8d227d9717b49d27c7355b7e9e9` (PR #131, lista de compras no menu superior do Bar); somente o site foi publicado e a API segue em `37880fc` (schema 39). Release: https://github.com/gustavodrager/longbeach/actions/runs/48202884808 · Recibo: `release-menu-lista-compras-2026-12-08.json`.
 
 Antes, em 08/12/2026: API e site no commit `37880fc43ab840ccc3188eef2bdcaba121680df4` (PR #129, donos movimentam o caixa do Bar aberto por outra pessoa), sem migration (schema 39). Release: https://github.com/gustavodrager/longbeach/actions/runs/48196504082 · Recibo: `release-caixa-donos-2026-12-08.json`.
 
