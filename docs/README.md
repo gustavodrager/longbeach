@@ -45,6 +45,7 @@ A organização em Gestor, Professor, Atendente e Cliente está no [ADR-019](adr
 
 - [`produto/backlog-fase-0.md`](produto/backlog-fase-0.md)
 - [`produto/criterios-de-pronto.md`](produto/criterios-de-pronto.md)
+- [`produto/telas-apos-remocao-integracoes.md`](produto/telas-apos-remocao-integracoes.md) — especificação das quatro telas novas (recebimento, portal, a receber, conferência de extrato)
 
 ## Operação
 
