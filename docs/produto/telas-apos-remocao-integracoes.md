@@ -1,6 +1,6 @@
 # Especificação das telas depois da remoção das integrações
 
-Data: 09/12/2026. Origem: decisão 4 do [ADR-029](../adr/ADR-029-remocao-integracoes-bancarias-e-mensageria.md). Status: **rascunho para aprovação do proprietário**. Nenhuma tela foi implementada.
+Data: 09/12/2026. Origem: decisão 4 do [ADR-029](../adr/ADR-029-remocao-integracoes-bancarias-e-mensageria.md). Status: **aprovada pelo proprietário em 09/12/2026, exceto a D5** (texto de orientação de pagamento do portal), que continua pendente. Nenhuma tela foi implementada.
 
 Os números de arquivo e linha vêm de um levantamento de leitura feito em 09/12/2026 e devem ser reconfirmados na implementação. Onde a especificação escolhe um caminho, a escolha vem marcada como *recomendação* e depende de uma das decisões da seção final.
 
@@ -154,12 +154,12 @@ Cada item é um PR com testes de regra, autorização, auditoria e do fluxo prin
 
 | # | Decisão | Recomendação |
 |---|---|---|
-| D1 | Pagamento parcial já na primeira versão? | Não: integral na v1. Parcial entra depois, com o diário já pronto. |
-| D2 | O atendente pode registrar recebimento? | Sim, com uma permissão própria (`finance:receive`) que não mostra despesas nem o restante do financeiro. Hoje só o Gestor tem `finance:*`. |
-| D3 | Formas de pagamento da Quadra | Dinheiro, Pix, Cartão de débito, Cartão de crédito, Transferência, Outro. |
-| D4 | O que o cliente vê no portal | Só o que foi vinculado a ele, como hoje. |
-| D5 | Texto de orientação de pagamento no portal | A definir por você (um parágrafo curto). |
-| D6 | Tolerância de data na conferência | Valor exato e até 3 dias de diferença. |
-| D7 | Quem é o pagador do mensalista | O organizador do grupo, até haver um campo próprio. |
+| D1 | Pagamento parcial já na primeira versão? | Não: integral na v1. Parcial entra depois, com o diário já pronto. **Decidido em 09/12/2026: integral na v1.** |
+| D2 | O atendente pode registrar recebimento? | Sim, com uma permissão própria (`finance:receive`) que não mostra despesas nem o restante do financeiro. Hoje só o Gestor tem `finance:*`. **Decidido em 09/12/2026: sim.** |
+| D3 | Formas de pagamento da Quadra | Dinheiro, Pix, Cartão de débito, Cartão de crédito, Transferência, Outro. **Decidido em 09/12/2026: aprovado.** |
+| D4 | O que o cliente vê no portal | Só o que foi vinculado a ele, como hoje. **Decidido em 09/12/2026: sim.** |
+| D5 | Texto de orientação de pagamento no portal | A definir por você (um parágrafo curto). **Pendente.** |
+| D6 | Tolerância de data na conferência | Valor exato e até 3 dias de diferença. **Decidido em 09/12/2026: aprovado.** |
+| D7 | Quem é o pagador do mensalista | O organizador do grupo, até haver um campo próprio. **Decidido em 09/12/2026: aprovado.** |
 
 Fica fora desta especificação o **saldo atual** das contas (decisão 3 do ADR): falta confirmar se o registro manual existente basta ou se precisa de um campo de saldo manual.
