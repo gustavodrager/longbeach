@@ -15,7 +15,7 @@ public sealed partial class FinancialHistoryService
     {
         var months = await db.OperationalRecords.AsNoTracking().Where(x => x.Kind == MonthlyControlRules.Kind)
             .OrderByDescending(x => x.Name).Select(x => x.Name).ToArrayAsync(ct);
-        month ??= months.FirstOrDefault() ?? time.GetUtcNow().AddHours(-3).ToString("yyyy-MM");
+        month ??= months.FirstOrDefault() ?? LongBeach.Application.Operations.ArenaClock.Today(time).ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
         MonthlyControlRules.Month(month);
         var payload = await db.OperationalRecords.AsNoTracking().Where(x => x.Kind == MonthlyControlRules.Kind && x.Name == month)
             .Select(x => x.Payload).SingleOrDefaultAsync(ct);

@@ -63,4 +63,31 @@ public sealed class BusinessUnitsPostgresTests
         var audit = await db.Set<AuditLog>().Where(x => x.ResourceId == id.ToString()).ToListAsync();
         Assert.All(audit, x => { Assert.Contains("Shared", x.MetadataJson); Assert.DoesNotContain("Limpeza", x.MetadataJson); });
     }
+
+    [PostgresFact]
+    public async Task Finance_entry_audit_records_amount_status_and_dates_before_and_after_without_the_name()
+    {
+        await using var factory = Factory(); using var client = factory.CreateClient(); await Migrate(factory);
+        var id = Guid.NewGuid(); var path = $"/api/v1/operations/financeEntries/{id}";
+        var payload = new JsonObject { ["id"] = id.ToString(), ["name"] = "Mensalidade da Fulana de Tal", ["origin"] = "Arena", ["direction"] = "Receber", ["amount"] = 100, ["dueDate"] = "2026-10-10", ["status"] = "Pendente", ["allocationScope"] = "Shared", ["businessUnitId"] = null };
+        client.DefaultRequestHeaders.Authorization = Header("Manager");
+        var create = await client.PutAsJsonAsync(path, payload); Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        var saved = JsonNode.Parse((await Read(create)).GetRawText())!.AsObject();
+        saved["status"] = "Pago"; saved["paidDate"] = "2026-10-10"; saved["amount"] = 120;
+        var paid = await client.PutAsJsonAsync(path, saved); Assert.Equal(HttpStatusCode.OK, paid.StatusCode);
+        await using var scope = factory.Services.CreateAsyncScope(); var db = scope.ServiceProvider.GetRequiredService<LongBeachDbContext>();
+        var logs = (await db.Set<AuditLog>().Where(x => x.ResourceId == id.ToString()).OrderBy(x => x.OccurredAtUtc).ToListAsync())
+            .Select(x => JsonNode.Parse(x.MetadataJson)!.AsObject()).ToList();
+        Assert.Equal(2, logs.Count);
+        Assert.Null(logs[0]["Values"]!["Before"]);
+        Assert.Equal("Pendente", logs[0]["Values"]!["After"]!["Status"]!.GetValue<string>());
+        Assert.Equal(100m, logs[0]["Values"]!["After"]!["Amount"]!.GetValue<decimal>());
+        Assert.Equal("Receber", logs[0]["Values"]!["After"]!["Direction"]!.GetValue<string>());
+        Assert.Equal("Pendente", logs[1]["Values"]!["Before"]!["Status"]!.GetValue<string>());
+        Assert.Equal(100m, logs[1]["Values"]!["Before"]!["Amount"]!.GetValue<decimal>());
+        Assert.Equal("Pago", logs[1]["Values"]!["After"]!["Status"]!.GetValue<string>());
+        Assert.Equal(120m, logs[1]["Values"]!["After"]!["Amount"]!.GetValue<decimal>());
+        Assert.Equal("2026-10-10", logs[1]["Values"]!["After"]!["PaidDate"]!.GetValue<string>());
+        Assert.All(db.Set<AuditLog>().Where(x => x.ResourceId == id.ToString()).Select(x => x.MetadataJson).ToList(), json => Assert.DoesNotContain("Fulana", json));
+    }
 }

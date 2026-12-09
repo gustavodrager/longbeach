@@ -39,7 +39,7 @@ public static class ClientPortalEndpoints
             .WithTags("Solicitações de clientes");
         admin.MapGet("/options",(IClientPortal s,CancellationToken ct)=>s.Options(ct,staff:true));
         admin.MapGet("/requests",(IClientPortal s,CancellationToken ct)=>s.Requests(null,ct));
-        admin.MapPost("/requests/{id:guid}/decision",(Guid id,RequestDecision i,IClientPortal s,CancellationToken ct)=>s.Decide(id,i,ct));
+        admin.MapPost("/requests/{id:guid}/decision",(Guid id,RequestDecision i,HttpContext h,IClientPortal s,CancellationToken ct)=>s.Decide(id,i,FinanceClaims.Allows(h.User,true),ct));
         admin.MapGet("/candidates",(IClientPortal s,CancellationToken ct)=>s.Candidates(ct)).RequireAuthorization(SystemPermissions.UsersManage);
         admin.MapPost("/links",async(LinkInput i,IClientPortal s,CancellationToken ct)=>{await s.Link(i,ct);return Results.NoContent();}).RequireAuthorization(SystemPermissions.UsersManage);
         return endpoints;

@@ -58,7 +58,7 @@ public sealed class CustomerGuardianPostgresTests
         Assert.False(revoked.IsGranted); Assert.Equal(2, revoked.Version);
         Assert.Empty(await portal.Agenda(f.Guardian.Id, default));
         Assert.DoesNotContain((await portal.Profile(f.Guardian.Id, default)).Links, row => row.Kind == "students" && row.SourceId == f.Student);
-        await Assert.ThrowsAsync<BarRuleException>(() => portal.Decide(request.Id, new(1, "Confirmed", "Conferido", null, null, null, null, null, 0), default));
+        await Assert.ThrowsAsync<BarRuleException>(() => portal.Decide(request.Id, new(1, "Confirmed", "Conferido", null, null, null, null, null, 0), true, default));
         Assert.Equal(f.Guardian.Id, (await db.Set<BillingAccount>().SingleAsync(row => row.Id == billing.Id)).UserId);
         Assert.True(await db.OperationalRecords.AnyAsync(row => row.Kind == "portalLinks"));
         Assert.Equal(2, (await Guardians(db).List(f.Child.Id, default)).Single().Version);

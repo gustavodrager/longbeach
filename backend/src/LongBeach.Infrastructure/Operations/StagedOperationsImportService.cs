@@ -89,7 +89,7 @@ public abstract class StagedOperationsImportService(LongBeachDbContext db, IAudi
             throw new BarRuleException("Importação incompleta, extensa demais ou com identificadores repetidos.");
         var records = await db.OperationalRecords.AsNoTracking().OrderBy(row => row.Id).ToListAsync(ct);
         var snapshot = records.GroupBy(row => row.Kind).ToDictionary(group => group.Key, group => group.Select(row => JsonSerializer.Deserialize<JsonElement>(row.Payload)).ToArray());
-        var today = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime.AddHours(-3));
+        var today = LongBeach.Application.Operations.ArenaClock.Today(time);
         var applied = status == "Applied";
         var compared = new List<GradeImportItem>();
         foreach (var item in items.OrderBy(item => item.Kind switch { "team" => 0, "classes" => 1, _ => 2 }).ThenBy(item => item.SourceRow).ThenBy(item => item.Id))
