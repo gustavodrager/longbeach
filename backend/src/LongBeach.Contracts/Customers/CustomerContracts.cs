@@ -20,3 +20,9 @@ public sealed record CustomerBackfillConflict(string Kind, Guid SourceId, Guid? 
 public sealed record CustomerBackfillPreview(string PreviewToken, int Sources, int Create, int Existing, int Incomplete, IReadOnlyDictionary<string, int> ByKind, IReadOnlyList<CustomerBackfillConflict> Conflicts);
 public sealed record CustomerBackfillInput(Guid OperationId, string PreviewToken);
 public sealed record CustomerBackfillResult(int Sources, int Created, int Linked);
+
+public sealed record LeadRowInput(string Reference, string Name, string? Phone = null, string? Email = null);
+public sealed record ImportLeadsInput(Guid OperationId, bool Preview, string Origin, IReadOnlyList<LeadRowInput> Rows);
+/// <summary>State is New, SamePhone (already a customer) or AlreadyImported (this reference came in before).</summary>
+public sealed record LeadRowResult(string Reference, string Name, string State, string? CustomerName);
+public sealed record ImportLeadsResult(bool Preview, int New, int SamePhone, int AlreadyImported, IReadOnlyList<LeadRowResult> Rows);

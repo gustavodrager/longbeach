@@ -33,6 +33,7 @@ A organização em Gestor, Professor, Atendente e Cliente está no [ADR-019](adr
 - [`adr/ADR-012-c6-saldo-extrato-pix.md`](adr/ADR-012-c6-saldo-extrato-pix.md) — conta C6, evidência bancária e Pix da Quadra
 - [`adr/ADR-013-despesas-pagamentos-e-reembolsos.md`](adr/ADR-013-despesas-pagamentos-e-reembolsos.md) — despesas, remuneração da equipe, acertos com sócios e comprovantes
 - [`adr/ADR-027-investimentos-dos-socios.md`](adr/ADR-027-investimentos-dos-socios.md) — investimento do sócio, valor a devolver e importação
+- [`adr/ADR-028-clientes-pendentes.md`](adr/ADR-028-clientes-pendentes.md) — clientes pendentes (leads) e importação de contatos
 
 ## Migração
 

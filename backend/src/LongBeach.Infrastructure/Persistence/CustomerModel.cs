@@ -10,7 +10,7 @@ public static class CustomerModel
     public static void Configure(ModelBuilder model)
     {
         var customer = model.Entity<Customer>();
-        customer.ToTable("customers", table => table.HasCheckConstraint("CK_customer_status", "\"Status\" IN ('Ativo','Inativo') AND \"Version\" > 0 AND (\"MergedIntoId\" IS NULL OR \"MergedIntoId\" <> \"Id\")"));
+        customer.ToTable("customers", table => table.HasCheckConstraint("CK_customer_status", "\"Status\" IN ('Ativo','Inativo','Pendente') AND \"Version\" > 0 AND (\"MergedIntoId\" IS NULL OR \"MergedIntoId\" <> \"Id\")"));
         customer.HasKey(x => x.Id); customer.Property(x => x.Id).ValueGeneratedNever();
         customer.Property(x => x.Name).HasMaxLength(240).IsRequired(); customer.Property(x => x.Phone).HasMaxLength(40).IsRequired();
         customer.Property(x => x.Email).HasMaxLength(320); customer.Property(x => x.Status).HasMaxLength(20).IsRequired();

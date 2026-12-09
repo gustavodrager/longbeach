@@ -32,4 +32,5 @@ public interface ICustomers : ICustomerRegistry
     Task<CustomerMergeResult> Undo(Guid mergeId, CustomerUndoInput input, Guid actor, CancellationToken ct);
     Task<CustomerBackfillPreview> PreviewBackfill(CancellationToken ct);
     Task<CustomerBackfillResult> ApplyBackfill(CustomerBackfillInput input, Guid actor, CancellationToken ct);
+    Task<ImportLeadsResult> ImportLeads(ImportLeadsInput input, CancellationToken ct);
 }

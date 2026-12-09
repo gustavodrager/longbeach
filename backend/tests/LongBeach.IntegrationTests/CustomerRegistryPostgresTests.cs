@@ -27,6 +27,70 @@ public sealed class CustomerRegistryPostgresTests
     private static Task<CustomerDto> Create(LongBeachDbContext db, string name = "Cliente sintético") => Service(db).Create(Input(name), Actor, "directory", default);
 
     [PostgresFact]
+    public async Task Imported_leads_are_pending_skip_known_phones_and_never_repeat()
+    {
+        await using var isolated = await IsolatedMaterialDatabase.Create(); var db = isolated.Context; var service = Service(db);
+        var customer = await service.Create(new(Guid.NewGuid(), "Cliente antigo", "+55 (13) 99119-6449"), Actor, "directory", default);
+        var rows = new LeadRowInput[] { new("AD7-001", "Pessoa Um", "(13) 97407-9621", "um@example.invalid"), new("AD7-002", "Pessoa Dois"),
+            new("AD7-003", "Mesmo telefone", "13991196449"), new("AD7-004", "Pessoa Quatro", "(13) 97407-9621") };
+        var preview = await service.ImportLeads(new(Guid.NewGuid(), true, "Portal AD7", rows), default);
+        Assert.True(preview.Preview); Assert.Equal((2, 2, 0), (preview.New, preview.SamePhone, preview.AlreadyImported));
+        Assert.Equal(1, await db.Set<Customer>().CountAsync());
+        var operation = Guid.NewGuid(); var input = new ImportLeadsInput(operation, false, "Portal AD7", rows);
+        var created = await service.ImportLeads(input, default);
+        Assert.Equal((2, 2), (created.New, created.SamePhone));
+        Assert.Equal(customer.Name, created.Rows.Single(x => x.Reference == "AD7-003").CustomerName);
+        Assert.Equal("Pessoa Um", created.Rows.Single(x => x.Reference == "AD7-004").CustomerName);
+        var leads = await db.Set<Customer>().Where(x => x.Status == "Pendente").OrderBy(x => x.Name).ToArrayAsync();
+        Assert.Equal(new[] { "Portal AD7 · AD7-002", "Portal AD7 · AD7-001" }, leads.Select(x => x.Origin).ToArray());
+        Assert.Equal(new[] { true, false }, leads.Select(x => x.Incomplete).ToArray());
+        Assert.Equal(created.Rows.Select(x => x.State), (await service.ImportLeads(input, default)).Rows.Select(x => x.State));
+        var again = await service.ImportLeads(new(Guid.NewGuid(), false, "Portal AD7", rows), default);
+        Assert.Equal((0, 2, 2), (again.New, again.SamePhone, again.AlreadyImported));
+        Assert.Equal(3, await db.Set<Customer>().CountAsync());
+        await Assert.ThrowsAsync<CustomerRuleException>(() => service.ImportLeads(new(Guid.NewGuid(), false, "Portal AD7", [rows[0], rows[0]]), default));
+        await Assert.ThrowsAsync<CustomerRuleException>(() => service.ImportLeads(new(Guid.NewGuid(), false, "", rows), default));
+        await Assert.ThrowsAsync<CustomerRuleException>(() => service.ImportLeads(new(Guid.NewGuid(), false, "Portal AD7", []), default));
+        await Assert.ThrowsAsync<CustomerRuleException>(() => service.ImportLeads(new(Guid.NewGuid(), false, "Portal AD7", [new("AD7-009", "Com e-mail ruim", null, "sem-arroba")]), default));
+        Assert.Equal(3, await db.Set<Customer>().CountAsync());
+    }
+
+    [PostgresFact]
+    public async Task A_lead_merged_into_a_customer_is_not_imported_again_and_a_manager_reaches_the_import_route()
+    {
+        await using var isolated = await IsolatedMaterialDatabase.Create(); var db = isolated.Context; var service = Service(db);
+        var customer = await service.Create(new(Guid.NewGuid(), "Cliente antigo", "13991196449"), Actor, "directory", default);
+        var rows = new LeadRowInput[] { new("AD7-001", "Pessoa Um", "(13) 97407-9621") };
+        await service.ImportLeads(new(Guid.NewGuid(), false, "Portal AD7", rows), default);
+        var lead = await db.Set<Customer>().SingleAsync(x => x.Status == "Pendente");
+        lead.MergeInto(customer.Id); await db.SaveChangesAsync();
+        var again = await service.ImportLeads(new(Guid.NewGuid(), false, "Portal AD7", rows), default);
+        Assert.Equal((0, 1), (again.New, again.AlreadyImported)); Assert.Equal("Cliente antigo", again.Rows.Single().CustomerName);
+        Assert.Equal(2, await db.Set<Customer>().CountAsync());
+
+        await using var factory = Factory(isolated); using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new("Bearer", Token("Manager", "customers:read", "customers:write"));
+        var response = await client.PostAsJsonAsync("/api/v1/customers/leads/import", new ImportLeadsInput(Guid.NewGuid(), true, "Portal AD7", [new("AD7-002", "Pessoa Dois"), rows[0]]));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = (await response.Content.ReadFromJsonAsync<ImportLeadsResult>())!;
+        Assert.Equal((true, 1, 1), (body.Preview, body.New, body.AlreadyImported));
+        Assert.Equal(2, await db.Set<Customer>().CountAsync());
+    }
+
+    [PostgresFact]
+    public async Task A_pending_lead_is_listed_by_situation_stays_out_of_pickers_and_activates_by_edit()
+    {
+        await using var isolated = await IsolatedMaterialDatabase.Create(); var service = Service(isolated.Context);
+        await service.ImportLeads(new(Guid.NewGuid(), false, "Portal AD7", [new("AD7-001", "Lead de teste", "(13) 97407-9621")]), default);
+        var lead = Assert.Single((await service.List(null, null, null, "Pendente", 1, 20, default)).Items);
+        Assert.Empty(await service.Lookup("Lead de teste", default));
+        Assert.Empty((await service.List(null, null, null, "Ativo", 1, 20, default)).Items);
+        await Assert.ThrowsAsync<CustomerRuleException>(() => service.AssignUser(lead.Id, new(Guid.NewGuid(), lead.Version), default));
+        var active = await service.Update(lead.Id, new(lead.Version, lead.Name, lead.Phone, lead.Email, "Ativo"), default);
+        Assert.Equal("Ativo", active.Status); Assert.Single(await service.Lookup("Lead de teste", default));
+    }
+
+    [PostgresFact]
     public async Task Registry_tracks_without_saving_preserves_master_and_rejects_implicit_reassignment()
     {
         await using var isolated = await IsolatedMaterialDatabase.Create();

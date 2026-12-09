@@ -62,6 +62,8 @@ public static class CustomerEndpoints
             Management(http) ? Results.Ok(await customers.Merge(input, Actor(http), ct)) : Results.Forbid());
         group.MapPost("/merges/{id:guid}/undo", async (Guid id, CustomerUndoInput input, HttpContext http, ICustomers customers, CancellationToken ct) =>
             Management(http) ? Results.Ok(await customers.Undo(id, input, Actor(http), ct)) : Results.Forbid());
+        group.MapPost("/leads/import", async (ImportLeadsInput input, HttpContext http, ICustomers customers, CancellationToken ct) =>
+            IsManagementRole(http) && Has(http, SystemPermissions.CustomersWrite) ? Results.Ok(await customers.ImportLeads(input, ct)) : Results.Forbid());
         group.MapGet("/backfill/preview", async (HttpContext http, ICustomers customers, CancellationToken ct) =>
             Management(http) ? Results.Ok(await customers.PreviewBackfill(ct)) : Results.Forbid());
         group.MapPost("/backfill", async (CustomerBackfillInput input, HttpContext http, ICustomers customers, CancellationToken ct) =>

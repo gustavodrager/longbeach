@@ -10,7 +10,7 @@ export type CustomerProfile = 'Aluno' | 'Mensalista' | 'Avulso' | 'Bar' | 'Somen
 export type CustomerLookup = { id: string; name: string; phoneHint: string; incomplete: boolean }
 export type CustomerSelection = Pick<CustomerLookup, 'id' | 'name'> & Partial<Pick<CustomerLookup, 'phoneHint' | 'incomplete'>>
 export type Customer = {
-  id: string; name: string; phone: string; email: string | null; status: 'Ativo' | 'Inativo'
+  id: string; name: string; phone: string; email: string | null; status: 'Ativo' | 'Inativo' | 'Pendente'
   version: number; origin: string; incomplete: boolean; userId: string | null
   profiles: string[]; mergedIntoId: string | null
 }
@@ -59,7 +59,7 @@ export function useCustomers(filters: CustomerFilters) {
   if (filters.search?.trim()) params.set('search', filters.search.trim())
   if (filters.profile) params.set('profile', filters.profile)
   if (filters.incomplete === 'true' || filters.incomplete === 'false') params.set('incomplete', filters.incomplete)
-  if (filters.status === 'Ativo' || filters.status === 'Inativo') params.set('status', filters.status)
+  if (filters.status === 'Ativo' || filters.status === 'Inativo' || filters.status === 'Pendente') params.set('status', filters.status)
   return useCustomerQuery<CustomerPage>('?' + params, hasPermission(user, 'customers:read'))
 }
 export function useCustomer(id: string) {
@@ -97,6 +97,11 @@ export const backfillCustomers = (operationId: string, previewToken: string) => 
 export function createCustomer(input: CustomerCreate): Promise<Customer>
 export function createCustomer(input: CustomerCreate, scope: CustomerScope): Promise<Customer | CustomerLookup>
 export function createCustomer(input: CustomerCreate, scope?: CustomerScope): Promise<Customer | CustomerLookup> { return apiFetch(`/api/v1/customers${scope ? '?' + new URLSearchParams({ scope }) : ''}`, { method: 'POST', body: JSON.stringify(input) }) }
+export type LeadRow = { reference: string; name: string; phone?: string; email?: string }
+export type LeadState = 'New' | 'SamePhone' | 'AlreadyImported'
+export type LeadResult = { preview: boolean; new: number; samePhone: number; alreadyImported: number; rows: { reference: string; name: string; state: LeadState; customerName: string | null }[] }
+export const importLeads = (input: { operationId: string; preview: boolean; origin: string; rows: LeadRow[] }) =>
+  apiFetch<LeadResult>('/api/v1/customers/leads/import', { method: 'POST', body: JSON.stringify(input) })
 export const updateCustomer = (id: string, input: CustomerUpdate) => apiFetch<Customer>(`/api/v1/customers/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(input) })
 
 /** Ignore commands belonging to a previous actor/permission set or unmounted form. */
