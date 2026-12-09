@@ -107,5 +107,17 @@
   .app-shell-attendance .stock-clean .product-records .product-row td { padding-inline: 8px; }
   .app-shell-attendance .stock-clean .product-records .product-inline-details .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* Five header entries: drop icons first, then tighten the text so nothing overlaps on tablets. */
+@media (min-width: 48rem) and (max-width: 74.99rem) {
+  .app-shell-attendance .bar-workspace-navigation .navigation-icon { display: none; }
+  .app-shell-attendance .bar-workspace-navigation { gap: 2px; }
+  .app-shell-attendance .bar-workspace-navigation a { padding-inline: 10px; }
+}
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .app-shell-attendance .bar-workspace-brand .brand-logo { width: 96px; }
+  .app-shell-attendance .bar-workspace-navigation a { padding-inline: 6px; font-size: 13px; }
+  .app-shell-attendance .bar-workspace-header .bar-workspace-more { padding-inline: 10px; font-size: 13px; }
+  .app-shell-attendance .bar-workspace-more .navigation-icon { display: none; }
+}
 @media (max-width: 30rem) { .bar-navigation-dialog nav[aria-label="Gestão do Bar"] { grid-template-columns: minmax(0, 1fr); } }
 @media print { .app-shell-attendance .bar-workspace-header { display: none; } }
