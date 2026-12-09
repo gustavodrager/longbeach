@@ -123,12 +123,21 @@ it('abre o fluxo do Bar do gestor sem sidebar e conserva gestão e conta em Mais
  const router=mount(owner,'/bar/compras')
  expect(document.querySelector('.app-shell-attendance > .side-nav')).not.toBeInTheDocument()
  const header=document.querySelector('.bar-workspace-header')!
- expect(Array.from(header.querySelectorAll('nav a')).map(link=>link.textContent)).toEqual(['Vender','Comandas2','Receber','Caixa'])
+ expect(Array.from(header.querySelectorAll('nav a')).map(link=>link.textContent)).toEqual(['Vender','Comandas2','Receber','Caixa','Lista de compras'])
  expect(header.querySelector('button')).toHaveClass('is-active')
  await userEvent.click(screen.getByRole('button',{name:'Mais'}))
  const dialog=within(screen.getByRole('dialog'))
  for(const name of ['Produtos e estoque','Cardápio','Compras','Resumo','Área de trabalho','Segurança'])expect(dialog.getByRole('link',{name})).toBeInTheDocument()
  expect(dialog.getByRole('link',{name:'Compras'})).toHaveAttribute('aria-current','page')
+ router.dispose()
+})
+
+it('mostra a lista de compras no menu superior, sem ocupar a barra do celular nem destacar Mais',()=>{
+ const router=mount(owner,'/bar/lista-de-compras')
+ const header=document.querySelector('.bar-workspace-header')!
+ expect(header.querySelector('nav a[href="/bar/lista-de-compras"]')).toHaveAttribute('aria-current','page')
+ expect(header.querySelector('button')).not.toHaveClass('is-active')
+ expect(within(screen.getByRole('navigation',{name:'Atendimento para celular'})).queryByRole('link',{name:'Lista de compras'})).not.toBeInTheDocument()
  router.dispose()
 })
 
