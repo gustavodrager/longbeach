@@ -7,19 +7,31 @@ import type {AuthUser} from '../auth/types'
 import {BarCashPage,cashAmount} from './CashPage'
 const session={id:'a',openedBy:'owner',responsible:'Pessoa teste',register:'Balcão',terminal:'Manhã',state:'Open',opening:100,expected:125,createdAtUtc:'2026-10-19T12:00:00Z'}
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}})
-function setup(pending=false, empty=false, terminal?:{rows?:{terminalType:string;amount:number;refunded:number}[];fail?:boolean}){
+function setup(pending=false, empty=false, terminal?:{rows?:{terminalType:string;amount:number;refunded:number}[];fail?:boolean}, viewer:Partial<AuthUser>={}){
  const api=vi.spyOn(globalThis,'fetch').mockImplementation(async(url,init)=>{
   if(init?.method==='POST')return json({id:'saved'})
   const p=String(url);if(p.includes('/cash/history'))return json({items:[session,{...session,id:'b',openedBy:'other',responsible:'Outra pessoa'}],total:2})
   if(p.endsWith('/details'))return terminal?.fail?json({detail:'Falha ao consultar a maquininha.'},503):json({movements:[],closings:[],pendingPayment:pending,...(terminal?.rows!==undefined?{terminalReceipts:terminal.rows}:{})})
   if(p.endsWith('/cash/current'))return json(empty?null:session);if(p.endsWith('/cash/sessions'))return json([session]);if(p.endsWith('/cash/registers'))return json([{id:'reg',name:'Balcão'}]);if(p.endsWith('/locations'))return json([{id:'bar',name:'Bar'}]);return json([])
  });
- const user:AuthUser={id:'owner',name:'Gestão',email:'test@example.invalid',roles:['Manager'],permissions:['bar:supervise','bar:cash:operate']}
+ const user:AuthUser={id:'owner',name:'Gestão',email:'test@example.invalid',roles:['Manager'],permissions:['bar:supervise','bar:cash:operate'],...viewer}
  render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><MemoryRouter><AuthContext.Provider value={{user,isBootstrapping:false,signIn:async()=>{},signInWithGoogle:async()=>{},signOut:async()=>{},changePassword:async()=>{},completeFirstAccessWithGoogle:async()=>{}}}><BarCashPage/></AuthContext.Provider></MemoryRouter></QueryClientProvider>);return api
 }
 afterEach(()=>vi.restoreAllMocks())
 it('aceita moeda explícita, sem transformar vazio em zero',()=>{expect(cashAmount('')).toBeNaN();expect(cashAmount('1,25')).toBe(1.25);expect(cashAmount('0')).toBe(0);expect(cashAmount('1.234')).toBeNaN();expect(cashAmount('-1')).toBeNaN()})
 it('oferece movimentos somente no próprio caixa e impede outra abertura',async()=>{setup();expect(await screen.findByRole('button',{name:'Colocar dinheiro'})).toBeEnabled();expect(screen.getAllByRole('button',{name:'Retirar dinheiro'})).toHaveLength(1);expect(screen.getByRole('button',{name:'Abrir caixa'})).toBeDisabled()})
+it('deixa o dono movimentar o caixa aberto por outra pessoa, mas não os demais gestores',async()=>{
+ setup(false,false,undefined,{id:'another',canManageStaff:false});await screen.findByText('Pessoa teste · Manhã')
+ expect(screen.queryByRole('button',{name:'Retirar dinheiro'})).not.toBeInTheDocument()
+})
+it('mostra ao dono os movimentos do caixa de outra pessoa',async()=>{
+ const api=setup(false,false,undefined,{id:'another',canManageStaff:true});const u=userEvent.setup()
+ await screen.findByText('Pessoa teste · Manhã')
+ await u.click(screen.getByRole('button',{name:'Retirar dinheiro'}));const d=within(screen.getByRole('dialog'))
+ await u.type(d.getByLabelText('Valor (R$)'),'10');await u.type(d.getByLabelText('Motivo obrigatório'),'Pagamento');await u.click(d.getByRole('button',{name:'Confirmar'}))
+ await d.findByText('Concluído. Os dados do caixa foram atualizados.')
+ expect(api.mock.calls.some(([url,i])=>String(url).endsWith('/cash/sessions/a/withdraw')&&i?.method==='POST')).toBe(true)
+})
 it('preserva valor e chave de operação após falha',async()=>{const api=setup();const u=userEvent.setup();await u.click(await screen.findByRole('button',{name:'Colocar dinheiro'}));const d=within(screen.getByRole('dialog'));await u.type(d.getByLabelText('Valor (R$)'),'2,50');await u.type(d.getByLabelText('Motivo obrigatório'),'Troco');api.mockImplementationOnce(async()=>json({title:'Falha temporária'},500));await u.click(d.getByRole('button',{name:'Confirmar'}));await d.findByRole('alert');expect(d.getByLabelText('Valor (R$)')).toHaveValue('R$ 2,50');await u.click(d.getByRole('button',{name:'Confirmar'}));await d.findByText('Concluído. Os dados do caixa foram atualizados.');const writes=api.mock.calls.filter(([,i])=>i?.method==='POST').map(([,i])=>JSON.parse(String(i?.body)));expect(writes).toHaveLength(2);expect(writes[0].operationId).toBe(writes[1].operationId);expect(writes[1].amount).toBe(2.5)})
 it('exibe diferença antes do fechamento e exige motivo',async()=>{setup();const u=userEvent.setup();await screen.findByText('Pessoa teste · Manhã');await u.click(screen.getAllByRole('button',{name:'Fechar caixa'})[0]);const d=within(screen.getByRole('dialog'));await u.type(d.getByLabelText('Dinheiro contado (R$)'),'120');expect(await d.findByText(/A confirmação autoriza/)).toHaveTextContent('-R$');expect(d.getByLabelText('Motivo obrigatório')).toBeRequired()})
 it('bloqueia fechamento com pagamento pendente',async()=>{setup(true);const u=userEvent.setup();await screen.findByText('Pessoa teste · Manhã');await u.click(screen.getAllByRole('button',{name:'Fechar caixa'})[0]);const d=within(screen.getByRole('dialog'));await d.findByText(/Há pagamento pendente/);await u.type(d.getByLabelText('Dinheiro contado (R$)'),'125');await waitFor(()=>expect(d.getByRole('button',{name:'Confirmar fechamento'})).toBeDisabled())})

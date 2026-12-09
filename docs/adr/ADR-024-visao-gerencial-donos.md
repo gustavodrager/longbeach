@@ -36,3 +36,7 @@ Essas bases não autorizam um total único de caixa. A interface informa períod
 Testes cobrem fontes e períodos, parcelas e estornos, preços desconhecidos e zero, metas, autorização efetiva, claims antigas, leitura sem gravação e estados da interface. A publicação utiliza artefatos imutáveis e aprovação do ambiente. A restrição de uma conta antes dona exige conferir sua identidade e os donos restantes antes da alteração específica da configuração e do tipo de acesso; publicar este código não realiza essa alteração de conta automaticamente.
 
 O procedimento e os limites de interpretação estão em [Visão geral dos donos](../operacao/visao-geral-donos.md).
+
+## Caixa do Bar (08/12/2026)
+
+A pedido do proprietário, donos podem lançar suprimento, retirada e despesa em um caixa aberto por outra pessoa. O movimento guarda quem o fez e o motivo continua obrigatório. Os demais usuários, inclusive gestores que não são donos, continuam movimentando somente o próprio caixa. Abertura, fechamento e reabertura não mudaram. Sem migration.

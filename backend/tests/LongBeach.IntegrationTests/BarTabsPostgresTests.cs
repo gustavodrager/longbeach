@@ -310,6 +310,13 @@ public sealed partial class BarTabsPostgresTests
         await cash.Close(f.Session.Id,new(100,null,Guid.NewGuid()),f.Actor,false,default);
         var session=await cash.Open(input,another,default); Assert.Equal(session.Id,(await cash.Open(input,another,default)).Id);
         await Assert.ThrowsAsync<BarRuleException>(()=>cash.Move(session.Id,new(5,"Suprimento",Guid.NewGuid()),"Supply",f.Actor,default));
+        await Assert.ThrowsAsync<BarRuleException>(()=>cash.Move(session.Id,new(5,"Suprimento",Guid.NewGuid()),"Supply",f.Actor,false,default));
+        var byOwner=new CashMovementInput(5,"Despesa lançada pelo dono",Guid.NewGuid());
+        Assert.Equal(95,(await cash.Move(session.Id,byOwner,"Expense",f.Actor,true,default)).Expected);
+        Assert.Equal(95,(await cash.Move(session.Id,byOwner,"Expense",f.Actor,true,default)).Expected);
+        var recorded=await f.Db.Set<CashMovement>().SingleAsync(x=>x.OriginId==byOwner.OperationId);
+        Assert.Equal((f.Actor,-5m),(recorded.ActorId,recorded.Amount));
+        await cash.Move(session.Id,new(5,"Devolve o troco",Guid.NewGuid()),"Supply",another,default);
         var tab=await f.Tabs.Open(new(Guid.NewGuid(),f.Location.Id),f.Actor,default); await f.Tabs.Add(tab.Id,new(Guid.NewGuid(),[new(f.Product.Id,1)],true),f.Actor,null,default);
         await Assert.ThrowsAsync<BarRuleException>(()=>f.Tabs.Pay(tab.Id,new(Guid.NewGuid(),"Cash",10,session.Id),f.Actor,null,default));
         var close=new CloseCashInput(99,"Falta física",Guid.NewGuid());

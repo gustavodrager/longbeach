@@ -1,6 +1,6 @@
 import { FormattedInput } from '../../components/FormattedInput'
 import { MyCashPage } from '../attendance/CashPage'
-import { hasPermission } from '../auth/access'
+import { canManageStaff, hasPermission } from '../auth/access'
 import { TerminalReceipts } from '../attendance/TerminalReceipts'
 import { useState } from 'react'
 import { useAuth } from '../auth/authContext'
@@ -50,7 +50,7 @@ function SupervisedCash(){
         <section className="cash-physical-summary" aria-label="Dinheiro físico">
           <header><div><h2>{s.register} · {label(s.state)}</h2><p>{s.responsible} · {s.terminal}</p><small>Aberto em {date(s.createdAtUtc)}</small></div><span className="cash-money-label">Dinheiro físico</span></header>
           <dl className="cash-money-values"><div><dt>Fundo inicial</dt><dd>{money(s.opening)}</dd></div><div className="cash-expected-value"><dt>Dinheiro esperado</dt><dd>{money(s.expected)}</dd></div></dl>
-          <div className="cash-actions">{s.state!=='Closed'?<>{s.openedBy===user?.id&&['supply','withdraw','expense'].map(kind=><button key={kind} onClick={()=>setEditing({kind,session:s})}>{titles[kind]}</button>)}<button onClick={()=>setEditing({kind:'close',session:s})}>Fechar caixa</button></>:<button onClick={()=>setEditing({kind:'reopen',session:s})}>Reabrir caixa</button>}</div>
+          <div className="cash-actions">{s.state!=='Closed'?<>{(s.openedBy===user?.id||canManageStaff(user))&&['supply','withdraw','expense'].map(kind=><button key={kind} onClick={()=>setEditing({kind,session:s})}>{titles[kind]}</button>)}<button onClick={()=>setEditing({kind:'close',session:s})}>Fechar caixa</button></>:<button onClick={()=>setEditing({kind:'reopen',session:s})}>Reabrir caixa</button>}</div>
         </section>
         {!history&&<CurrentTerminalSummary id={s.id}/>}
       </div>
