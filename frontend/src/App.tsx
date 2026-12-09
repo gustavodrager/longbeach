@@ -14,6 +14,7 @@ import { DashboardPage } from './pages/DashboardPage'
 import { FinancialHistoryPage } from './features/finance/FinancialHistory'
 const MonthlyControlPage = lazy(() => import('./features/finance/MonthlyControlPage').then(module => ({ default: module.MonthlyControlPage })))
 const ExpensesPage = lazy(() => import('./features/finance/ExpensesPage').then(module => ({ default: module.ExpensesPage })))
+const ReceivablesPage = lazy(() => import('./features/finance/ReceivablesPage').then(module => ({ default: module.ReceivablesPage })))
 const InvestmentsPage = lazy(() => import('./features/finance/InvestmentsPage').then(module => ({ default: module.InvestmentsPage })))
 const InvestmentMaintenancePage = lazy(() => import('./features/finance/InvestmentMaintenancePage').then(module => ({ default: module.InvestmentMaintenancePage })))
 import { LoginPage } from './pages/LoginPage'
@@ -143,6 +144,7 @@ function OperationalRoutes() {
     <Route path="financeiro/historico" element={<FinancialHistoryPage />} />
     <Route path="financeiro/controle-mensal" element={<MonthlyControlPage />} />
     <Route path="financeiro/despesas" element={arena('financeEntries', <ExpensesPage />)} />
+    <Route path="financeiro/a-receber" element={arena('financeEntries', <ReceivablesPage />)} />
     {!demoMode && <Route path="financeiro/investimentos" element={<InvestmentsPage />} />}
     {!demoMode && <Route path="financeiro/investimentos/manutencao" element={<InvestmentMaintenancePage />} />}
     {!demoMode && <Route path="clientes" element={<Permission permission="customers:read"><CustomersPage /></Permission>} />}

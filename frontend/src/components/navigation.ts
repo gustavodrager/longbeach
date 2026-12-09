@@ -31,6 +31,7 @@ export const managementNavigation: NavigationGroup[] = [
   { label: 'Financeiro', icon: 'wallet', href: '/financeiro/controle-mensal', children: [
     { label: 'Controle mensal', href: '/financeiro/controle-mensal', owner: true },
     { label: 'Despesas e pagamentos', href: '/financeiro/despesas', kind: 'financeEntries' },
+    { label: 'A receber', href: '/financeiro/a-receber', kind: 'financeEntries' },
     { label: 'Recebimentos', href: '/recebimentos', permission: 'finance:read' },
     { label: 'Notas recebidas', href: '/notas-recebidas', permission: 'fiscal:invoices:manage' },
     { label: 'Investimentos', href: '/financeiro/investimentos', staffOwner: true },

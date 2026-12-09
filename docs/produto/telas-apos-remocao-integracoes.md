@@ -27,7 +27,7 @@ Os números de arquivo e linha vêm de um levantamento de leitura feito em 09/12
 | P3 | Substituto do `BillingWriteGuard` (`OperationalEndpoints.cs:132`): lançamento com recebimento registrado não tem valor, status nem data alterados pelo PUT genérico. **Entregue com a T1** (`EntryReceiptRules.PrepareWrite`, no PUT de operações), porque depende do diário `entryReceipts`. | O guard sai com o Billing e nada o substitui. |
 | P4 | Fuso único America/Sao_Paulo no PUT de operações, no mensalista e no portal (hoje `AddHours(-3)` fixo). **Entregue** em `ArenaClock` (mesmo PR) para o PUT, o mensalista, o portal (data de hoje), o controle mensal e a importação. Restam, sem efeito prático por não haver horário de verão: horário do dia e meia-noite em `ClientPortalService` (linhas 137 e 181), `TeachingService`, `BarStockService`, `SefazDfeCollector` e `SefazDfeRules`; `FinancialHistoryService`, `PagBankEdiWorker` e `BillingService.Subscriptions` saem na remoção. | Evitar divergência de competência e de "vencido". |
 | P5 | Cada endpoint novo registrado no `StaffScopeMiddleware.cs` e em `staffScope.ts`. **Vai com cada tela**, porque só existe quando o endpoint existe: entregue para `/api/v1/receivables` na T1; a T3 registra o seu. | Senão a equipe gerenciada fica bloqueada. |
-| P6 | Leitura de `financeEntries` com filtro e paginação para as telas T3 e T4. **Vai com a T3**, junto do endpoint `GET /api/v1/receivables`. | O GET atual devolve todos os registros e o cliente recarrega a cada 30 s. |
+| P6 | Leitura de `financeEntries` com filtro e paginação para as telas T3 e T4. **Não foi necessário na T3 do Gestor**, que calcula no navegador sobre os dados já carregados; volta a valer com o endpoint de servidor do atendente (D2) e na T4. | O GET atual devolve todos os registros e o cliente recarrega a cada 30 s. |
 
 ## T1 — Registrar recebimento
 
@@ -124,6 +124,16 @@ Os números de arquivo e linha vêm de um levantamento de leitura feito em 09/12
 - Cobertura com volume realista (centenas de lançamentos) sem recarregar tudo a cada 30 s.
 
 **Fora de escopo.** Envio automático de cobrança, juros, parcelamento.
+
+**Estado da implementação (09/12/2026).** Entregue para o Gestor em `/financeiro/a-receber` (menu Financeiro, `finance:read`):
+- Totais de a receber, vencido e a vencer em 7 dias (o que vence hoje conta como a vencer); clientes ordenados pelo valor vencido e depois pelo total; lançamentos de cada cliente por vencimento, com dias de atraso e link para o lançamento, onde fica o painel de recebimento da T1.
+- O cliente é derivado da origem do lançamento: reserva, matrícula (pelo aluno) e mensalidade do grupo (pelo organizador). Quem tem cadastro vinculado leva ao cliente; quem só tem nome é agrupado pelo nome normalizado e marcado como "Sem cadastro vinculado".
+- Blocos separados: "Sem cliente identificado" e "Reservas com valor e sem lançamento" (já ocorridas, com valor, fora de mensalista e sem lançamento ativo), com o atalho para criar o lançamento. Elas não entram nos totais.
+- Filtros por situação, origem e texto, que não mudam os totais gerais.
+
+**Mudança em relação ao desenho.** Em vez de um `GET /api/v1/receivables` agrupado no servidor, o cálculo é feito no navegador sobre os dados de operações que o Gestor já carrega (reservas, alunos, mensalistas e lançamentos, com o cliente projetado). Isso evita resolver vínculos do cadastro único, com unificações, no servidor e dezenas de consultas por tela, e segue o padrão do restante do app. Por isso a paginação do P6 não foi necessária aqui.
+
+**Fica para o PR seguinte:** a liberação do atendente (D2). Ele não carrega os dados financeiros no navegador, então precisa de um endpoint de servidor com uma projeção enxuta (cliente, vencimento, valor e atraso, sem despesas), da permissão `finance:receive`, de uma ação no catálogo de acesso da equipe e do registro do endpoint no escopo da equipe (P5). O endpoint de servidor também é o caminho se o volume de lançamentos passar a pesar no navegador.
 
 ## T4 — Conferência manual de extrato
 
