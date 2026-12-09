@@ -1,0 +1,81 @@
+{
+  "published_date_sao_paulo": "2026-12-09",
+  "status": "published-and-verified",
+  "source_commit": "942e5e359f1ce81f56fe66e348bec5e1378a2976",
+  "pr": [
+    133
+  ],
+  "authorization": "Owner approved building the pending customers feature and, with 'sim agora', the commit, merge, Production release approval, backup, local rehearsal, API pause, migration 40, API and site publication, receipt merge, the two duplicate merges and the import of 36 contacts",
+  "ci_run": 48301985259,
+  "workflow_run": 48303688875,
+  "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/48303688875",
+  "workflow_conclusion": "success",
+  "scope": "Pending customer status, with a reviewed CSV import of contacts that are not customers yet (ADR-028). Migration 20261209120000_CustomerLeadStatus widens CK_customer_status; schema 39 -> 40",
+  "google_project": "parsero-prod-20261022",
+  "vm": "longbeach-economy",
+  "zone": "southamerica-east1-a",
+  "previous_api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:d65e47eb8d342976a39efc429e35685b2aaa55cd52f9d50358278905154e72b8",
+  "api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:b19fb1e3c146571914b383cec7d3342376904946ebcba31f003c1ca4502e178f",
+  "api_digest": "sha256:b19fb1e3c146571914b383cec7d3342376904946ebcba31f003c1ca4502e178f",
+  "web_image_digest": "sha256:0142dd4cd5c0ccfc91d03fa521313dd46563ca0984d847fc883391397a9e30b7",
+  "schema_migration_count_before": 39,
+  "schema_migration_count": 40,
+  "migrations_applied": 1,
+  "bootstrap_updated": false,
+  "preflight_updated": true,
+  "installed_preflight_sha256_before": "ee015bd15d0a0f73cefbf0fc090017e2c7d2164af95ba78287251de39f0b2335",
+  "installed_preflight_sha256": "807684341f47f5deb44caae81a526556e9ed181dd719468bc836dd87fe467eb0",
+  "method": "Stage (image pulled, labels checked) -> pause API and WhatsApp bridge -> pg_dump backup -> migration job in one transaction as longbeach_migrator with exact schema 39 precondition and schema 40 postcondition -> preflight and API_IMAGE switched -> API and bridge started. Postgres and Caddy kept running. API paused for about 30 seconds",
+  "backup": {
+    "sha256": "28fb6ef02c4c69ccf4ab07f24871a4b2be1e72d21e820799c77bc2860cac40be",
+    "bytes": 9942960,
+    "local_copy_private": "evidencias/publicacao-clientes-pendentes-2026-12-09/before-schema40.private.dump"
+  },
+  "rehearsal": "Local PostgreSQL 18 restored from a production dump: forced failure rolled back, job applied once, repeat refused, pending status accepted and invalid status refused, runtime role cannot alter the table; 68 customers unchanged. The rehearsal copy was destroyed",
+  "migration_checks": {
+    "constraint": "CHECK ((((\"Status\")::text = ANY ((ARRAY['Ativo'::character varying, 'Inativo'::character varying, 'Pendente'::character varying])::text[])) AND (\"Version\" > 0) AND ((\"MergedIntoId\" IS NULL) OR (\"MergedIntoId\" <> \"Id\"))))",
+    "customers": 68,
+    "pending": 0
+  },
+  "api_recreated_at": "2026-12-09T09:42:32-03:00",
+  "post_check": {
+    "api_error_log_lines": 0,
+    "api_restart_count": 0,
+    "all_containers_healthy": true,
+    "preflight": "ready",
+    "failed_units": 0,
+    "temporary_registry_auth_left": 0,
+    "sefaz_configured": true
+  },
+  "firebase": {
+    "file_map_sha256": "bcdcf308bead6e1cb7fea38279f9e52e08c90efc3f7875f20f1a4157c836f647",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1796820274182000",
+    "run": 48303688875,
+    "source": "942e5e359f1ce81f56fe66e348bec5e1378a2976",
+    "version": "sites/parsero-prod-20261022/versions/d1423acdb3d421c9"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/a1f84d464c4598e6",
+  "rollback": {
+    "possible": true,
+    "note": "Run the migration Down (pending customers become inactive), reinstall the previous preflight (schema 39) and the previous API image, then republish the previous Firebase Hosting version. The backup above holds the state before the migration"
+  },
+  "verification": {
+    "source": "942e5e359f1ce81f56fe66e348bec5e1378a2976",
+    "public_files_verified": 117,
+    "api_readiness": 200,
+    "anonymous_classes": 401,
+    "anonymous_shopping_list": 401,
+    "anonymous_shopping_add": 401,
+    "anonymous_received_invoices": 401,
+    "anonymous_leads_import": 401,
+    "authenticated_ui_verified": true,
+    "authenticated_ui_scope": "Owner session: duplicates merged through the review screen, the import panel reviewed 36 new contacts, imported them, and the Pending filter lists 36 while 66 customers stay active"
+  },
+  "data_operations": {
+    "customer_merges": 2,
+    "pending_contacts_imported": 36,
+    "import_origin": "Portal AD7",
+    "import_file_private": "dados-locais/importacoes-pendentes/leads-ad7-2026-12-08/"
+  },
+  "evidence_relative_to_checkout": "../evidencias/publicacao-clientes-pendentes-2026-12-09"
+}
