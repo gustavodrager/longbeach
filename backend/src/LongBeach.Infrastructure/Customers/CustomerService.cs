@@ -140,7 +140,7 @@ public sealed partial class CustomerService(LongBeachDbContext db, TimeProvider 
     {
         Require(page >= 1 && page <= 1_000_000 && pageSize is >= 1 and <= 100, "Confira a página solicitada.");
         Require(string.IsNullOrEmpty(profile) || profile is "Aluno" or "Mensalista" or "Avulso" or "Bar" or "SomenteBar", "Perfil de cliente inválido.");
-        Require(string.IsNullOrEmpty(status) || status is "Ativo" or "Inativo", "Situação do cliente inválida.");
+        Require(string.IsNullOrEmpty(status) || status is "Ativo" or "Inativo" or "Pendente", "Situação do cliente inválida.");
         var query = db.Set<Customer>().AsNoTracking().Where(x => x.MergedIntoId == null);
         if (!string.IsNullOrWhiteSpace(search))
         {

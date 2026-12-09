@@ -1651,7 +1651,7 @@ namespace LongBeach.Infrastructure.Persistence.Migrations
 
                     b.ToTable("customers", null, t =>
                         {
-                            t.HasCheckConstraint("CK_customer_status", "\"Status\" IN ('Ativo','Inativo') AND \"Version\" > 0 AND (\"MergedIntoId\" IS NULL OR \"MergedIntoId\" <> \"Id\")");
+                            t.HasCheckConstraint("CK_customer_status", "\"Status\" IN ('Ativo','Inativo','Pendente') AND \"Version\" > 0 AND (\"MergedIntoId\" IS NULL OR \"MergedIntoId\" <> \"Id\")");
                         });
                 });
 

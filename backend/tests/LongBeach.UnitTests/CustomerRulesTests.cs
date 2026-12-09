@@ -60,4 +60,29 @@ public sealed class CustomerRulesTests
         Assert.DoesNotContain("UPDATE users", sql, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("DELETE FROM", sql, StringComparison.OrdinalIgnoreCase);
     }
+
+    [Theory]
+    [InlineData("(13) 97407-9621", "13974079621")]
+    [InlineData("+55 (13) 99119-6449", "13991196449")]
+    [InlineData("5511970422434", "11970422434")]
+    [InlineData("9911970422434", "")]
+    [InlineData("", "")]
+    [InlineData("12345", "")]
+    [InlineData("telefone novo", "")]
+    public void Phone_key_ignores_mask_and_country_code_and_rejects_unusable_numbers(string value, string key) =>
+        Assert.Equal(key, Customer.PhoneKey(value));
+
+    [Fact]
+    public void A_lead_may_lack_a_phone_stays_pending_and_can_become_a_customer()
+    {
+        var lead = Customer.Lead("  Pessoa de teste ", null, "pessoa@example.invalid", "Portal AD7 · AD7-001");
+        Assert.Equal(("Pessoa de teste", "", "Pendente", true), (lead.Name, lead.Phone, lead.Status, lead.Incomplete));
+        Assert.Equal("Pendente", Customer.Lead("Outra", "(13) 97407-9621", null, "Teste").Status);
+        Assert.Throws<CustomerRuleException>(() => Customer.Lead("", null, null, "Teste"));
+        Assert.Throws<CustomerRuleException>(() => Customer.Lead("Pessoa", null, "sem-arroba", "Teste"));
+        lead.Change("Pessoa de teste", "(13) 97407-9621", null, "Ativo");
+        Assert.Equal(("Ativo", false), (lead.Status, lead.Incomplete));
+        lead.Change("Pessoa de teste", "(13) 97407-9621", null, "Pendente");
+        Assert.Throws<CustomerRuleException>(() => lead.Change("Pessoa de teste", "(13) 97407-9621", null, "Qualquer"));
+    }
 }

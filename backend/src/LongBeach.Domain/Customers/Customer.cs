@@ -31,6 +31,21 @@ public sealed class Customer : Entity
         if (text.Length == 0 || text.Length > max || text.Any(char.IsControl)) throw new CustomerRuleException($"{label}: informe de 1 a {max} caracteres.");
         return text;
     }
+    /// <summary>The digits that identify a phone whatever the typing (country code, mask); empty when there is no usable number.</summary>
+    public static string PhoneKey(string? value)
+    {
+        var digits = NormalizePhone(value);
+        if (digits.Any(c => !char.IsAsciiDigit(c))) return "";
+        if (digits.Length > 11 && digits.StartsWith("55")) digits = digits[2..];
+        return digits.Length is 10 or 11 ? digits : "";
+    }
+    /// <summary>A contact that is not a customer yet, kept for the team to work as a lead.</summary>
+    public static Customer Lead(string name, string? phone, string? email, string origin)
+    {
+        var lead = new Customer(name, phone ?? "", email, origin, allowIncomplete: true);
+        lead.Status = "Pendente";
+        return lead;
+    }
     public static bool ValidPhone(string? value) => value is { Length: >= 10 and <= 15 } && value.All(char.IsAsciiDigit);
     public static string NormalizePhone(string? value)
     {
@@ -51,7 +66,7 @@ public sealed class Customer : Entity
     public void Change(string name, string phone, string? email, string status)
     {
         if (MergedIntoId is not null) throw new CustomerRuleException("Abra o cadastro canônico deste cliente.", 409);
-        if (status is not ("Ativo" or "Inativo")) throw new CustomerRuleException("Situação do cliente inválida.");
+        if (status is not ("Ativo" or "Inativo" or "Pendente")) throw new CustomerRuleException("Situação do cliente inválida.");
         var mayRemainIncomplete = Incomplete && NormalizePhone(phone) == Phone;
         SetContact(name, phone, email, mayRemainIncomplete);
         Status = status; Version++;

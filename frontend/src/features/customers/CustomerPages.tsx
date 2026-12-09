@@ -8,6 +8,7 @@ import { useAuth } from '../auth/authContext'
 import { createCustomer, customerPhone, updateCustomer, useCustomer, useCustomerCommand, useCustomers, validCustomerPhone, type Customer, type CustomerCreate, type CustomerProfile } from './api'
 import { useConfirmationGate } from '../attendance/Core'
 import { readCustomerCreation, rememberCustomerCreation } from './confirmation'
+import { CustomerLeadsImport } from './CustomerLeadsImport'
 import { CustomerReconciliation } from './CustomerReconciliation'
 import { CustomerAccessControls, CustomerLinks } from './CustomerLinks'
 import './customers.css'
@@ -32,7 +33,7 @@ export function CustomersPage() {
       <Field label="Buscar cliente" value={filters.query} onChange={value => filters.set('q', value)} placeholder="Nome ou telefone" />
       <Disclosure title="Filtros" count={secondaryFilterCount}><div className="customer-directory-filters">
         <Field label="Atividade" value={profile} onChange={value => filters.set('profile', value)} options={[{ value: '', label: 'Todos os clientes' }, ...profiles.map(value => ({ value, label: profileLabels[value] }))]} />
-        <Field label="Situação" value={filters.status} onChange={value => filters.set('status', value)} options={[{ value: '', label: 'Todas' }, 'Ativo', 'Inativo']} />
+        <Field label="Situação" value={filters.status} onChange={value => filters.set('status', value)} options={[{ value: '', label: 'Todas' }, 'Ativo', 'Inativo', 'Pendente']} />
         <Field label="Telefone" value={filters.params.get('incomplete') ?? ''} onChange={value => filters.set('incomplete', value)} options={[{ value: '', label: 'Todos' }, { value: 'true', label: 'Pendente' }, { value: 'false', label: 'Informado' }]} />
       </div></Disclosure>
     </div>
@@ -97,7 +98,7 @@ function CustomerDetails({ id }: { id: string }) {
 function CustomerAdministration({ customer }: { customer?: Customer }) {
   const { user } = useAuth()
   if (!isManagement(user) || !hasPermission(user, 'customers:merge')) return null
-  return <Disclosure title="Opções administrativas"><CustomerReconciliation customer={customer} /></Disclosure>
+  return <Disclosure title="Opções administrativas"><CustomerReconciliation customer={customer} />{!customer && <CustomerLeadsImport />}</Disclosure>
 }
 
 type CustomerFormProps = { customer?: Customer; busyChanged: (value: boolean) => void; cancel: () => void; saved: (customer: Customer) => void; refresh: () => Promise<Customer | undefined> }
@@ -139,7 +140,7 @@ function CustomerForm({ customer, busyChanged, cancel, saved, refresh }: Custome
   }
   return <form className="customer-editor operation-form" onSubmit={event => void submit(event)}>
     <fieldset disabled={command.busy}>
-      <Group title="Identificação"><label className="operation-field">Nome<input maxLength={240} disabled={Boolean(pending) || invalidPending} required value={name} onChange={event => setName(event.target.value)} /></label><Field label="Telefone com DDD" type="tel" disabled={Boolean(pending) || invalidPending} required={!customer || Boolean(customer.phone)} value={phone} onChange={setPhone} />{customer && <Field label="Situação do cliente" value={status} onChange={value => setStatus(value as Customer['status'])} options={['Ativo', 'Inativo']} />}</Group>
+      <Group title="Identificação"><label className="operation-field">Nome<input maxLength={240} disabled={Boolean(pending) || invalidPending} required value={name} onChange={event => setName(event.target.value)} /></label><Field label="Telefone com DDD" type="tel" disabled={Boolean(pending) || invalidPending} required={!customer || Boolean(customer.phone)} value={phone} onChange={setPhone} />{customer && <Field label="Situação do cliente" value={status} onChange={value => setStatus(value as Customer['status'])} options={['Ativo', 'Inativo', 'Pendente']} />}</Group>
       <Disclosure title="Mais dados" open={Boolean(email)}><Field label="E-mail de contato (opcional)" type="email" disabled={Boolean(pending) || invalidPending} value={email} onChange={setEmail} /></Disclosure>
       {pending && <p role="status">Há uma criação pendente de confirmação. Os dados e a mesma operação serão recuperados antes de iniciar outro cadastro.</p>}{invalidPending && <p role="alert">A confirmação anterior não pôde ser lida. Peça à gestão para conferir antes de criar outra pessoa.</p>}
       {customer?.incomplete && <p className="arena-hint" role="status">Cadastro antigo com telefone pendente. Você pode manter o contato atual; os vínculos existentes continuam válidos.</p>}
