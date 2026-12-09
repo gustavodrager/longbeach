@@ -80,6 +80,10 @@ public sealed class ExceptionHandlingMiddleware(
         {
             await WriteProblemAsync(context, exception.Conflict ? 409 : 400, "Confira a despesa", exception.Message);
         }
+        catch (LongBeach.Application.Finance.EntryReceiptRuleException exception)
+        {
+            await WriteProblemAsync(context, exception.Conflict ? 409 : 400, "Confira o recebimento", exception.Message);
+        }
         catch (LongBeach.Application.Finance.FinancialRuleException exception)
         {
             await WriteProblemAsync(context, 400, "Conferência financeira rejeitada", exception.Message);

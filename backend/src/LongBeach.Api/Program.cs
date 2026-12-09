@@ -223,6 +223,7 @@ app.MapBarTabsEndpoints();
 app.MapImportEndpoints();
 app.MapFinancialHistoryEndpoints();
 app.MapExpenseEndpoints();
+app.MapReceivableEndpoints();
 app.MapPartnerInvestmentEndpoints();
 app.MapExpenseAttachmentEndpoints();
 app.MapAuthEndpoints(builder.Configuration.GetValue<bool>("Authentication:Google:Enabled"));
