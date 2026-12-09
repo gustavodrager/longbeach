@@ -26,7 +26,9 @@ A revisão #78 integrou a exclusão de turmas com histórico (`24ca888`). A revi
 
 ## Publicação concluída
 
-**Mais recente (08/12/2026):** API e site no commit `4a3514d2a3d3b37dc16b27d253bbd8fd07e6159a` (PR #127, manutenção dos registros de investimentos), sem migration (schema 39). Release: https://github.com/gustavodrager/longbeach/actions/runs/48182583707 · Recibo: `release-manutencao-investimentos-2026-12-08.json`. Os parágrafos abaixo são o histórico anterior.
+**Mais recente (08/12/2026):** API e site no commit `37880fc43ab840ccc3188eef2bdcaba121680df4` (PR #129, donos movimentam o caixa do Bar aberto por outra pessoa), sem migration (schema 39). Release: https://github.com/gustavodrager/longbeach/actions/runs/48196504082 · Recibo: `release-caixa-donos-2026-12-08.json`. Os parágrafos abaixo são o histórico anterior.
+
+Antes, em 08/12/2026: API e site no commit `4a3514d2a3d3b37dc16b27d253bbd8fd07e6159a` (PR #127, manutenção dos registros de investimentos), sem migration (schema 39). Release: https://github.com/gustavodrager/longbeach/actions/runs/48182583707 · Recibo: `release-manutencao-investimentos-2026-12-08.json`.
 
 Antes, em 08/12/2026: site no commit `512065edefb0986696475a3c7beb9e1b5eb86439` (PR #125, novo resumo dos investimentos dos sócios); somente o site foi publicado e a API segue em `f962a95` (schema 39). Release: https://github.com/gustavodrager/longbeach/actions/runs/48164294740 · Recibo: `release-investimentos-visual-2026-12-08.json`.
 
