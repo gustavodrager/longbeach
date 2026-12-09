@@ -1,0 +1,47 @@
+{
+  "published_date_sao_paulo": "2026-12-08",
+  "status": "published-and-verified",
+  "source_commit": "6894b82047ede8d227d9717b49d27c7355b7e9e9",
+  "pr": [
+    131
+  ],
+  "authorization": "Owner confirmed in chat the merge, the Production release approval, the site publication and the receipt merge",
+  "ci_run": 48201391784,
+  "workflow_run": 48202884808,
+  "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/48202884808",
+  "workflow_conclusion": "success",
+  "scope": "Frontend only: shopping list in the Bar top menu and tighter header on tablet widths. API, VM, database and schema untouched (API image from 37880fc keeps running; schema 39)",
+  "tests": {
+    "frontend_passed": 1662,
+    "main_ci": "success"
+  },
+  "web_image_digest": "sha256:e664bdbffe69ac86162b5a6a6f4fca5f53221443070c0ef70dcb93e0e641163f",
+  "api_digest_built_not_deployed": "sha256:c3d0f695d6702b7d62c0fbfcbb7d0210fc41763929ddcc0d831af34bfa553345",
+  "migrations_applied": 0,
+  "firebase": {
+    "file_map_sha256": "d67718c75b60087cf5bc23a182f5bfa75dc3ddad5b40a2f3f5d75d18a5cc323d",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1796778934136000",
+    "run": 48202884808,
+    "source": "6894b82047ede8d227d9717b49d27c7355b7e9e9",
+    "version": "sites/parsero-prod-20261022/versions/a1f84d464c4598e6"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/182688eb11a1d2b8",
+  "rollback": {
+    "possible": true,
+    "note": "Republish the previous Firebase Hosting version; API unchanged"
+  },
+  "verification": {
+    "source": "6894b82047ede8d227d9717b49d27c7355b7e9e9",
+    "public_files_verified": 117,
+    "api_readiness": 200,
+    "anonymous_classes": 401,
+    "anonymous_shopping_list": 401,
+    "anonymous_shopping_add": 401,
+    "anonymous_received_invoices": 401,
+    "anonymous_partner_investments": 401,
+    "business_writes": 0,
+    "authenticated_ui_verified": true,
+    "authenticated_ui_scope": "Owner session, read only, wide screen: header lists the shopping list and marks it active"
+  },
+  "evidence_relative_to_checkout": "../evidencias/publicacao-menu-lista-compras-2026-12-08"
+}
