@@ -1,0 +1,61 @@
+{
+ "published_date_sao_paulo": "2026-12-10",
+ "status": "published-and-verified",
+ "source_commit": "530ad5dc50844da784070a17acaaf582f071a2b7",
+ "pr": [
+  139,
+  140,
+  141,
+  142
+ ],
+ "authorization": "Owner confirmed, in a question that named each action, merging PR 142 into main, triggering release-images for Production, approving the Production environment, updating the API on the VM and then the site",
+ "ci_run": 48610975386,
+ "workflow_run": 48613121676,
+ "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/48613121676",
+ "workflow_conclusion": "success",
+ "scope": "API and site, no migration (schema 40 unchanged). Manual receipt of receivable entries (PR 139), receivables and overdue screen (PR 140), attendant receipt with finance:receive (PR 141) and monthly rental charges recorded through the receipt journal (PR 142)",
+ "google_project": "parsero-prod-20261022",
+ "vm": "longbeach-economy",
+ "zone": "southamerica-east1-a",
+ "previous_api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:d872418f53b09d77a1ba352514670c0e5496191a332d9fba7807fa17dff360ba",
+ "api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:18fbd950ce6eb50846d64ba230528e647ab7f37f934c4a63602bfb64b2f186c5",
+ "api_digest": "sha256:18fbd950ce6eb50846d64ba230528e647ab7f37f934c4a63602bfb64b2f186c5",
+ "web_image_digest": "sha256:bebcec8be172422e0d23e8c540c941749d86d1c806291eba939aa7e0894e0632",
+ "web_published": true,
+ "hosting_previous_release": "sites/parsero-prod-20261022/channels/live/releases/1796820274182000",
+ "hosting_release": "sites/parsero-prod-20261022/channels/live/releases/1796928276213000",
+ "hosting_version": "sites/parsero-prod-20261022/versions/d3b25d3714b691d0",
+ "hosting_public_files_verified": 124,
+ "schema_migration_count_before": 40,
+ "schema_migration_count": 40,
+ "migrations_applied": 0,
+ "preflight_updated": false,
+ "installed_preflight_sha256": "807684341f47f5deb44caae81a526556e9ed181dd719468bc836dd87fe467eb0",
+ "api_recreated_at": "2026-12-10T15:43:16-03:00",
+ "post_check": {
+  "api_error_log_lines": 0,
+  "api_restart_count": 0,
+  "all_containers_healthy": true,
+  "migrations_in_database": 40,
+  "failed_units": [],
+  "temporary_registry_auth_left": [],
+  "preflight_status": "ready",
+  "workers_enabled": true,
+  "sefaz_configured": true
+ },
+ "rollback": {
+  "possible": true,
+  "note": "Same schema 40: phase.py rollback restores the previous API image; the site returns by releasing the previous Hosting version"
+ },
+ "verification": {
+  "new_code_markers_in_bundle": [
+   "/api/v1/receivables/open",
+   "/atendimento/a-receber"
+  ],
+  "authenticated_ui_verified": false,
+  "business_writes": 0,
+  "note": "The new screens were not exercised with an authenticated session in production"
+ },
+ "pending_owner_action": "Enable 'A receber da arena' and 'Alterar' on the Atendente access type in Equipe; existing access types do not receive the new menu automatically",
+ "evidence_relative_to_checkout": "../evidencias/publicacao-telas-recebimento-2026-12-10"
+}
