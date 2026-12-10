@@ -25,6 +25,8 @@ public static class ClientPortalEndpoints
         me.MapGet("/profile",(HttpContext h,IClientPortal s,CancellationToken ct)=>s.Profile(Actor(h),ct));
         me.MapPut("/profile",(ProfileInput i,HttpContext h,IClientPortal s,CancellationToken ct)=>s.SaveProfile(Actor(h),i,ct));
         me.MapGet("/agenda",(HttpContext h,IClientPortal s,CancellationToken ct)=>s.Agenda(Actor(h),ct));
+        me.MapGet("/charges",(HttpContext h,IClientPortal s,CancellationToken ct)=>s.Charges(Actor(h),ct));
+        me.MapGet("/bar",(HttpContext h,IPortalTabs s,CancellationToken ct)=>s.Open(Actor(h),ct));
         me.MapGet("/options",(IClientPortal s,CancellationToken ct)=>s.Options(ct));
         me.MapGet("/requests",(HttpContext h,IClientPortal s,CancellationToken ct)=>s.Requests(Actor(h),ct));
         me.MapPost("/requests",(RequestInput i,HttpContext h,IClientPortal s,CancellationToken ct)=>s.Request(Actor(h),i,ct));

@@ -46,6 +46,7 @@ public static class DependencyInjection
         services.AddHttpClient<LongBeach.Application.Messaging.IMessagingBridge, LongBeach.Infrastructure.Messaging.MessagingBridgeClient>(client => client.Timeout = TimeSpan.FromSeconds(30))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         services.AddScoped<LongBeach.Application.Portal.IClientPortal, LongBeach.Infrastructure.Portal.ClientPortalService>();
+        services.AddScoped<LongBeach.Application.Portal.IPortalTabs, LongBeach.Infrastructure.Portal.PortalTabsService>();
         services.AddScoped<LongBeach.Application.Billing.IBilling, LongBeach.Infrastructure.Billing.BillingService>();
         LongBeach.Infrastructure.C6.C6ClientRegistration.AddC6Client(services, configuration);
         services.AddScoped<LongBeach.Application.Billing.IBillingPaymentGateways, LongBeach.Infrastructure.Billing.BillingPaymentGateways>();

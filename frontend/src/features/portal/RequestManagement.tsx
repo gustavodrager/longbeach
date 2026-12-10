@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from '../../lib/http'
 import { useAuth } from '../auth/authContext'
 import { dayLabel, label, messageOf, send, type Choice, type Options, type PortalRequest } from './api'
-import { QueryState } from './ClientPages'
+import { QueryState } from './QueryState'
 import './portal.css'
 import '../../pages/operational-clean.css'
 function DecisionForm({request:r,onSaved}:{request:PortalRequest;onSaved:(message:string)=>void}) {

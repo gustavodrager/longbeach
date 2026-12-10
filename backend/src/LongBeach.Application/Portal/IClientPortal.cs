@@ -7,6 +7,8 @@ public interface IClientPortal
     Task<PortalProfile> Profile(Guid user, CancellationToken ct);
     Task<PortalProfile> SaveProfile(Guid user, ProfileInput input, CancellationToken ct);
     Task<IReadOnlyList<PortalAppointment>> Agenda(Guid user, CancellationToken ct);
+    /// <summary>Lançamentos a receber das reservas, matrículas e grupos vinculados ao cliente. Só leitura.</summary>
+    Task<IReadOnlyList<PortalCharge>> Charges(Guid user, CancellationToken ct);
     Task<PortalOptions> Options(CancellationToken ct, bool staff = false);
     Task<IReadOnlyList<PortalRequest>> Requests(Guid? user, CancellationToken ct);
     Task<PortalRequest> Request(Guid user, RequestInput input, CancellationToken ct);

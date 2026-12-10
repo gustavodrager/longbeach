@@ -162,6 +162,45 @@ public sealed class ClientPortalService(LongBeachDbContext db, TimeProvider time
         if(!Uri.TryCreate(url,UriKind.Absolute,out var uri)||uri.Scheme!="https")url=null;
         return new(records.Where(r=>r.Kind=="courts"&&Text(Data(r),"status")=="Disponível").Select(r=>new PortalChoice(r.Id,r.Name)).ToArray(),records.Where(r=>staff&&r.Kind=="team"&&Text(Data(r),"status")!="Inativo").Select(r=>new PortalChoice(r.Id,r.Name)).ToArray(),url);
     }
+    public async Task<IReadOnlyList<PortalCharge>> Charges(Guid user,CancellationToken ct)
+    {
+        // A transação faz Access tomar o lock do cadastro, serializando com a revogação de um responsável.
+        await using var tx=await db.Database.BeginTransactionAsync(ct);
+        string[] kinds=["portalLinks","financeEntries","reservations","students","enrollments","rentalMonths"];
+        var rows=await db.OperationalRecords.AsNoTracking().Where(r=>kinds.Contains(r.Kind)).ToListAsync(ct);
+        var access=await Access(user,rows,ct);
+        var sources=rows.Where(r=>r.Kind is "reservations" or "enrollments" or "rentalMonths").ToDictionary(r=>r.Id);
+        // Mesma visibilidade da agenda: só o que está vinculado a este cliente. A origem precisa existir e ser do tipo informado.
+        string? Source(string kind,Guid id)
+        {
+            if(!sources.TryGetValue(id,out var row)||row.Kind!=kind)return null;
+            var p=Data(row);
+            return kind switch
+            {
+                "reservations" when !access.DeniedReservations.Contains(id)&&access.Links.Contains(("reservations",id)) => Text(p,"activityKind")=="SingleLesson"?"Aula avulsa":"Reserva",
+                "enrollments" when access.Links.Contains(("students",Id(p,"studentId"))) => "Matrícula",
+                "rentalMonths" when access.Links.Contains(("rentalGroups",Id(p,"rentalGroupId"))) => "Mensalista",
+                _ => null
+            };
+        }
+        var today=Today.ToString("yyyy-MM-dd");
+        var result=new List<PortalCharge>();
+        foreach(var entry in rows.Where(r=>r.Kind=="financeEntries"))
+        {
+            var p=Data(entry);var status=Text(p,"status");
+            if(Text(p,"direction")!="Receber"||status is not ("Pendente" or "Pago" or "Cancelado"))continue;
+            if(p["amount"] is not JsonValue value||!value.TryGetValue<decimal>(out var amount)||amount<=0)continue;
+            if(Source(Text(p,"sourceKind"),Id(p,"sourceId")) is not { } source)continue;
+            var due=Text(p,"dueDate");
+            result.Add(new(entry.Id,entry.Name,source,Text(p,"month") is { Length: >0 } month?month:null,due,amount,status,Text(p,"paidDate"),
+                status=="Pendente"&&due.Length>0&&string.CompareOrdinal(due,today)<0));
+        }
+        await tx.CommitAsync(ct);
+        // Em aberto primeiro, do vencimento mais antigo ao mais novo; depois o histórico, do mais recente.
+        return result.Where(c=>c.Status=="Pendente").OrderBy(c=>c.DueDate,StringComparer.Ordinal).ThenBy(c=>c.Description,StringComparer.Ordinal)
+            .Concat(result.Where(c=>c.Status!="Pendente").OrderByDescending(c=>c.PaidDate.Length>0?c.PaidDate:c.DueDate,StringComparer.Ordinal).ThenBy(c=>c.Description,StringComparer.Ordinal))
+            .ToArray();
+    }
     public async Task<IReadOnlyList<PortalAppointment>> Agenda(Guid user,CancellationToken ct)
     {
         var records=await db.OperationalRecords.AsNoTracking().ToListAsync(ct);return await BuildAgenda(user,records,ct);
