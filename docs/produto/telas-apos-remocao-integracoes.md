@@ -77,7 +77,9 @@ Os números de arquivo e linha vêm de um levantamento de leitura feito em 09/12
 **Fica para os próximos PRs da T1:**
 1. ~~**Atendente (D2).**~~ Entregue em 10/12/2026, abaixo.
 2. **Criar o lançamento a partir da reserva ou da aula** na mesma operação do recebimento. Hoje o gestor cria o lançamento pelo formulário já pré-preenchido e depois registra o recebimento.
-3. **Atalhos** na linha da reserva e da matrícula, e a troca do "Marcar como pago" do mensalista (`RentalInlineEditors.tsx`), que ainda grava Pago pelo PUT genérico sem passar pelo diário, para usar este endpoint.
+3. **Atalhos** na linha da reserva e da matrícula. ~~A troca do "Marcar como pago" do mensalista~~ foi entregue em 10/12/2026: a ficha do grupo abre o mesmo painel "Recebimento" e grava no diário. O painel não tem campo de conta (PagBank ou C6), que o botão antigo gravava em `receivingAccount`; as mensalidades pagas antes continuam mostrando a conta.
+
+O formulário de edição do lançamento (`/financeiro/:id`) ainda permite escolher a situação Pago sem passar pelo diário.
 
 ## T2 — Cobrança em aberto no portal do cliente
 

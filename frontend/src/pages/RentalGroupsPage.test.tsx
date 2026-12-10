@@ -218,29 +218,46 @@ it('mantém a edição após falha e salva encontro sem modificar vínculo ou me
   expect(fixture.saved[0]).toMatchObject({kind:'reservations',body:{version:4,startTime:'19:00',rentalGroupId:groupId,rentalMonth:month,amount:0}})
   expect(fixture.tables.financeEntries[0].amount).toBe(500)
 })
-it('marca a mensalidade como paga com forma de pagamento simples',async()=>{
+it('registra o recebimento da mensalidade no diário, sem marcar como pago pela edição comum',async()=>{
   const fixture=editableFixture()
+  const operations=vi.mocked(globalThis.fetch).getMockImplementation()!
+  const posted: Record<string,unknown>[]=[]
+  const history={entryId:'test-charge',version:3,status:'Pendente',amount:500,paidDate:'',items:[]}
+  vi.mocked(globalThis.fetch).mockImplementation(async(input,init)=>{
+    if(!String(input).includes('/receivables/test-charge/receipts'))return operations(input,init)
+    if(init?.method!=='POST')return json(history)
+    const body=JSON.parse(String(init.body));posted.push(body)
+    fixture.tables.financeEntries[0]={...fixture.tables.financeEntries[0],version:4,status:'Pago',paidDate:body.receivedDate,receipt:{id:body.operationId,method:body.method,receivedDate:body.receivedDate}}
+    return json({...history,version:4,status:'Pago',paidDate:body.receivedDate,items:[]})
+  })
   start(`/mensalistas/${groupId}`)
   fireEvent.click(await screen.findByRole('button',{name:'Financeiro'}))
-  fireEvent.click(screen.getByRole('button',{name:'Marcar como pago'}))
-  expect(screen.getByLabelText('Data do pagamento')).toHaveValue(today())
-  fireEvent.change(screen.getByLabelText('Forma de pagamento'),{target:{value:'PixC6'}})
-  fireEvent.click(screen.getByRole('button',{name:'Confirmar pagamento'}))
-  await screen.findByText(/Pago em .* · Pix · C6/)
-  expect(fixture.saved).toHaveLength(1)
-  expect(fixture.saved[0]).toMatchObject({kind:'financeEntries',body:{amount:500,status:'Pago',paidDate:today(),receiptSource:'CourtPix',receivingAccount:'C6',sourceId:'test-month',sourceKind:'rentalMonths',month,businessUnitId:'quadra'}})
-  expect(fixture.tables.rentalGroups[0].monthlyAmount).toBe(500)
-  expect(screen.queryByRole('button',{name:'Marcar como pago'})).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button',{name:'Registrar recebimento'}))
+  expect(await screen.findByLabelText('Data do recebimento')).toHaveValue(today())
+  fireEvent.change(screen.getByLabelText('Forma de recebimento'),{target:{value:'Pix'}})
+  fireEvent.click(screen.getByRole('button',{name:'Registrar recebimento'}))
+  await screen.findByText(/Pago em .* · Pix$/)
+  expect(posted).toHaveLength(1)
+  expect(posted[0]).toMatchObject({amount:500,receivedDate:today(),version:3,method:'Pix'})
+  expect(fixture.saved).toHaveLength(0)
+  expect(screen.queryByRole('button',{name:'Registrar recebimento'})).not.toBeInTheDocument()
 })
-it('pagamento em dinheiro não exige conta de recebimento',async()=>{
+it('fechar o recebimento não grava nada e libera as outras ações',async()=>{
   const fixture=editableFixture()
   start(`/mensalistas/${groupId}`)
   fireEvent.click(await screen.findByRole('button',{name:'Financeiro'}))
-  fireEvent.click(screen.getByRole('button',{name:'Marcar como pago'}))
-  fireEvent.change(screen.getByLabelText('Forma de pagamento'),{target:{value:'Outro'}})
-  fireEvent.click(screen.getByRole('button',{name:'Confirmar pagamento'}))
-  await screen.findByText(/Pago em .* · Dinheiro ou outra forma/)
-  expect(fixture.saved[0]).toMatchObject({kind:'financeEntries',body:{status:'Pago',receiptSource:null,receivingAccount:null}})
+  fireEvent.click(screen.getByRole('button',{name:'Registrar recebimento'}))
+  fireEvent.click(screen.getByRole('button',{name:'Fechar'}))
+  expect(screen.getByRole('button',{name:'Editar valor ou vencimento'})).toBeEnabled()
+  expect(fixture.saved).toHaveLength(0)
+})
+it('mantém a forma de pagamento das mensalidades pagas antes do diário',async()=>{
+  const fixture=editableFixture()
+  fixture.tables.financeEntries[0]={...fixture.tables.financeEntries[0],status:'Pago',paidDate:today(),receiptSource:'CourtPix',receivingAccount:'C6'}
+  start(`/mensalistas/${groupId}`)
+  fireEvent.click(await screen.findByRole('button',{name:'Financeiro'}))
+  expect(await screen.findByText(/Pago em .* · Pix · C6/)).toBeInTheDocument()
+  expect(screen.queryByRole('button',{name:'Registrar recebimento'})).not.toBeInTheDocument()
 })
 it('lista mostra mensalidade pendente',async()=>{
   editableFixture()
