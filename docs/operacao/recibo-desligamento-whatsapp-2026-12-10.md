@@ -18,6 +18,7 @@ Data: 10/12/2026, 18:17 (Brasília). Autorizado pelo proprietário; executado pe
 - `preflight.py --host-only` pronto; `preflight.py` com `api_start_permitted=true` e sem prova de schema do bridge.
 - `check-health.py` saudável com três serviços.
 - API (`/health/ready`) e site respondendo 200.
+- Logs da API depois da parada: nenhuma linha de erro nem exceção.
 
 Não foi testado um reinício da VM. A tela do WhatsApp no sistema não foi aberta; pelo código, ela passa a indicar que a conexão está indisponível, e o histórico continua consultável.
 

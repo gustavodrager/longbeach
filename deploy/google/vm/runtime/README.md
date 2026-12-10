@@ -173,6 +173,10 @@ o monitor de backup/disco é obrigatório. Sem réplica, falha do host exige rec
 
 ## WhatsApp opcional na mesma VM
 
+**Em produção o bridge está desligado desde 10/12/2026**; hoje rodam só API,
+PostgreSQL e Caddy. Como foi feito e como religar:
+[recibo](../../../../docs/operacao/recibo-desligamento-whatsapp-2026-12-10.md).
+
 `WHATSAPP_ENABLED=false` preserva o conjunto original de serviços. A ativação usa
 `WHATSAPP_ENABLED=true` e `WHATSAPP_BRIDGE_IMAGE` por digest no Artifact Registry do
 mesmo projeto; essas são as únicas opções novas do arquivo público `runtime.env`.
