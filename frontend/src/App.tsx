@@ -65,6 +65,7 @@ const TabDetailsPage = lazy(() => import('./features/attendance/AttendancePages'
 const OrdersPage = lazy(() => import('./features/attendance/AttendancePages').then(module => ({ default: module.OrdersPage })))
 const ReceivePage = lazy(() => import('./features/attendance/PaymentPages').then(module => ({ default: module.ReceivePage })))
 const ReceiveHomePage = lazy(() => import('./features/attendance/ReceiveHomePage').then(module => ({ default: module.ReceiveHomePage })))
+const DeskReceivablesPage = lazy(() => import('./features/finance/DeskReceivablesPage').then(module => ({ default: module.DeskReceivablesPage })))
 const OnlinePaymentRecoveryPage = lazy(() => import('./features/attendance/OnlinePaymentRecoveryPage').then(module => ({ default: module.OnlinePaymentRecoveryPage })))
 const ReceiptPage = lazy(() => import('./features/attendance/PaymentPages').then(module => ({ default: module.ReceiptPage })))
 const BarOverviewPage = lazy(() => import('./features/attendance/ReportPages').then(module => ({ default: module.BarOverviewPage })))
@@ -185,6 +186,7 @@ function OperationalRoutes() {
       <Route path="atendimento/pedidos" element={bar('bar:sales:operate', <OrdersPage />)} />
       <Route path="atendimento/receber" element={bar('bar:sales:operate', <ReceiveHomePage />)} />
       <Route path="atendimento/receber/:tabId" element={bar('bar:sales:operate', <ReceivePage />)} />
+      <Route path="atendimento/a-receber" element={bar('finance:receive', <DeskReceivablesPage />)} />
       <Route path="atendimento/pagamento-online/:tabId/:paymentId" element={bar('bar:sales:operate', <OnlinePaymentRecoveryPage />)} />
       <Route path="atendimento/comprovante/:tabId/:paymentId" element={bar('bar:sales:read', <ReceiptPage />)} />
       <Route path="atendimento/caixa" element={<LegacyDestination to="/bar/caixa" />} />

@@ -109,8 +109,14 @@ public static class StaffApiScope
         }
         if (path.StartsWith("/api/v1/financial-history", StringComparison.Ordinal)) return read ? Menu("finance", "reports") : Area("finance");
         if (path.StartsWith("/api/v1/received-invoices", StringComparison.Ordinal)) return Menu("stock") && Action("stock.fiscal");
-        if (path.StartsWith("/api/v1/expenses", StringComparison.Ordinal) || path.StartsWith("/api/v1/billing", StringComparison.Ordinal)
-            || path.StartsWith("/api/v1/receivables", StringComparison.Ordinal)) return Area("finance");
+        if (path.StartsWith("/api/v1/receivables", StringComparison.Ordinal))
+        {
+            // Balcão: a lista enxuta e o registro do recebimento também valem para o atendente com a ação própria.
+            // Histórico e estorno continuam só no financeiro.
+            var desk = read ? path == "/api/v1/receivables/open" : path.EndsWith("/receipts", StringComparison.Ordinal);
+            return Area("finance") || desk && Menu("receivables") && Action("receivables.operate");
+        }
+        if (path.StartsWith("/api/v1/expenses", StringComparison.Ordinal) || path.StartsWith("/api/v1/billing", StringComparison.Ordinal)) return Area("finance");
         if (!path.StartsWith("/api/v1/bar/", StringComparison.Ordinal)) return false;
 
         var bar = path["/api/v1/bar/".Length..];

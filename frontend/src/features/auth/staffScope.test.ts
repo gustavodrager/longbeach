@@ -22,6 +22,18 @@ describe('isolamento de acesso da equipe',()=>{
     expect(hasPermission({...user,canManageStaff:true},'employees:write')).toBe(true)
     expect(canManageStaff({...user,roles:['Operations'],canManageStaff:true})).toBe(false)
   })
+  it('libera A receber da arena só com o menu e a ação própria, sem abrir o restante do financeiro',()=>{
+    const desk=(menus:string[],actions:string[]):AuthUser=>({...bar(),permissions:['finance:receive'],staffAccess:{typeId:'atendente',name:'Atendente',role:'Operations',menus,actions,homePath:'/atendimento/a-receber'}})
+    const ok=desk(['receivables'],['receivables.operate'])
+    expect(staffPathAllowed(ok,'/atendimento/a-receber')).toBe(true)
+    expect(hasPermission(ok,'finance:receive')).toBe(true)
+    for(const path of ['/financeiro','/financeiro/a-receber','/recebimentos','/financeiro/despesas'])expect(staffPathAllowed(ok,path)).toBe(false)
+    expect(hasPermission(ok,'finance:read')).toBe(false)
+    expect(staffKindAllowed(ok,'financeEntries')).toBe(false)
+    expect(staffPathAllowed(desk(['receivables'],[]),'/atendimento/a-receber')).toBe(false)
+    expect(staffPathAllowed(desk(['customers'],['customers.operate']),'/atendimento/a-receber')).toBe(false)
+    expect(workHome(ok)).toBe('/atendimento/a-receber')
+  })
   it('escolhe o início disponível sem depender do menu Vender',()=>{
     const user=bar();user.staffAccess={...user.staffAccess!,menus:['bar.receive'],actions:['bar.receive'],homePath:'/atendimento/receber'}
     expect(workHome(user)).toBe('/atendimento/receber')

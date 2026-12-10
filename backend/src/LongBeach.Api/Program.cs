@@ -331,6 +331,7 @@ static void ConfigureAuthorization(IServiceCollection services, IConfiguration c
             .RequireAssertion(c => !c.User.HasClaim("requires_first_access", "true"))
             .RequireClaim("can_manage_staff", "true"));
         options.AddPolicy(AuthorizationPolicyCatalog.Management, policy => policy.RequireAuthenticatedUser().RequireAssertion(c => !c.User.HasClaim("requires_first_access", "true")).RequireRole("Manager"));
+        options.AddPolicy(ReceivableEndpoints.ReceivePolicy, policy => policy.RequireAuthenticatedUser().RequireAssertion(c => FinanceClaims.CanReceive(c.User)));
         foreach (var permission in AuthorizationPolicyCatalog.Permissions)
         {
             options.AddPolicy(permission, policy => policy.RequireClaim("permission", permission));

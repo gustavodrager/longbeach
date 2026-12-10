@@ -1,0 +1,14 @@
+.desk-receivables-search { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+.desk-receivables-search .ux-search { flex: 1 1 260px; }
+.desk-receivables-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.desk-receivable { display: grid; gap: 14px; }
+.desk-receivable-summary { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.desk-receivable-summary > div:first-child { display: grid; gap: 4px; min-width: 0; }
+.desk-receivable-action { display: grid; gap: 8px; justify-items: end; }
+.desk-receivable-meta { color: var(--muted, #5b6470); font-size: 0.9rem; }
+.desk-receivable-meta.late { color: var(--danger, #b3261e); font-weight: 600; }
+.desk-receive-form { display: grid; gap: 12px; max-width: 460px; padding-top: 12px; border-top: 1px solid var(--line, #e3e6ea); }
+.desk-receive-form .ux-button { justify-self: start; }
+@media (max-width: 600px) {
+  .desk-receivable-action { justify-items: start; width: 100%; grid-template-columns: 1fr auto; align-items: center; }
+}

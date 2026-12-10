@@ -54,6 +54,7 @@ public static class DependencyInjection
         services.AddScoped<LongBeach.Application.Overview.IOwnerOverview, LongBeach.Infrastructure.Overview.OwnerOverviewService>();
         services.AddScoped<LongBeach.Application.Finance.IExpenses, LongBeach.Infrastructure.Finance.ExpensesService>();
         services.AddScoped<LongBeach.Application.Finance.IEntryReceipts, LongBeach.Infrastructure.Finance.EntryReceiptsService>();
+        services.AddScoped<LongBeach.Application.Finance.IOpenReceivables, LongBeach.Infrastructure.Finance.OpenReceivablesService>();
         services.AddScoped<LongBeach.Application.Finance.IPartnerInvestments, LongBeach.Infrastructure.Finance.PartnerInvestmentsService>();
         LongBeach.Infrastructure.Finance.ExpenseAttachmentRegistration.AddExpenseAttachments(services);
         services.AddScoped<LongBeach.Infrastructure.C6.IC6BankingApi, LongBeach.Infrastructure.C6.C6BankingApi>();

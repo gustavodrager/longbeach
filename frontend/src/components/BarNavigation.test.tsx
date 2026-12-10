@@ -37,6 +37,20 @@ it('não oferece cadastros ou gestão de caixa ao atendente',async()=>{
  expect(extras.queryByRole('link',{name:'Receber'})).not.toBeInTheDocument()
  expect(extras.queryByRole('link',{name:'Compras'})).not.toBeInTheDocument();router.dispose()
 })
+it('mostra A receber da arena só a quem registra recebimento sem escrever no financeiro',()=>{
+ const desk:AuthUser={...owner,roles:['Operations'],permissions:['bar:sales:read','bar:sales:operate','bar:cash:operate','finance:receive']}
+ const router=mount(desk,'/atendimento/vender')
+ expect(within(screen.getByRole('navigation',{name:'Atendimento para celular'})).getByRole('link',{name:'A receber'})).toHaveAttribute('href','/atendimento/a-receber')
+ router.dispose()
+})
+it('abre A receber da arena para a equipe com o menu e a ação próprios, sem outros menus do Bar',()=>{
+ const staff:AuthUser={...owner,roles:['Operations'],permissions:['finance:receive'],staffAccess:{typeId:'atendente',name:'Atendente',role:'Operations',menus:['receivables'],actions:['receivables.operate'],homePath:'/atendimento/a-receber'}}
+ const router=mount(staff,'/atendimento/a-receber')
+ const nav=within(screen.getByRole('navigation',{name:'Atendimento para celular'}))
+ expect(nav.getAllByRole('link').map(link=>link.textContent)).toEqual(['A receber'])
+ expect(nav.getByRole('link',{name:'A receber'})).toHaveAttribute('href','/atendimento/a-receber')
+ router.dispose()
+})
 it('mantém acesso ao estoque sem liberar vendas ou cadastro de produtos',async()=>{
  const router=mount({...owner,roles:['Operations'],permissions:['bar:stock:read']})
  const nav=within(screen.getByRole('navigation',{name:'Atendimento para celular'}))

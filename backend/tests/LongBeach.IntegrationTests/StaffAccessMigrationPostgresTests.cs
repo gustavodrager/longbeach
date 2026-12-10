@@ -41,7 +41,7 @@ public sealed class StaffAccessMigrationPostgresTests
         var types = await db.Set<StaffAccessType>().OrderBy(x => x.Code).ToListAsync(); Assert.Equal(4, types.Count);
         foreach (var type in types)
         {
-            var expected = StaffAccessCatalog.Default(type.Code); Assert.Equal(expected.Id, type.Id); Assert.Equal(expected.Role, type.Role);
+            var expected = StaffAccessCatalog.SeedDefault(type.Code); Assert.Equal(expected.Id, type.Id); Assert.Equal(expected.Role, type.Role);
             Assert.Equal(expected.Menus, type.Menus); Assert.Equal(expected.Actions, type.Actions); Assert.Equal(1, type.Version);
         }
         Assert.Empty(await db.Set<StaffMembership>().ToListAsync()); Assert.Empty(await db.Set<StaffAccessOperation>().ToListAsync());

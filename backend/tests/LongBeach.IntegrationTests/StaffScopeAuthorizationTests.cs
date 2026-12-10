@@ -32,6 +32,36 @@ public sealed class StaffScopeAuthorizationTests
     }
 
     [Fact]
+    public void The_receivables_menu_lists_and_receives_but_never_reaches_history_reversal_or_the_rest_of_finance()
+    {
+        const string entry = "/api/v1/receivables/11111111-1111-1111-1111-111111111111";
+        var user = Principal(["receivables"], ["receivables.operate"]);
+        Assert.True(StaffApiScope.Allowed(user, "GET", "/api/v1/receivables/open"));
+        Assert.True(StaffApiScope.Allowed(user, "POST", entry + "/receipts"));
+        Assert.False(StaffApiScope.Allowed(user, "GET", entry + "/receipts"));
+        Assert.False(StaffApiScope.Allowed(user, "POST", entry + "/receipts/22222222-2222-2222-2222-222222222222/reversal"));
+        Assert.False(StaffApiScope.Allowed(user, "GET", "/api/v1/operations/financeentries"));
+        Assert.False(StaffApiScope.Allowed(user, "PUT", "/api/v1/operations/financeentries/11111111-1111-1111-1111-111111111111"));
+        Assert.False(StaffApiScope.Allowed(user, "GET", "/api/v1/expenses"));
+        Assert.False(StaffApiScope.Allowed(Principal(["receivables"], []), "GET", "/api/v1/receivables/open"));
+        Assert.False(StaffApiScope.Allowed(Principal(["receivables"], []), "POST", entry + "/receipts"));
+        Assert.False(StaffApiScope.Allowed(Principal(["customers"], ["customers.operate"]), "GET", "/api/v1/receivables/open"));
+    }
+
+    [Fact]
+    public void The_finance_menu_keeps_reading_history_and_reversing_only_with_its_own_action()
+    {
+        const string entry = "/api/v1/receivables/11111111-1111-1111-1111-111111111111";
+        var reader = Principal(["finance"], []);
+        Assert.True(StaffApiScope.Allowed(reader, "GET", "/api/v1/receivables/open"));
+        Assert.True(StaffApiScope.Allowed(reader, "GET", entry + "/receipts"));
+        Assert.False(StaffApiScope.Allowed(reader, "POST", entry + "/receipts"));
+        var writer = Principal(["finance"], ["finance.operate"]);
+        Assert.True(StaffApiScope.Allowed(writer, "POST", entry + "/receipts"));
+        Assert.True(StaffApiScope.Allowed(writer, "POST", entry + "/receipts/22222222-2222-2222-2222-222222222222/reversal"));
+    }
+
+    [Fact]
     public void Unit_removal_requires_sales_and_orders_access_without_supervision()
     {
         const string path = "/api/v1/bar/tabs/11111111-1111-1111-1111-111111111111/items/22222222-2222-2222-2222-222222222222/remove-unit";

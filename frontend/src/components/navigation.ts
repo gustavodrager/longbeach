@@ -1,12 +1,15 @@
 import type { OperationalKind } from '../features/operations/DemoDataProvider'
 import type { IconName } from './NavigationIcon'
 
-export type Destination = { label: string; href: string; kind?: OperationalKind; permission?: string; anyPermission?: string[]; owner?: boolean; staffOwner?: boolean; related?: Destination[] }
+export type Destination = { label: string; href: string; kind?: OperationalKind; permission?: string; anyPermission?: string[]; owner?: boolean; staffOwner?: boolean; hideWith?: string; related?: Destination[] }
 export type NavigationGroup = Destination & { icon: IconName; children?: Destination[] }
+/** Recebimento de reservas, aulas e mensalidades no balcão (ADR-029, D2). Fica na barra do atendimento, não no menu Bar da gestão. */
+export const deskReceivablesHref = '/atendimento/a-receber'
 export const barNavigation: NavigationGroup[] = [
   { label: 'Vender', icon: 'plus', href: '/atendimento/vender', permission: 'bar:sales:operate' },
   { label: 'Comandas', icon: 'orders', href: '/atendimento/comandas', permission: 'bar:sales:read' },
   { label: 'Receber', icon: 'wallet', href: '/atendimento/receber', permission: 'bar:sales:operate' },
+  { label: 'A receber', icon: 'orders', href: deskReceivablesHref, permission: 'finance:receive', hideWith: 'finance:write' },
   { label: 'Caixa', icon: 'wallet', href: '/bar/caixa', anyPermission: ['bar:cash:operate', 'bar:supervise'] },
   { label: 'Lista de compras', icon: 'orders', href: '/bar/lista-de-compras', permission: 'bar:sales:read' },
   { label: 'Produtos e estoque', icon: 'bar', href: '/bar/produtos', anyPermission: ['bar:catalog:write', 'bar:stock:read'] },
@@ -14,7 +17,7 @@ export const barNavigation: NavigationGroup[] = [
   { label: 'Compras', icon: 'wallet', href: '/bar/compras', permission: 'bar:purchases:manage' },
   { label: 'Resumo', icon: 'home', href: '/bar/indicadores', permission: 'bar:finance:read' },
 ]
-export const attendantNavigation = barNavigation.filter(item => ['/atendimento/vender', '/atendimento/comandas', '/atendimento/receber', '/bar/caixa'].includes(item.href))
+export const attendantNavigation = barNavigation.filter(item => ['/atendimento/vender', '/atendimento/comandas', '/atendimento/receber', deskReceivablesHref, '/bar/caixa'].includes(item.href))
 export const managementNavigation: NavigationGroup[] = [
   { label: 'Visão geral', icon: 'home', href: '/' },
   { label: 'Clientes', icon: 'people', href: '/clientes', permission: 'customers:read' },
@@ -37,7 +40,7 @@ export const managementNavigation: NavigationGroup[] = [
     { label: 'Investimentos', href: '/financeiro/investimentos', staffOwner: true },
     { label: 'Histórico', href: '/financeiro/historico', owner: true },
   ] },
-  { label: 'Bar', icon: 'bar', href: '/bar', children: barNavigation },
+  { label: 'Bar', icon: 'bar', href: '/bar', children: barNavigation.filter(item => item.href !== deskReceivablesHref) },
   { label: 'Administração', icon: 'tools', href: '/equipe', children: [
     { label: 'Equipe', href: '/equipe', kind: 'team', related: [{ label: 'Acesso dos professores', href: '/administracao/professores', staffOwner: true }] },
   ] },
