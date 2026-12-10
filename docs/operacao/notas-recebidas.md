@@ -83,7 +83,21 @@ A captura é opcional na inicialização: se a materialização do certificado f
 
 ### Vencimento do certificado
 
-O certificado em uso vence em **16/03/2027, 15:00** (Brasília). A tela não avisa. Providenciar a renovação no início de março, criar uma versão nova dos dois segredos, apontar o manifesto para elas, aplicar e recriar somente a API.
+O certificado em uso vence em **16/03/2027, 15:00** (Brasília). A tela não avisa, e depois do vencimento a captura para.
+
+| Quando | O que fazer |
+|---|---|
+| Até 01/02/2027 | O proprietário pede o certificado A1 novo da empresa à certificadora ou ao contador. |
+| Até 01/03/2027 | Trocar o certificado em produção, pelos passos abaixo. |
+| 08/03/2027 | Última conferência: a tela precisa mostrar consulta recente feita com o certificado novo. |
+
+Troca, com autorização do proprietário:
+
+1. Conferir a validade e o CNPJ do arquivo novo com o comando `openssl` do passo 3 da ativação.
+2. Enviar o `.pfx` e a senha como **versões novas** dos segredos `longbeach-sefaz-a1-pfx` e `longbeach-sefaz-a1-password`, com `deploy/google/upload-secret.sh`. Apagar o arquivo da senha depois.
+3. Em `/etc/longbeach/sefaz-bootstrap.json`, apontar `certificateVersion` e `passwordVersion` para os números novos. A permissão da conta da VM vale para o segredo inteiro, mas conferir se não há restrição por versão.
+4. Aplicar com `systemctl start longbeach-sefaz-secrets.service` e recriar somente a API, conforme [o runbook da VM](../../deploy/google/vm/runtime/README.md#captura-sefaz-opcional-na-mesma-vm). Não usar `systemctl restart longbeach-runtime`.
+5. Conferir na tela a consulta seguinte. Retorno: voltar os dois números no manifesto enquanto o certificado antigo ainda valer.
 
 ### Desativar
 
