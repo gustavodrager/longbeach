@@ -29,7 +29,7 @@ Registrar o resultado, com data e responsável, em um recibo `docs/operacao/reci
 
 Se existir `/run/longbeach/appsettings.Production.json`, conferir que ele não reativa nada, sem imprimir o arquivo.
 
-**2. Bridge do WhatsApp.** Está **ligado** (`WHATSAPP_ENABLED=true`), pareado e recebendo eventos, mesmo com o envio pela API desligado. Conferir o estado da conta e o volume recente de mensagens. Desligá-lo é decisão do proprietário.
+**2. Bridge do WhatsApp.** [Desligado em 10/12/2026](recibo-desligamento-whatsapp-2026-12-10.md). Na conferência estava **ligado** (`WHATSAPP_ENABLED=true`), pareado e recebendo eventos, mesmo com o envio pela API desligado. Conferir o estado da conta e o volume recente de mensagens. Desligá-lo é decisão do proprietário.
 
 **3. Atividade recente.** Nos logs da API procurar execução dos workers e chamadas aos endpoints `/messaging/*`, `/billing/*`, `/me/billing/*`, `/integrations/pagbank/*`, `/integrations/c6/*` e `/financial-history/c6|pagbank-edi`. Esperado: somente `POST /api/v1/messaging/bridge/events`, enquanto o bridge estiver ligado, e varreduras externas rejeitadas. Qualquer uso real vira pergunta ao proprietário antes de seguir. **Limite:** o log se perde quando o contêiner é recriado (a cada publicação) e é rotacionado em 30 MB, então não cobre 30 dias; complementar com as datas das tabelas e colher os logs antes de publicar.
 
