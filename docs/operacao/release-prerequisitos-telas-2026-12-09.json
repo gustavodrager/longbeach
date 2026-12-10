@@ -1,0 +1,53 @@
+{
+ "published_date_sao_paulo": "2026-12-09",
+ "status": "published-and-verified",
+ "source_commit": "b5c346a9997a06ede4002b774164f5540e2a0404",
+ "pr": [
+  137
+ ],
+ "authorization": "Owner chose, in a confirmation that named each action, to merge PR 137 into main, trigger release-images for Production and update the API on the Production VM, and approved the Production environment run in GitHub. The site, the database and the WhatsApp bridge were not part of the request",
+ "ci_run": 48377951744,
+ "workflow_run": 48379707094,
+ "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/48379707094",
+ "workflow_conclusion": "success",
+ "scope": "API only, no migration (schema 40 unchanged). Prerequisites of the post-removal screens (ADR-029, docs/produto/telas-apos-remocao-integracoes.md): P1 financeEntries audit records direction, amount, due date, status, paid date, source and month before and after, without the entry name; P2 ClientPortalService.Decide refuses an amount change without finance:write (403) and a reschedule keeps the reservation amount; P4 ArenaClock replaces the fixed UTC-3 offset in the operations PUT, rental groups, portal, monthly control and staged import",
+ "google_project": "parsero-prod-20261022",
+ "vm": "longbeach-economy",
+ "zone": "southamerica-east1-a",
+ "previous_api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:b19fb1e3c146571914b383cec7d3342376904946ebcba31f003c1ca4502e178f",
+ "api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:d872418f53b09d77a1ba352514670c0e5496191a332d9fba7807fa17dff360ba",
+ "api_digest": "sha256:d872418f53b09d77a1ba352514670c0e5496191a332d9fba7807fa17dff360ba",
+ "web_image_digest": "sha256:6bd579a115e955abec83125ca67cd06c90757c740c240725497b80a0a62f6291",
+ "web_published": false,
+ "schema_migration_count_before": 40,
+ "schema_migration_count": 40,
+ "migrations_applied": 0,
+ "bootstrap_updated": false,
+ "preflight_updated": false,
+ "installed_preflight_sha256": "807684341f47f5deb44caae81a526556e9ed181dd719468bc836dd87fe467eb0",
+ "method": "release-images workflow (CI already green on main for the exact commit, quality gate skipped by design) -> digest resolved from the GHCR tag production-<commit> -> provenance checked against the commit -> GHCR index mirrored to Artifact Registry with the same digest -> stage on the VM (baseline, schema 40, installed preflight hash, image labels, messaging and AI disabled, image pulled; API untouched) -> up (only API_IMAGE changed in runtime.env, preflight ready, API container recreated). Postgres, Caddy and the WhatsApp bridge kept running with the same container ids and start times. No backup was taken because no database change was made",
+ "api_recreated_at": "2026-12-09T16:05:34-03:00",
+ "post_check": {
+  "api_error_log_lines": 0,
+  "api_restart_count": 0,
+  "all_containers_healthy": true,
+  "migrations_in_database": 40,
+  "failed_units": [],
+  "temporary_registry_auth_left": [],
+  "sefaz_configured": true,
+  "preflight_status": "ready",
+  "workers_enabled": true
+ },
+ "firebase": "not touched",
+ "rollback": {
+  "possible": true,
+  "note": "Same schema 40, so the previous image b19fb1e3 can be switched back with the prepared rollback phase (phase.py rollback), which restores API_IMAGE, checks the preflight and recreates only the API"
+ },
+ "verification": {
+  "source": "Container image digest on the VM equals the planned digest; provenance of the GHCR image cites the release commit; the anonymous route probe was not used as proof of the new version",
+  "api_healthy_after_recreate": true,
+  "behavior_exercised_with_production_data": false,
+  "note": "The audit values and the amount guard are covered by integration tests that ran in CI; they were not exercised against production data in this release"
+ },
+ "evidence_relative_to_checkout": "../evidencias/publicacao-prerequisitos-telas-2026-12-09"
+}

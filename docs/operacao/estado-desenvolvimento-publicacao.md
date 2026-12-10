@@ -26,7 +26,9 @@ A revisão #78 integrou a exclusão de turmas com histórico (`24ca888`). A revi
 
 ## Publicação concluída
 
-**Mais recente (09/12/2026):** API e site no commit `942e5e359f1ce81f56fe66e348bec5e1378a2976` (PR #133, clientes pendentes e importação de contatos), com a migration `20261209120000_CustomerLeadStatus` (schema 40). Release: https://github.com/gustavodrager/longbeach/actions/runs/48303688875 · Recibo: `release-clientes-pendentes-2026-12-09.json`. Os parágrafos abaixo são o histórico anterior.
+**Mais recente (09/12/2026, tarde):** somente a API, no commit `b5c346a9997a06ede4002b774164f5540e2a0404` (PR #137, pré-requisitos das telas pós-remoção: auditoria financeira com valores, guarda de valor no portal e data de São Paulo), sem migration (schema 40). O site segue no commit `942e5e3`. Release: https://github.com/gustavodrager/longbeach/actions/runs/48379707094 · Recibo: `release-prerequisitos-telas-2026-12-09.json`. A decisão de remover as integrações está no [ADR-029](../adr/ADR-029-remocao-integracoes-bancarias-e-mensageria.md) e nada dela foi executado em produção.
+
+Antes, em 09/12/2026 (manhã): API e site no commit `942e5e359f1ce81f56fe66e348bec5e1378a2976` (PR #133, clientes pendentes e importação de contatos), com a migration `20261209120000_CustomerLeadStatus` (schema 40). Release: https://github.com/gustavodrager/longbeach/actions/runs/48303688875 · Recibo: `release-clientes-pendentes-2026-12-09.json`. Os parágrafos abaixo são o histórico anterior.
 
 Antes, em 08/12/2026: site no commit `6894b82047ede8d227d9717b49d27c7355b7e9e9` (PR #131, lista de compras no menu superior do Bar); somente o site foi publicado e a API segue em `37880fc` (schema 39). Release: https://github.com/gustavodrager/longbeach/actions/runs/48202884808 · Recibo: `release-menu-lista-compras-2026-12-08.json`.
 
