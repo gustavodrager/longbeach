@@ -1,0 +1,1 @@
+export function QueryState({query}:{query:{isPending:boolean;isError:boolean;refetch:()=>unknown}}) { return query.isPending?<p role="status">Carregando sua área…</p>:query.isError?<div className="portal-alert" role="alert">Não foi possível atualizar. <button onClick={()=>void query.refetch()}>Tentar novamente</button></div>:null }

@@ -6,8 +6,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../auth/authContext'
 import { ApiError, apiFetch } from '../../lib/http'
 import { money } from '../attendance/api'
-import { AccountItems } from '../billing/AccountItems'
-import type { Account } from '../billing/api'
+import { QueryState } from './QueryState'
+import { TabItems } from './TabItems'
+import { paymentGuidance, sumCents, type PortalBarTab, type PortalCharge } from './payments'
+import './portal-payments.css'
 import { moveDate } from '../arena/agenda'
 import { AvailabilityPicker } from './AvailabilityPicker'
 import './portal-service-clean.css'
@@ -15,20 +17,18 @@ import { HelpContact } from './ClientLayout'
 import type { Customer } from '../customers/api'
 import { dayLabel, label, messageOf, send, today, usePortal, type Appointment, type Options, type PortalRequest, type Profile } from './api'
 
-export function QueryState({query}:{query:{isPending:boolean;isError:boolean;refetch:()=>unknown}}) { return query.isPending?<p role="status">Carregando sua área…</p>:query.isError?<div className="portal-alert" role="alert">Não foi possível atualizar. <button onClick={()=>void query.refetch()}>Tentar novamente</button></div>:null }
 export function PortalHome() {
   const profile = usePortal<Profile>('profile')
   const agenda = usePortal<Appointment[]>('agenda')
   const requests = usePortal<PortalRequest[]>('requests')
-  const { user } = useAuth()
-  const accounts = useQuery({ queryKey: ['billing', user?.id, '/api/v1/me/billing'], queryFn: () => apiFetch<Account[]>('/api/v1/me/billing/accounts'), refetchOnWindowFocus: true })
+  const charges = usePortal<PortalCharge[]>('charges')
+  const tabs = usePortal<PortalBarTab[]>('bar')
   const next = agenda.data?.find(a => a.canChange)
   const pending = requests.data?.filter(r => ['Sent', 'Reviewing', 'Alternative'].includes(r.status)) ?? []
   const recentReplies = requests.data?.filter(r => ['Confirmed', 'Declined', 'Withdrawn'].includes(r.status)).slice(0, 2) ?? []
-  const currentAccounts = !accounts.isError ? accounts.data : undefined
-  const due = currentAccounts?.reduce((total, a) => total + a.payable, 0)
-  const inConfirmation = currentAccounts?.reduce((total, a) => total + a.pending, 0) ?? 0
-  const bar = currentAccounts?.some(a => a.kind === 'Bar' && a.state === 'Open')
+  const open = charges.isError ? undefined : charges.data?.filter(c => c.status === 'Pendente')
+  const due = sumCents(open?.map(c => c.amount) ?? [])
+  const bar = !tabs.isError && Boolean(tabs.data?.length)
   return <div className="portal-home">
     <header className="portal-title"><h1>Minha área</h1></header>
     <QueryState query={agenda} />
@@ -57,14 +57,14 @@ export function PortalHome() {
         <Link to="/minha-area/agenda#solicitacoes">Ver solicitações e respostas</Link>
       </section>
       <section className="portal-card" aria-labelledby="home-payments">
-        <h2 id="home-payments">Pagamentos</h2><QueryState query={accounts} />
-        {currentAccounts && <>
-          {due ? <p className="portal-payment-summary"><strong>{money(due)}</strong><span>Disponível para pagar</span></p> : <p>Nenhum valor disponível para pagar.</p>}
-          {inConfirmation > 0 && <p>{money(inConfirmation)} em confirmação</p>}
-          <Link to="/minha-area/pagamentos">Ver contas</Link>
+        <h2 id="home-payments">Pagamentos</h2><QueryState query={charges} />
+        {open && <>
+          {due ? <p className="portal-payment-summary"><strong>{money(due)}</strong><span>Em aberto</span></p> : <p>Nenhuma cobrança em aberto.</p>}
+          <Link to="/minha-area/pagamentos">Ver pagamentos</Link>
         </>}
       </section>
       {bar && <section className="portal-card" aria-labelledby="home-tab"><h2 id="home-tab">Comanda aberta</h2><Link to="/minha-area/bar">Ver comanda</Link></section>}
+      {tabs.isError && <section className="portal-card" aria-labelledby="home-tab-error"><h2 id="home-tab-error">Comanda do bar</h2><QueryState query={tabs} /></section>}
     </div>
   </div>
 }
@@ -114,9 +114,18 @@ function RequestForm({help=false}:{help?:boolean}) {
     <form className="portal-card portal-form portal-service-form" onSubmit={e=>void submit(e)}><fieldset disabled={busy||uncertain}>{slot&&<><div className="portal-actions" aria-label="Escolher data rapidamente"><button type="button" onClick={()=>setDate(today())}>Hoje</button><button type="button" onClick={()=>setDate(moveDate(today(),1))}>Amanhã</button></div><label>Data desejada<input type="date" lang="pt-BR" required min={today()} value={date} onChange={e=>setDate(e.target.value)}/></label><AvailabilityPicker date={date} courtId={effectiveCourt||undefined} disabled={busy||uncertain} onPick={(from,to,id)=>{setStart(from);setEnd(to);if(id)setCourt(id)}}/><div className="portal-two"><label>Das<input type="time" lang="pt-BR" required value={start} onChange={e=>setStart(e.target.value)}/></label><label>Até<input type="time" lang="pt-BR" aria-describedby="end-time-hint" required value={end} onChange={e=>setEnd(e.target.value)}/></label></div><p id="end-time-hint">00:00 significa meia-noite ao final desse dia.</p>{(options.data?.courts.length??0)>1&&<label>Preferência de quadra<select value={court} onChange={e=>setCourt(e.target.value)}><option value="">A equipe pode indicar</option>{options.data?.courts.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}</>}<label>{help?'Como podemos ajudar?':'Mensagem para a equipe'}<textarea required={help||kind==='Cancellation'} maxLength={1000} rows={3} value={message} onChange={e=>setMessage(e.target.value)}/></label></fieldset>{error&&<p role="alert">{error}</p>}{uncertain&&!busy&&<p>Verifique o envio para recuperar a mesma solicitação.</p>}<button className="portal-primary" disabled={busy||(['Reschedule','Cancellation'].includes(kind)&&!original?.canChange)}>{busy?'Enviando…':uncertain?'Verificar envio':'Enviar solicitação'}</button></form>{help&&<HelpContact/>}</div>
 }
 export function PortalBar() {
-  const {user}=useAuth();const accounts=useQuery({queryKey:['billing',user?.id,'/api/v1/me/billing'],queryFn:()=>apiFetch<Account[]>('/api/v1/me/billing/accounts'),refetchInterval:15000});const [error,setError]=useState('');const [busy,setBusy]=useState('')
+  const tabs=usePortal<PortalBarTab[]>('bar',15000);const [error,setError]=useState('');const [busy,setBusy]=useState('')
+  const rows=tabs.isError?undefined:tabs.data
   async function open(id:string){setBusy(id);setError('');try{const access=await send<{token:string}>(`/api/v1/me/portal/bar/${id}/access`,{operationId:crypto.randomUUID()});window.location.assign(`/cliente#token=${encodeURIComponent(access.token)}`)}catch(e){setError(messageOf(e))}finally{setBusy('')}}
-  return <div className="portal-service-clean portal-bar-page"><header className="portal-title"><h1>Bar</h1></header><QueryState query={accounts}/>{(!accounts.isError ? accounts.data : undefined)?.filter(a=>a.kind==='Bar'&&a.state==='Open').map(a=><article className="portal-card" key={a.id}><h2>{a.title}</h2><dl className="billing-totals"><div><dt>Total da comanda</dt><dd>{money(a.total)}</dd></div><div><dt>Já pago</dt><dd>{money(a.paid)}</dd></div><div><dt>Em confirmação</dt><dd>{money(a.pending)}</dd></div><div><dt>Disponível para pagar</dt><dd>{money(a.payable)}</dd></div></dl><AccountItems account={a}/><div className="portal-actions"><Link className="portal-primary" to={`/minha-area/pagamentos?conta=${encodeURIComponent(a.id)}`}>Ver conta e pagar</Link><button disabled={Boolean(busy)} onClick={()=>void open(a.id)}>{busy===a.id?'Abrindo…':'Abrir cardápio e comanda'}</button></div></article>)}{accounts.data&&!accounts.isError&&!accounts.data.some(a=>a.kind==='Bar'&&a.state==='Open')&&<section className="portal-card"><h2>Nenhuma comanda aberta</h2><p>Peça à equipe o QR da sua comanda para pedir pelo celular.</p></section>}{error&&<p role="alert">{error}</p>}<section className="portal-card"><h2>Pagamentos e comprovantes</h2><Link to="/minha-area/pagamentos">Ver pagamentos</Link></section><HelpContact/></div>
+  return <div className="portal-service-clean portal-bar-page"><header className="portal-title"><h1>Bar</h1></header><QueryState query={tabs}/>
+    {rows?.map(tab=><article className="portal-card" key={tab.id}><h2>{tab.title}</h2>
+      <dl className="portal-totals"><div><dt>Total da comanda</dt><dd>{money(tab.total)}</dd></div><div><dt>Já pago</dt><dd>{money(tab.paid)}</dd></div>{tab.pending>0&&<div><dt>Em confirmação</dt><dd>{money(tab.pending)}</dd></div>}<div><dt>Em aberto</dt><dd>{money(tab.due)}</dd></div></dl>
+      <TabItems tab={tab}/>{tab.due>0&&<p>{paymentGuidance}</p>}
+      <div className="portal-actions"><button className="portal-primary" disabled={Boolean(busy)} onClick={()=>void open(tab.id)}>{busy===tab.id?'Abrindo…':'Abrir cardápio e comanda'}</button></div>
+    </article>)}
+    {rows?.length===0&&<section className="portal-card"><h2>Nenhuma comanda aberta</h2><p>Peça à equipe o QR da sua comanda para pedir pelo celular.</p></section>}
+    {error&&<p role="alert">{error}</p>}
+    <section className="portal-card"><h2>Pagamentos</h2><Link to="/minha-area/pagamentos">Ver pagamentos</Link></section><HelpContact/></div>
 }
 type ProfileIntent = { input: { operationId: string; name: string; phone: string; expectedVersion?: number }; reminders: boolean; canonical?: {name: string; phone: string} }
 function readProfileIntent(key: string): ProfileIntent | null {

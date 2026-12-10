@@ -34,29 +34,30 @@ it('início conserva compromisso, resposta, comanda e valores do próprio client
   if(url.endsWith('/profile'))return json({...profile,links:[{kind:'students',sourceId:'own-student',name:'Cliente teste'}]})
   if(url.endsWith('/agenda'))return json([appointment])
   if(url.endsWith('/requests'))return json([request,{...request,id:'reply',status:'Confirmed',reply:'Reserva confirmada pela equipe'}])
-  return json([{id:'own-tab',kind:'Bar',state:'Open',payable:25,pending:10}])
+  if(url.endsWith('/charges'))return json([{id:'due',status:'Pendente',amount:25},{id:'old',status:'Pago',amount:90}])
+  return json([{id:'own-tab'}])
  })
  mount(<PortalHome/>)
  expect(await screen.findByRole('heading',{name:'Beach tênis'})).toBeInTheDocument()
  expect(screen.getByText(/18:00–19:00/)).toBeInTheDocument();expect(screen.getByText(/Quadra 2 · Professor: Professora teste/)).toBeInTheDocument()
  expect(screen.getByRole('link',{name:'Ver compromisso'})).toHaveAttribute('href','/minha-area/agenda?atividade=own-class')
  expect(screen.getByText(/Reserva confirmada pela equipe/)).toBeInTheDocument();expect(screen.getByText('1')).toBeInTheDocument()
- expect(screen.getByText(/R\$\s*25,00/)).toBeInTheDocument();expect(screen.getByText(/R\$\s*10,00 em confirmação/)).toBeInTheDocument()
+ expect(await screen.findByText(/R\$\s*25,00/)).toBeInTheDocument();expect(screen.queryByText(/R\$\s*115,00/)).not.toBeInTheDocument()
  expect(screen.getByRole('link',{name:'Ver comanda'})).toHaveAttribute('href','/minha-area/bar')
  expect(screen.queryByRole('heading',{name:'Cadastro sem vínculos'})).not.toBeInTheDocument()
  expect(fetch.mock.calls.every(([url,init])=>String(url).startsWith('/api/v1/me/')&&!init?.method)).toBe(true)
 })
 it('falha no início mantém alerta e tentativa sem indicar agenda ou saldo vazios',async()=>{
  vi.spyOn(globalThis,'fetch').mockResolvedValue(json({message:'Falha temporária'},503));mount(<PortalHome/>)
- expect(await screen.findAllByRole('alert')).toHaveLength(3)
- expect(screen.queryByText('Nenhum compromisso nos próximos 60 dias.')).not.toBeInTheDocument();expect(screen.queryByText('Nenhum valor disponível para pagar.')).not.toBeInTheDocument();expect(screen.queryByText('Nenhuma solicitação pendente.')).not.toBeInTheDocument()
- expect(screen.getAllByRole('button',{name:'Tentar novamente'})).toHaveLength(3)
+ expect(await screen.findAllByRole('alert')).toHaveLength(4)
+ expect(screen.queryByText('Nenhum compromisso nos próximos 60 dias.')).not.toBeInTheDocument();expect(screen.queryByText('Nenhuma cobrança em aberto.')).not.toBeInTheDocument();expect(screen.queryByText('Nenhuma solicitação pendente.')).not.toBeInTheDocument()
+ expect(screen.getAllByRole('button',{name:'Tentar novamente'})).toHaveLength(4)
 })
 it('cliente do bar sem aulas ou reservas mantém comanda e ajuda discreta sem alerta cadastral',async()=>{
  const fetch=vi.spyOn(globalThis,'fetch').mockImplementation(async input=>{
   const url=String(input)
   if(url.endsWith('/profile'))return json(profile)
-  if(url.endsWith('/billing/accounts'))return json([{id:'bar-only',kind:'Bar',state:'Open',payable:0,pending:0}])
+  if(url.endsWith('/me/portal/bar'))return json([{id:'bar-only'}])
   return json([])
  })
  mount(<PortalHome/>)
@@ -135,9 +136,11 @@ it('cliente pode recusar proposta pendente com controle de versão',async()=>{
  const calls:unknown[]=[];vi.spyOn(globalThis,'fetch').mockImplementation(async(input,init)=>{if(init?.method==='POST')calls.push([String(input),JSON.parse(String(init.body))]);return json({courts:[],teachers:[]})});mount(<RequestCard request={request}/>);fireEvent.click(screen.getByRole('button',{name:'Recusar proposta e encerrar pedido'}));await waitFor(()=>expect(calls).toEqual([['/api/v1/me/portal/requests/r1/withdraw',{version:2}]]))
 })
 
-it('bar permite consultar itens e abrir a conta correta sem emitir acesso automaticamente',async()=>{
- const fetch=vi.spyOn(globalThis,'fetch').mockImplementation(async()=>json([{id:'bar-own',kind:'Bar',state:'Open',title:'Comanda da visita',total:22,paid:5,pending:10,payable:7,payments:[],items:[{id:'water',name:'Água',quantity:2,unitPrice:5,total:10,state:'Fulfilled'}]}]));mount(<PortalBar/>,'/minha-area/bar')
- expect(await screen.findByRole('link',{name:'Ver conta e pagar'})).toHaveAttribute('href','/minha-area/pagamentos?conta=bar-own');fireEvent.click(screen.getByText('Itens da comanda'));expect(screen.getByText('2 × Água')).toBeInTheDocument();expect(screen.getByText('Em confirmação')).toBeInTheDocument();expect(fetch.mock.calls.every(([,init])=>!init?.method)).toBe(true)
+it('bar permite consultar itens sem oferecer pagamento online nem emitir acesso automaticamente',async()=>{
+ const fetch=vi.spyOn(globalThis,'fetch').mockImplementation(async()=>json([{id:'bar-own',title:'Comanda da visita',total:22,paid:5,pending:0,due:17,discount:0,items:[{id:'water',name:'Água',quantity:2,unitPrice:5,total:10,state:'Fulfilled'}]}]));mount(<PortalBar/>,'/minha-area/bar')
+ expect(await screen.findByRole('button',{name:'Abrir cardápio e comanda'})).toBeEnabled();fireEvent.click(screen.getByText('Itens da comanda'));expect(screen.getByText('2 × Água')).toBeInTheDocument();expect(screen.getByText(/R\$\s*17,00/)).toBeInTheDocument()
+ expect(screen.getByText(/procure a recepção da Long Beach/)).toBeInTheDocument();expect(screen.queryByRole('link',{name:/pagar/i})).not.toBeInTheDocument()
+ expect(fetch.mock.calls.every(([url,init])=>String(url).startsWith('/api/v1/me/portal/')&&!init?.method)).toBe(true)
 })
 
 it('preferência interrompida retoma somente etapa do portal sem criar cliente novamente',async()=>{

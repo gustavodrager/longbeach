@@ -17,3 +17,8 @@ public sealed record PortalCandidates(IReadOnlyList<PortalChoice> Users, IReadOn
 
 public sealed record PortalFreeInterval(string StartTime, string EndTime);
 public sealed record PortalAvailability(string Date, Guid? CourtId, string Status, IReadOnlyList<PortalFreeInterval> FreeIntervals, DateTimeOffset UpdatedAtUtc);
+
+/// <summary>Cobrança da Quadra visível ao cliente. Só o necessário para ele entender o que deve e o que já pagou: sem observações nem dados internos.</summary>
+public sealed record PortalCharge(Guid Id, string Description, string Source, string? Competence, string DueDate, decimal Amount, string Status, string PaidDate, bool Overdue);
+public sealed record PortalTabItem(Guid Id, string Name, decimal Quantity, decimal UnitPrice, decimal Total, string State);
+public sealed record PortalBarTab(Guid Id, string Title, decimal Total, decimal Paid, decimal Pending, decimal Due, decimal Discount, IReadOnlyList<PortalTabItem> Items);

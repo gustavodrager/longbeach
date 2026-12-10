@@ -108,6 +108,13 @@ O formulário de edição do lançamento (`/financeiro/:id`) ainda permite escol
 
 **Fora de escopo.** Pagar online, enviar lembrete por WhatsApp, comprovante emitido ao cliente.
 
+**Estado da implementação (10/12/2026).** Implementada.
+- `GET /api/v1/me/portal/charges` deriva as cobranças dos lançamentos a receber de reserva, matrícula e mensalista que estão nos vínculos do cliente, com a mesma regra de visibilidade da agenda (incluindo o responsável autorizado). Devolve descrição, origem, competência, vencimento, valor, situação e data do pagamento, sem observações.
+- `GET /api/v1/me/portal/bar` devolve as comandas abertas em que o cliente é o responsável vinculado.
+- `/minha-area/pagamentos`, o início e a aba Bar deixaram de chamar `/me/billing/*`. O botão "Ver conta e pagar" saiu; no lugar fica o texto da D5.
+- Uma reserva confirmada por solicitação do próprio cliente aparece na agenda, mas só entra em Pagamentos se a gestão a vincular (D4).
+- A cópia dos vínculos de `billing_accounts` da Quadra para `portalLinks` não é necessária: em 10/12/2026 a produção só tinha um vínculo do tipo Bar.
+
 ## T3 — A receber e inadimplência por cliente
 
 **Objetivo.** Responder "quem me deve, quanto e há quanto tempo?" e agir (cobrar, registrar recebimento).

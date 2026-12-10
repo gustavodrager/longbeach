@@ -1,0 +1,15 @@
+.portal-charges { list-style: none; margin: 0; padding: 0; display: grid; }
+.portal-charges li { display: flex; justify-content: space-between; align-items: start; gap: 16px; padding: 12px 0; border-top: 1px solid #ddd9ce; }
+.portal-charges li > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.portal-charges li span { font-size: .9rem; }
+.portal-charges li > b { white-space: nowrap; }
+.portal-charge-overdue { color: #9b2c1f; font-weight: 700; }
+.portal-charges-total strong { font-size: 1.4rem; }
+.portal-totals { display: flex; flex-wrap: wrap; gap: 24px; margin: 12px 0; }
+.portal-totals dt { font-size: .85rem; }
+.portal-totals dd { margin: 4px 0 0; font-weight: 700; font-size: 1.15rem; }
+.portal-tab-items summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.portal-tab-items ul { list-style: none; margin: 0; padding: 0; }
+.portal-tab-items li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid #ddd9ce; }
+.portal-tab-items li > span { flex-shrink: 0; max-width: 110px; text-align: right; }
+.portal-tab-items li small { display: block; font-size: .8rem; }
