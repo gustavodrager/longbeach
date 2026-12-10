@@ -9,6 +9,7 @@ import type { RentalGroup, RentalMember, RentalMonth } from '../features/arena/r
 import { weekDays } from '../features/arena/rentals'
 import { RentalMusicPreferences } from '../features/arena/RentalMusicPreferences'
 import { allocationChoice, allocationFields } from '../features/finance/businessUnits'
+import { EntryReceiptPanel } from '../features/finance/EntryReceiptPanel'
 import { DetailList, Feedback, Field, Group, Notes, SaveRow, Status, currency, displayDate, today, useSave } from './arenaUi'
 
 const RentalEditingContext = createContext<{active: string; setActive: Dispatch<SetStateAction<string>>}>({active: '', setActive: () => {}})
@@ -57,49 +58,41 @@ export function MeetingInline({ meeting }: { meeting: Reservation }) {
   </article>
 }
 
-type PaymentMethod = 'PixPagBank' | 'PixC6' | 'Outro'
-const paymentMethods: { value: PaymentMethod; label: string }[] = [
-  { value: 'PixPagBank', label: 'Pix · PagBank' }, { value: 'PixC6', label: 'Pix · C6' }, { value: 'Outro', label: 'Dinheiro ou outra forma' },
-]
 function paymentMethodLabel(entry: FinanceEntry) {
+  if (entry.receipt) return entry.receipt.method
+  // Mensalidades marcadas como pagas antes do diário de recebimentos guardam só a origem e a conta.
   return entry.receiptSource === 'CourtPix' ? `Pix · ${entry.receivingAccount ?? 'conta não informada'}` : 'Dinheiro ou outra forma'
-}
-function receiptFor(method: PaymentMethod): Pick<FinanceEntry, 'receiptSource' | 'receivingAccount'> {
-  return method === 'Outro' ? { receiptSource: null, receivingAccount: null } : { receiptSource: 'CourtPix', receivingAccount: method === 'PixPagBank' ? 'PagBank' : 'C6' }
 }
 
 export function MonthlyCharge({month, entry}: {month: RentalMonth; entry?: FinanceEntry}) {
   const data = useOperations()
   const save = useSave()
-  const [draft, setDraft] = useInlineDraft<{ mode: 'pay' | 'edit'; entry: FinanceEntry; method: PaymentMethod }>()
+  const [draft, setDraft] = useInlineDraft<{ mode: 'pay' | 'edit'; entry: FinanceEntry }>()
   const {active} = useRentalEditing()
   const id = useRef(crypto.randomUUID())
   const canWrite = data.canWrite('financeEntries')
   const blank = (): FinanceEntry => ({id:id.current,name:`Mensalista · ${month.name}`,direction:'Receber',origin:'Locações',amount:month.amount ?? 0,dueDate:month.dueDate,status:'Pendente',paidDate:'',notes:'',sourceKind:'rentalMonths',sourceId:month.id,month:month.month})
   async function submit() {
     if (!draft) return
-    const row: FinanceEntry = draft.mode === 'pay'
-      ? { ...draft.entry, status: 'Pago', paidDate: draft.entry.paidDate || today(), ...receiptFor(draft.method), ...allocationFields('quadra') }
-      : { ...draft.entry, ...allocationFields(allocationChoice(draft.entry.origin, draft.entry)) }
-    if (await save.run(() => data.saveFinanceEntry(row, row.id), draft.mode === 'pay' ? 'Pagamento registrado.' : 'Mensalidade salva.')) setDraft(null)
+    const row: FinanceEntry = { ...draft.entry, ...allocationFields(allocationChoice(draft.entry.origin, draft.entry)) }
+    if (await save.run(() => data.saveFinanceEntry(row, row.id), 'Mensalidade salva.')) setDraft(null)
   }
   return <div className="rental-inline-record">
     {entry ? <DetailList items={[["Mensalidade",currency(entry.amount)],["Vencimento",displayDate(entry.dueDate)],["Situação",entry.status === 'Pago' ? `Pago em ${displayDate(entry.paidDate)} · ${paymentMethodLabel(entry)}` : entry.status]]} /> : <p>Mensalidade deste mês ainda não lançada. Defina valor e vencimento no acordo para que ela seja lançada ao confirmar os encontros, ou lance agora.</p>}
     <Feedback action={save} />
-    {draft ? <InlineFormGuard busy={save.busy} onCancel={() => setDraft(null)}><form className="operation-form" onSubmit={event => { event.preventDefault(); void submit() }}><fieldset disabled={save.busy}>
-      {draft.mode === 'pay' ? <Group title={`Pagamento de ${formatMonth(month.month)}`}>
-        <p>Valor: <strong>{currency(draft.entry.amount)}</strong></p>
-        <Field label="Data do pagamento" type="date" required value={draft.entry.paidDate || today()} onChange={paidDate => setDraft({...draft, entry: {...draft.entry, paidDate}})} />
-        <Field label="Forma de pagamento" value={draft.method} options={paymentMethods} onChange={method => setDraft({...draft, method: method as PaymentMethod})} />
-      </Group> : <Group title={`Mensalidade de ${formatMonth(month.month)}`}>
+    {draft?.mode === 'pay' && entry ? <div className="rental-inline-form">
+      <EntryReceiptPanel entry={entry} canWrite={canWrite} onChanged={async () => { await data.reload(); setDraft(null) }} />
+      <button type="button" className="secondary-link" onClick={() => setDraft(null)}>Fechar</button>
+    </div> : draft ? <InlineFormGuard busy={save.busy} onCancel={() => setDraft(null)}><form className="operation-form" onSubmit={event => { event.preventDefault(); void submit() }}><fieldset disabled={save.busy}>
+      <Group title={`Mensalidade de ${formatMonth(month.month)}`}>
         <Field label="Valor (R$)" type="money" min={0.01} step="0.01" required value={draft.entry.amount} onChange={v => setDraft({...draft, entry: {...draft.entry, amount: Number(v)}})} />
         <Field label="Vencimento" type="date" required value={draft.entry.dueDate} onChange={dueDate => setDraft({...draft, entry: {...draft.entry, dueDate}})} />
-      </Group>}
-      <SaveRow label={draft.mode === 'pay' ? 'Confirmar pagamento' : 'Salvar mensalidade'} busy={save.busy} onCancel={() => setDraft(null)} />
+      </Group>
+      <SaveRow label="Salvar mensalidade" busy={save.busy} onCancel={() => setDraft(null)} />
     </fieldset></form></InlineFormGuard> : canWrite && entry?.status === 'Pendente' ? <div className="rental-card-actions">
-      <button className="primary-button" disabled={Boolean(active)} onClick={() => setDraft({ mode: 'pay', entry: { ...entry, paidDate: today() }, method: 'PixPagBank' })}>Marcar como pago</button>
-      <button className="secondary-link" disabled={Boolean(active)} onClick={() => setDraft({ mode: 'edit', entry, method: 'PixPagBank' })}>Editar valor ou vencimento</button>
-    </div> : canWrite && !entry ? <button className="secondary-link" disabled={Boolean(active)} onClick={() => setDraft({ mode: 'edit', entry: blank(), method: 'PixPagBank' })}>Lançar mensalidade</button>
+      <button className="primary-button" disabled={Boolean(active)} onClick={() => setDraft({ mode: 'pay', entry })}>Registrar recebimento</button>
+      <button className="secondary-link" disabled={Boolean(active)} onClick={() => setDraft({ mode: 'edit', entry })}>Editar valor ou vencimento</button>
+    </div> : canWrite && !entry ? <button className="secondary-link" disabled={Boolean(active)} onClick={() => setDraft({ mode: 'edit', entry: blank() })}>Lançar mensalidade</button>
       : entry?.status === 'Pago' ? <p><Link to={`/financeiro/${entry.id}`}>Ver no financeiro</Link></p> : null}
   </div>
 }

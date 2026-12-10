@@ -27,6 +27,8 @@ export type FinanceEntry = BusinessAllocation & FinancialReceipt & {
   id: string; version?: number; costsVisible?: boolean; name: string; direction: 'Receber' | 'Pagar'; origin: 'Bar' | 'Escola' | 'Locações' | 'Arena'
   amount: number; dueDate: string; status: 'Pendente' | 'Pago' | 'Cancelado'; paidDate: string; notes: string
   sourceId?: string; sourceKind?: 'rentalMonths' | 'enrollments' | 'reservations' | 'projects' | 'maintenance'; month?: string
+  /** Recebimento ativo no diário. É gravado só pelo servidor; some quando há estorno. */
+  receipt?: { id: string; method: string; receivedDate: string } | null
 }
 export type Maintenance = {
   id: string; version?: number; costsVisible?: boolean; name: string; area: string; owner: string; dueDate: string
