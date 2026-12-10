@@ -35,6 +35,7 @@ A organização em Gestor, Professor, Atendente e Cliente está no [ADR-019](adr
 - [`adr/ADR-027-investimentos-dos-socios.md`](adr/ADR-027-investimentos-dos-socios.md) — investimento do sócio, valor a devolver e importação
 - [`adr/ADR-028-clientes-pendentes.md`](adr/ADR-028-clientes-pendentes.md) — clientes pendentes (leads) e importação de contatos
 - [`adr/ADR-029-remocao-integracoes-bancarias-e-mensageria.md`](adr/ADR-029-remocao-integracoes-bancarias-e-mensageria.md) — decisão de remover mensageria, cobrança online, C6, EDI e bootstrappers; plano em [`operacao/plano-remocao-pr1-confirmar-e-desligar.md`](operacao/plano-remocao-pr1-confirmar-e-desligar.md)
+- [`operacao/recibo-remocao-pr1-2026-12-10.md`](operacao/recibo-remocao-pr1-2026-12-10.md) — conferência em produção antes da remoção das integrações
 
 ## Migração
 

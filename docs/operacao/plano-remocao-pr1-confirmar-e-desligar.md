@@ -1,10 +1,10 @@
 # Plano do PR 1 — confirmar e desligar (remoção das integrações)
 
-Data: 09/12/2026. Decisão: [ADR-029](../adr/ADR-029-remocao-integracoes-bancarias-e-mensageria.md). Este plano é a primeira etapa. **Não remove código, não altera banco e não toca em produção.** As verificações em produção abaixo são somente leitura e são feitas pelo operador, com a conta individual dele; nenhuma foi executada na preparação deste documento.
+Data: 09/12/2026, corrigido em 10/12/2026 depois da conferência ([recibo](recibo-remocao-pr1-2026-12-10.md)). Decisão: [ADR-029](../adr/ADR-029-remocao-integracoes-bancarias-e-mensageria.md). Este plano é a primeira etapa. **Não remove código, não altera banco e não toca em produção.** As verificações em produção abaixo são somente leitura e são feitas pelo operador, com a conta individual dele; nenhuma foi executada na preparação deste documento.
 
 ## Objetivo
 
-Provar, antes de qualquer remoção, que as cinco áreas já estão inativas em produção e que nada em operação depende delas. Se alguma estiver ativa, ela é desligada por configuração (sem apagar nada) antes de seguir para o PR 2.
+Provar, antes de qualquer remoção, o que das cinco áreas ainda está ativo em produção e que nada em operação depende delas. O que estiver ativo é desligado por configuração (sem apagar nada), com a concordância do proprietário, antes de seguir para o PR 2.
 
 ## O que o PR 1 contém
 
@@ -16,11 +16,22 @@ Provar, antes de qualquer remoção, que as cinco áreas já estão inativas em 
 
 Registrar o resultado, com data e responsável, em um recibo `docs/operacao/recibo-remocao-pr1-AAAA-MM-DD.md` (sem valores de segredos, sem dados pessoais).
 
-**1. Configuração efetiva da API.** Conferir no `runtime.env` e no que o contêiner recebe (não só no `compose.yaml` versionado): `WORKERS_ENABLED`, `Integrations__Banking__ImportOnly`, `Integrations__C6__*`, `Integrations__PagBankEdi__Enabled`, `Payments__*`, `Messaging__Enabled`, `Messaging__Ai__Enabled`, `Authorization__SeedOnStartup`, `Bootstrap__InitialOwner__Enabled`, `Authentication__Google__ProvisionAllowedEmailsAsOwners`. Esperado: tudo `false`, exceto `ImportOnly=true`. Se existir `/run/longbeach/appsettings.Production.json`, conferir que ele não reativa nada.
+**1. Configuração efetiva da API.** Conferir no `runtime.env` e no que o contêiner recebe (não só no `compose.yaml` versionado). Esperado:
 
-**2. Bridge do WhatsApp.** Confirmar `WHATSAPP_ENABLED=false` e que o contêiner do bridge não está rodando.
+| Chave | Esperado | Motivo |
+|---|---|---|
+| `WORKERS_ENABLED` / `BackgroundJobs__Enabled` | `true` | A mesma chave registra a captura da SEFAZ, que **permanece**. Desligá-la para a captura de notas. |
+| `Integrations__Banking__ImportOnly` | `true` | Mantém o modo por importação. |
+| `Integrations__C6__*`, `Integrations__PagBankEdi__Enabled`, `Payments__*` | `false` | São o que contém os workers bancários e de cobrança, que ficam registrados. |
+| `Messaging__Enabled`, `Messaging__Ai__Enabled` | `false` | Sem despacho de fila nem respostas por IA. |
+| `Integrations__SefazDfe__Enabled` | `true` | Fora do escopo da remoção. |
+| `Authorization__SeedOnStartup`, `Bootstrap__InitialOwner__Enabled`, `Authentication__Google__ProvisionAllowedEmailsAsOwners` | `false` | Os bootstrappers ficam registrados e inertes. |
 
-**3. Atividade recente.** Nos logs da API (últimos 30 dias), procurar execução dos workers e chamadas aos endpoints `/messaging/*`, `/billing/*`, `/me/billing/*`, `/integrations/pagbank/*`, `/integrations/c6/*` e `/financial-history/c6|pagbank-edi`. Esperado: nenhuma chamada além de varreduras externas rejeitadas. Qualquer uso real vira pergunta ao proprietário antes de seguir.
+Se existir `/run/longbeach/appsettings.Production.json`, conferir que ele não reativa nada, sem imprimir o arquivo.
+
+**2. Bridge do WhatsApp.** Está **ligado** (`WHATSAPP_ENABLED=true`), pareado e recebendo eventos, mesmo com o envio pela API desligado. Conferir o estado da conta e o volume recente de mensagens. Desligá-lo é decisão do proprietário.
+
+**3. Atividade recente.** Nos logs da API procurar execução dos workers e chamadas aos endpoints `/messaging/*`, `/billing/*`, `/me/billing/*`, `/integrations/pagbank/*`, `/integrations/c6/*` e `/financial-history/c6|pagbank-edi`. Esperado: somente `POST /api/v1/messaging/bridge/events`, enquanto o bridge estiver ligado, e varreduras externas rejeitadas. Qualquer uso real vira pergunta ao proprietário antes de seguir. **Limite:** o log se perde quando o contêiner é recriado (a cada publicação) e é rotacionado em 30 MB, então não cobre 30 dias; complementar com as datas das tabelas e colher os logs antes de publicar.
 
 **4. Dados nas tabelas** (em transação somente leitura, `BEGIN READ ONLY`). Contar linhas e, quando houver, a data mínima e máxima:
 
@@ -37,7 +48,7 @@ Os nomes de coluna dependem do modelo; confira com `\d` antes de montar cada con
 
 ## Desligar o que estiver ativo
 
-Só se alguma verificação acima divergir do esperado. Por configuração, no `runtime.env`, sem apagar dado: desligar a flag, recriar a API conforme o runbook da VM, repetir a verificação. Nada de migration, de `DROP` ou de remoção de imagem nesta etapa. Pagamento ou envio pendente encontrado em (4) não é resolvido aqui: é listado e levado ao proprietário.
+Só se alguma verificação acima divergir do esperado, ou para o bridge depois da concordância do proprietário. Por configuração, no `runtime.env`, sem apagar dado: desligar a flag, recriar a API conforme o runbook da VM, repetir a verificação. Nada de migration, de `DROP` ou de remoção de imagem nesta etapa. Pagamento ou envio pendente encontrado em (4) não é resolvido aqui: é listado e levado ao proprietário.
 
 ## Critério de pronto do PR 1
 

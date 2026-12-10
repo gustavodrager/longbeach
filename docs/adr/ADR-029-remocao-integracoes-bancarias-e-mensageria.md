@@ -4,7 +4,7 @@ Data: 09/12/2026. Status: **aceito**, com as pendências iniciais respondidas pe
 
 ## Contexto
 
-Desde a consolidação na VM (ADR-015), a produção roda com as integrações bancárias e de cobrança online desligadas e `Integrations__Banking__ImportOnly=true` (`deploy/google/vm/runtime/compose.yaml`): C6, EDI PagBank, Pix e cartão PagBank, assinaturas e cobrança estão em `false`, e os workers só rodam com `WORKERS_ENABLED`, que fica `false` por padrão. O código, as tabelas e os testes dessas áreas continuam no sistema e se acoplam a processos que permanecem (comanda do bar, portal do cliente, posição financeira). O proprietário decidiu simplificar o produto e replanejar essas áreas depois.
+Desde a consolidação na VM (ADR-015), a produção roda com as integrações bancárias e de cobrança online desligadas e `Integrations__Banking__ImportOnly=true` (`deploy/google/vm/runtime/compose.yaml`): C6, EDI PagBank, Pix e cartão PagBank, assinaturas e cobrança estão em `false`. Os workers em segundo plano estão ligados (`WORKERS_ENABLED=true`, necessário para a captura da SEFAZ) e o bridge do WhatsApp está conectado, com o envio pela API desligado ([conferência de 10/12/2026](../operacao/recibo-remocao-pr1-2026-12-10.md)). O código, as tabelas e os testes dessas áreas continuam no sistema e se acoplam a processos que permanecem (comanda do bar, portal do cliente, posição financeira). O proprietário decidiu simplificar o produto e replanejar essas áreas depois.
 
 ## Decisão
 
