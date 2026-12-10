@@ -2,6 +2,8 @@
 
 Implementação local em 31/10/2026. Não é comprovante de ativação, pareamento, autorização de envio ou publicação em produção.
 
+**Produção: o bridge está desligado desde 10/12/2026** ([recibo](recibo-desligamento-whatsapp-2026-12-10.md)); a remoção da mensageria segue o [ADR-029](../adr/ADR-029-remocao-integracoes-bancarias-e-mensageria.md).
+
 ## Uso no app
 
 WhatsApp aparece no menu principal, após Clientes. Conversas reúne busca/filtros, histórico, anexos, compositor e contexto do cliente; no celular a conversa abre em tela própria. Envios acompanha destinatário, finalidade, autor, horário e entrega. Automação permite à gestão aprovar respostas e ativar o bot/lembretes. Pendências desconhecidas seguem à equipe.

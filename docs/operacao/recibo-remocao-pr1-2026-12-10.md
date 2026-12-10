@@ -67,6 +67,8 @@ Em outras palavras, o atendimento acontece pelo celular; o sistema só espelha a
 
 ## Pendências para o proprietário
 
+**Atualização (10/12/2026, 18:17):** a pendência 1 foi decidida e executada: [o bridge foi desligado](recibo-desligamento-whatsapp-2026-12-10.md).
+
 1. **Desligar o bridge do WhatsApp?** Recomendação: sim, antes de remover o código de mensageria. O histórico fica no banco e entra no `pg_dump` da etapa 3.
 2. **A mensagem em `Queued`:** descartada com a remoção, salvo orientação em contrário.
 3. Continua em aberto a pergunta do ADR sobre o saldo manual (decisão 3).

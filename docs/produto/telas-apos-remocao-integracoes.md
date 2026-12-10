@@ -1,6 +1,6 @@
 # Especificação das telas depois da remoção das integrações
 
-Data: 09/12/2026. Origem: decisão 4 do [ADR-029](../adr/ADR-029-remocao-integracoes-bancarias-e-mensageria.md). Status: **aprovada pelo proprietário em 09/12/2026** (decisões D1 a D7 registradas ao final). O estado de cada tela está na própria seção: T1 e T3 foram publicadas em 10/12/2026.
+Data: 09/12/2026. Origem: decisão 4 do [ADR-029](../adr/ADR-029-remocao-integracoes-bancarias-e-mensageria.md). Status: **aprovada pelo proprietário em 09/12/2026** (decisões D1 a D7 registradas ao final). O estado de cada tela está na própria seção: T1, T2 e T3 foram publicadas em 10/12/2026.
 
 Os números de arquivo e linha vêm de um levantamento de leitura feito em 09/12/2026 e devem ser reconfirmados na implementação. Onde a especificação escolhe um caminho, a escolha vem marcada como *recomendação* e depende de uma das decisões da seção final.
 
@@ -108,7 +108,7 @@ O formulário de edição do lançamento (`/financeiro/:id`) ainda permite escol
 
 **Fora de escopo.** Pagar online, enviar lembrete por WhatsApp, comprovante emitido ao cliente.
 
-**Estado da implementação (10/12/2026).** Implementada.
+**Estado da implementação (10/12/2026).** Implementada e publicada ([recibo](../operacao/release-portal-cobrancas-2026-12-10.json)).
 - `GET /api/v1/me/portal/charges` deriva as cobranças dos lançamentos a receber de reserva, matrícula e mensalista que estão nos vínculos do cliente, com a mesma regra de visibilidade da agenda (incluindo o responsável autorizado). Devolve descrição, origem, competência, vencimento, valor, situação e data do pagamento, sem observações.
 - `GET /api/v1/me/portal/bar` devolve as comandas abertas em que o cliente é o responsável vinculado.
 - `/minha-area/pagamentos`, o início e a aba Bar deixaram de chamar `/me/billing/*`. O botão "Ver conta e pagar" saiu; no lugar fica o texto da D5.
