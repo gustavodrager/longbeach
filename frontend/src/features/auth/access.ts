@@ -10,6 +10,7 @@ const attendantPermissions = new Set([
   'bar:catalog:read', 'bar:stock:output', 'bar:stock:read', 'bar:cash:operate', 'bar:sales:read', 'bar:sales:operate',
   'students:read', 'students:write', 'employees:read',
   'inventory:read', 'inventory:write', 'projects:read', 'projects:write',
+  'finance:receive',
 ])
 
 /** Exactly one current profile is required, including for old or malformed sessions. */

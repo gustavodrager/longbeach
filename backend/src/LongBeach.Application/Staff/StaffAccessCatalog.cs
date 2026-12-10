@@ -18,12 +18,12 @@ public static class StaffAccessCatalog
         new("messaging","Conversas","WhatsApp","/whatsapp",Operations),new("messaging.sends","Envios","WhatsApp","/whatsapp/envios",Operations),new("messaging.automation","Automação","WhatsApp","/whatsapp/automacao",Management),
         new("agenda","Agenda","Arena","/agenda",Operations),new("agenda.settings","Quadras e horários","Agenda","/agenda/funcionamento",Management),new("agenda.requests","Solicitações","Agenda","/solicitacoes-clientes",Operations),
         new("recurring","Mensalistas","Arena","/mensalistas",Operations),new("classes","Turmas","Aulas","/escola",Operations),new("students","Alunos","Aulas","/alunos",Operations),new("enrollments","Matrículas","Aulas","/escola/matriculas",Operations),new("presences","Presenças da escola","Aulas","/escola/presencas",Operations),
-        new("materials","Materiais","Arena","/administracao/materiais",Operations),new("projects","Projetos","Arena","/projetos",Operations),new("maintenance","Manutenção","Arena","/manutencao",Operations),
+        new("materials","Materiais","Arena","/administracao/materiais",Operations),new("receivables","A receber da arena","Arena","/atendimento/a-receber",Operations),new("projects","Projetos","Arena","/projetos",Operations),new("maintenance","Manutenção","Arena","/manutencao",Operations),
         new("finance","Financeiro","Gestão","/financeiro",Management),new("stock","Estoque e compras","Gestão","/bar/produtos",Management),new("reports","Relatórios","Gestão","/bar/indicadores",Management),new("administration","Administração","Gestão","/importacoes",Management)
     ];
     public static readonly StaffActionDefinition[] Actions = Menus.Where(m=>!m.Id.StartsWith("teaching.",StringComparison.Ordinal)).SelectMany(m=>
         m.Id.StartsWith("bar.",StringComparison.Ordinal) ? new[]{new StaffActionDefinition(m.Id,m.Label,m.Id,m.TypeIds)} :
-        m.Id is "overview" or "reports" ? [] : new[]{new StaffActionDefinition(m.Id+".operate","Alterar",m.Id,m.TypeIds)})
+        m.Id is "overview" or "reports" ? [] : new[]{new StaffActionDefinition(m.Id+".operate",m.Id=="receivables"?"Registrar recebimento":"Alterar",m.Id,m.TypeIds)})
         .Concat([new("teaching.presence","Registrar presença","teaching.attendance",Teaching),new("bar.supervise","Supervisionar comandas e caixas","bar.tabs",Management),new("bar.refund","Estornar recebimentos","bar.receive",Management),
             new("customers.merge","Unificar clientes","customers",Management,["customers.operate"]),new("materials.adjust","Corrigir saldo de materiais","materials",Management,["materials.operate"]),new("stock.fiscal","Importar notas fiscais","stock",Management,["stock.operate"])])
         .ToArray();
@@ -45,6 +45,8 @@ public static class StaffAccessCatalog
         }
         if(menus.Any(m=>m is "bar.sell" or "bar.orders" or "bar.receive" or "bar.cash" && !actions.Contains(m)))
             throw new StaffAccessException("Vender, Pedidos, Receber e Caixa exigem sua ação de atendimento habilitada.");
+        if(menus.Contains("receivables") && !actions.Contains("receivables.operate"))
+            throw new StaffAccessException("A receber da arena exige a ação de registrar recebimento habilitada.");
         if (menus.Length==0 || Home(menus,actions)=="/conta") throw new StaffAccessException("Escolha pelo menos uma área de consulta ou habilite sua ação de atendimento.");
     }
     public static StaffAccessType Default(string type)
@@ -53,7 +55,15 @@ public static class StaffAccessCatalog
         var actions=Actions.Where(a=>a.TypeIds.Contains(type)).Select(a=>a.Id).ToArray();
         return new(Id(type),type,type switch{"bar"=>"Bar","professor"=>"Professor","atendente"=>"Atendente",_=>"Gestor"},Role(type),menus,actions);
     }
-    public static string Home(string[] menus,string[]? actions=null) => menus.Contains("overview") ? "/" : Menus.FirstOrDefault(m=>menus.Contains(m.Id) && (m.Id is not ("bar.sell" or "bar.orders" or "bar.receive" or "bar.cash") || actions?.Contains(m.Id) is true))?.Path ?? "/conta";
+    public static string Home(string[] menus,string[]? actions=null) => menus.Contains("overview") ? "/" : Menus.FirstOrDefault(m=>menus.Contains(m.Id) && (m.Id is not ("bar.sell" or "bar.orders" or "bar.receive" or "bar.cash") || actions?.Contains(m.Id) is true) && (m.Id != "receivables" || actions?.Contains("receivables.operate") is true))?.Path ?? "/conta";
+    // Opções acrescentadas depois do modelo inicial. O seed do banco (HasData) é congelado sem elas: um tipo já gravado só
+    // ganha uma opção quando o dono a habilita em Equipe, e acrescentar uma opção ao catálogo não exige migration.
+    private static readonly string[] AddedAfterSeed = ["receivables", "receivables.operate"];
+    public static StaffAccessType SeedDefault(string type)
+    {
+        var full = Default(type);
+        return new(full.Id, full.Code, full.Name, full.Role, full.Menus.Except(AddedAfterSeed).ToArray(), full.Actions.Except(AddedAfterSeed).ToArray());
+    }
     public static string[] Permissions(StaffAccessType type)
     {
         Validate(type.Code,type.Menus,type.Actions);
@@ -74,6 +84,8 @@ public static class StaffAccessCatalog
                 case "classes":case "students":case "enrollments":case "presences":Add(SystemPermissions.StudentsRead,SystemPermissions.EmployeesRead);if(m=="classes")Add(SystemPermissions.ProjectsRead);if(write)Add(SystemPermissions.StudentsWrite);break;
                 case "materials":Add(SystemPermissions.InventoryRead);if(write)Add(SystemPermissions.InventoryWrite);break;
                 case "projects":case "maintenance":Add(SystemPermissions.ProjectsRead);if(write)Add(SystemPermissions.ProjectsWrite);break;
+                // Só registra recebimento: não lê despesas nem o restante do financeiro e não estorna.
+                case "receivables":if(write)Add(SystemPermissions.FinanceReceive);break;
                 case "finance":Add(SystemPermissions.FinanceRead);if(write)Add(SystemPermissions.FinanceWrite);break;
                 case "stock":Add(SystemPermissions.BarCatalogRead,SystemPermissions.BarCatalogWrite,SystemPermissions.BarStockRead,SystemPermissions.BarFinanceRead,SystemPermissions.BarPurchasesManage);if(write)Add(SystemPermissions.BarStockManage,SystemPermissions.BarStockOutput);break;
                 case "reports":Add(SystemPermissions.FinanceRead,SystemPermissions.BarFinanceRead);break;

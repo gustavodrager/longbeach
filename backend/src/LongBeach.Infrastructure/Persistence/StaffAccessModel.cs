@@ -18,7 +18,7 @@ public static class StaffAccessModel
         types.Property(x=>x.Menus).HasColumnType("text[]").IsRequired();types.Property(x=>x.Actions).HasColumnType("text[]").IsRequired();types.Property(x=>x.Version).IsConcurrencyToken();
         foreach(var code in StaffAccessCatalog.TypeIds)
         {
-            var type=StaffAccessCatalog.Default(code);type.MarkCreated(new DateTimeOffset(2026,11,4,0,0,0,TimeSpan.Zero));types.HasData(type);
+            var type=StaffAccessCatalog.SeedDefault(code);type.MarkCreated(new DateTimeOffset(2026,11,4,0,0,0,TimeSpan.Zero));types.HasData(type);
         }
         var members=model.Entity<StaffMembership>();members.ToTable("staff_memberships",t=>t.HasCheckConstraint("CK_staff_membership_version","\"Version\" > 0"));
         members.HasKey(x=>x.Id);members.Property(x=>x.Id).ValueGeneratedNever();members.Property(x=>x.Version).IsConcurrencyToken();

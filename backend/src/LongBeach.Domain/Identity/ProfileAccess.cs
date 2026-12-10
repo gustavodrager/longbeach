@@ -30,7 +30,8 @@ public static class ProfileAccess
                 SystemPermissions.BarCatalogRead, SystemPermissions.BarStockOutput, SystemPermissions.BarStockRead, SystemPermissions.BarCashOperate, SystemPermissions.BarSalesRead, SystemPermissions.BarSalesOperate,
                 SystemPermissions.StudentsRead, SystemPermissions.StudentsWrite, SystemPermissions.EmployeesRead,
                 SystemPermissions.InventoryRead, SystemPermissions.InventoryWrite,
-                SystemPermissions.ProjectsRead, SystemPermissions.ProjectsWrite
+                SystemPermissions.ProjectsRead, SystemPermissions.ProjectsWrite,
+                SystemPermissions.FinanceReceive
             ],
             [SystemRoles.Student] = []
         };

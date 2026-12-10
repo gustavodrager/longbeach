@@ -33,7 +33,7 @@ Os números de arquivo e linha vêm de um levantamento de leitura feito em 09/12
 
 **Objetivo.** Dar baixa no recebível direto de onde o gestor o enxerga (reserva, aula avulsa, matrícula, mensalidade), registrando data, valor e forma.
 
-**Quem.** Gestor. O atendente só se a decisão D2 liberar.
+**Quem.** Gestor. O atendente também, pela tela `/atendimento/a-receber`, se o dono habilitar o menu no tipo de acesso (D2).
 
 **Onde.** Ação "Registrar recebimento" no detalhe do lançamento (`/financeiro/:id`), na linha da reserva e da matrícula em `ArenaPages.tsx`, e no `MonthlyCharge` do mensalista (`RentalInlineEditors.tsx:71`, que já marca como pago, sem método nem rastro).
 
@@ -67,8 +67,15 @@ Os números de arquivo e linha vêm de um levantamento de leitura feito em 09/12
 - Guarda do PUT genérico (P3): depois de um recebimento, valor, situação, data e tipo só mudam por estorno, e o marcador `receipt` é do sistema. P5: `/api/v1/receivables` está no escopo da equipe como área financeira.
 - Painel "Recebimento" no detalhe do lançamento (`/financeiro/:id`), com data, forma, observações, estorno com motivo, histórico e reenvio seguro da mesma tentativa.
 
+**Atendente (D2). Estado da implementação (10/12/2026).** O atendente lista o que está em aberto e registra o recebimento integral, e só isso:
+- **Permissão `finance:receive`.** Está no teto do perfil Operações, mas só vale para uma conta de equipe gerenciada com o menu `receivables` ("A receber da arena") e a ação `receivables.operate` no tipo de acesso (`FinanceClaims.CanReceive`). Um perfil Operações sem tipo de acesso gerenciado não passa só com a permissão. O atendente continua **sem** `finance:read` e `finance:write`: não lê despesas, histórico de recebimentos nem o restante do financeiro, e não estorna.
+- **API.** `GET /api/v1/receivables/open?search=&page=&pageSize=` devolve uma lista enxuta (cliente, descrição, origem, valor, vencimento, dias de atraso e a versão), só com lançamentos a receber pendentes, sem observações e sem despesas, com busca e paginação no servidor (P6). O cliente é derivado da origem (reserva, matrícula ou mensalidade do grupo), pela mesma regra da tela A receber. `POST .../receipts` aceita o Gestor (`finance:write`) ou o atendente nessa condição. Histórico e estorno seguem só no financeiro. O escopo da equipe (`StaffApiScope`) abre apenas `/open` e `/receipts` para o menu novo.
+- **Tela.** `/atendimento/a-receber`, na barra de atendimento: busca, lista com atraso e botão Receber, que abre data (até hoje), forma e observações. O valor é sempre o do lançamento. Repetir a mesma tentativa reaproveita a chave da operação. O Gestor não vê este item no menu do Bar, porque tem a tela completa.
+- **Sem migration.** O catálogo de acesso alimenta o seed de `staff_access_types` (`HasData`); acrescentar o menu mudaria o modelo e exigiria a migration 41, que o ADR-029 reserva ao DROP. O seed ficou congelado sem as opções novas (`StaffAccessCatalog.SeedDefault`). Consequência desejada: **os tipos já gravados não ganham o menu sozinhos**. O dono precisa marcar "A receber da arena" e "Alterar" no tipo Atendente em Equipe para liberar. Em um banco novo, os tipos semeados também nascem sem a opção.
+- **Decisão que não foi inventada:** o atendente pode informar uma data de recebimento anterior a hoje (como o Gestor). Se a política for só a data de hoje para o balcão, é uma regra a acrescentar em `EntryReceiptRules`.
+
 **Fica para os próximos PRs da T1:**
-1. **Atendente (D2).** As contas de atendente em produção são de equipe gerenciada, e o menu financeiro só existe nos tipos de gestão; o atendente também não tem `finance:read` nem tela para localizar o lançamento. Liberar o registro exige a permissão `finance:receive`, uma ação no catálogo de acesso da equipe e uma tela de consulta enxuta, que entra junto com a T3 (A receber).
+1. ~~**Atendente (D2).**~~ Entregue em 10/12/2026, abaixo.
 2. **Criar o lançamento a partir da reserva ou da aula** na mesma operação do recebimento. Hoje o gestor cria o lançamento pelo formulário já pré-preenchido e depois registra o recebimento.
 3. **Atalhos** na linha da reserva e da matrícula, e a troca do "Marcar como pago" do mensalista (`RentalInlineEditors.tsx`), que ainda grava Pago pelo PUT genérico sem passar pelo diário, para usar este endpoint.
 

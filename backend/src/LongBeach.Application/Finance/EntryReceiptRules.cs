@@ -47,6 +47,14 @@ public static class EntryReceiptRules
 
     public static bool HasReceipt(JsonObject body) => body[MarkerField] is JsonObject;
 
+    /// <summary>Lançamento a receber, pendente, que ainda pode ser recebido: o mesmo critério de <see cref="EnsureCanReceive"/>, sem lançar exceção.</summary>
+    public static bool IsOpen(JsonObject body)
+    {
+        if (Text(body, "direction") != "Receber" || Text(body, "status") != "Pendente" || HasReceipt(body)) return false;
+        var element = JsonSerializer.SerializeToElement(body);
+        return !ExpenseRules.Reserved(element) && !ExpenseRules.Managed(element);
+    }
+
     /// <summary>Só recebível pendente, a receber, que não seja despesa controlada em outra área, aceita recebimento.</summary>
     public static void EnsureCanReceive(JsonObject body, decimal amount)
     {

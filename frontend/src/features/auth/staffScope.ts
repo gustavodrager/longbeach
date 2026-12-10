@@ -13,7 +13,7 @@ export function hasStaffAction(user: AuthUser | null | undefined, action: string
 // Most specific routes come first. Unknown internal routes are closed for managed staff.
 const paths: [string, string][] = [
   ['/atendimento/vender', 'bar.sell'], ['/atendimento/pedidos', 'bar.orders'],
-  ['/atendimento/receber', 'bar.receive'], ['/atendimento/pagamento-online', 'bar.receive'],
+  ['/atendimento/receber', 'bar.receive'], ['/atendimento/a-receber', 'receivables'], ['/atendimento/pagamento-online', 'bar.receive'],
   ['/atendimento/comprovante', 'bar.receive'], ['/atendimento/comandas', 'bar.tabs'],
   ['/atendimento/caixa', 'bar.cash'], ['/bar/caixa', 'bar.cash'],
   ['/bar/indicadores', 'reports'], ['/bar/registros', 'reports'], ['/bar/conciliacao', 'finance'],
@@ -45,6 +45,7 @@ export function staffPathAllowed(user: AuthUser | null | undefined, pathname: st
   const menu = staffMenuForPath(pathname)
   if (!menu || !hasStaffMenu(user, menu)) return false
   // These pages perform an operation rather than offering a separate read-only view.
+  if (menu === 'receivables') return hasStaffAction(user, 'receivables.operate')
   return !['bar.sell', 'bar.orders', 'bar.receive', 'bar.cash'].includes(menu) || hasStaffAction(user, menu)
 }
 

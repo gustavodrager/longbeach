@@ -20,7 +20,7 @@ export function AppShell({ demoMode = false }: { demoMode?: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const mainRef = useRef<HTMLDivElement>(null)
   const has = (permission: string) => permission === 'portal:manage' ? Boolean(hasPermission(user,'students:write') && hasPermission(user,'projects:write')) : permission === 'session' ? Boolean(user) : demoMode || hasPermission(user, permission)
-  const can = (item: Destination) => (demoMode || staffPathAllowed(user,item.href)) && (!item.kind || canRead(item.kind)) && (!item.permission || !demoMode && has(item.permission)) && (!item.anyPermission || !demoMode && item.anyPermission.some(has)) && (!item.owner || !demoMode && isManagement(user)) && (!item.staffOwner || !demoMode && canManageStaff(user))
+  const can = (item: Destination) => (demoMode || staffPathAllowed(user,item.href)) && (!item.kind || canRead(item.kind)) && (!item.permission || !demoMode && has(item.permission)) && (!item.anyPermission || !demoMode && item.anyPermission.some(has)) && (!item.owner || !demoMode && isManagement(user)) && (!item.staffOwner || !demoMode && canManageStaff(user)) && (!item.hideWith || demoMode || !has(item.hideWith))
   const management = visibleNavigation(can)
   const canManage = demoMode || (!hasStaffScope(user) ? isManagement(user) || profileRole(user) === 'Operations' : user!.staffAccess!.menus.some(menu => !menu.startsWith('bar.') && menu !== 'stock' && menu !== 'reports' && !menu.startsWith('teaching.')))
   const attendance = !demoMode && (location.pathname.startsWith('/atendimento') || location.pathname.startsWith('/bar'))

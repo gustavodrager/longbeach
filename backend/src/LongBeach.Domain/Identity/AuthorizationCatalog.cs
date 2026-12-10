@@ -43,6 +43,8 @@ public static class SystemPermissions
     public const string ProjectsWrite = "projects:write";
     public const string FinanceRead = "finance:read";
     public const string FinanceWrite = "finance:write";
+    /// <summary>Registrar recebimento integral de lançamentos a receber, sem ler o restante do financeiro. Só vale com o menu e a ação do atendente.</summary>
+    public const string FinanceReceive = "finance:receive";
     public const string UsersManage = "users:manage";
     public const string AuditRead = "audit:read";
 
@@ -56,7 +58,7 @@ public static class SystemPermissions
         EmployeesRead, EmployeesWrite,
         InventoryRead, InventoryWrite, InventoryAdjust,
         ProjectsRead, ProjectsWrite,
-        FinanceRead, FinanceWrite, ReceivedInvoicesManage,
+        FinanceRead, FinanceWrite, FinanceReceive, ReceivedInvoicesManage,
         UsersManage, AuditRead
     ];
 }
