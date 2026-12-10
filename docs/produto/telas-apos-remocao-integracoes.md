@@ -24,9 +24,9 @@ Os números de arquivo e linha vêm de um levantamento de leitura feito em 09/12
 |---|---|---|
 | P1 | A auditoria de `financeEntries` passa a registrar valor, status, `paidDate` e ator, antes e depois (`AuditSaveChangesInterceptor.cs:120-128,157-169`). **Entregue** (PR dos pré-requisitos, 09/12/2026). | Hoje só a classificação é registrada. Marcar como pago sem rastro de valor viola o AGENTS.md. |
 | P2 | `ClientPortalService.Decide` não grava `Amount` de reserva sem permissão financeira (`ClientPortalService.cs:323`, via `Apply`). **Entregue** (mesmo PR): sem `finance:write`, o valor combinado não muda e a remarcação preserva o valor da reserva. | Esse valor pré-preenche o recebível; hoje o atendente o altera sem `finance:write`. |
-| P3 | Substituto do `BillingWriteGuard` (`OperationalEndpoints.cs:132`): lançamento com recebimento registrado não tem valor, status nem data alterados pelo PUT genérico. **Vai com a T1**, porque depende do diário `entryReceipts`. | O guard sai com o Billing e nada o substitui. |
+| P3 | Substituto do `BillingWriteGuard` (`OperationalEndpoints.cs:132`): lançamento com recebimento registrado não tem valor, status nem data alterados pelo PUT genérico. **Entregue com a T1** (`EntryReceiptRules.PrepareWrite`, no PUT de operações), porque depende do diário `entryReceipts`. | O guard sai com o Billing e nada o substitui. |
 | P4 | Fuso único America/Sao_Paulo no PUT de operações, no mensalista e no portal (hoje `AddHours(-3)` fixo). **Entregue** em `ArenaClock` (mesmo PR) para o PUT, o mensalista, o portal (data de hoje), o controle mensal e a importação. Restam, sem efeito prático por não haver horário de verão: horário do dia e meia-noite em `ClientPortalService` (linhas 137 e 181), `TeachingService`, `BarStockService`, `SefazDfeCollector` e `SefazDfeRules`; `FinancialHistoryService`, `PagBankEdiWorker` e `BillingService.Subscriptions` saem na remoção. | Evitar divergência de competência e de "vencido". |
-| P5 | Cada endpoint novo registrado no `StaffScopeMiddleware.cs` e em `staffScope.ts`. **Vai com cada tela** (T1 e T3), porque só existe quando o endpoint existe. | Senão a equipe gerenciada fica bloqueada. |
+| P5 | Cada endpoint novo registrado no `StaffScopeMiddleware.cs` e em `staffScope.ts`. **Vai com cada tela**, porque só existe quando o endpoint existe: entregue para `/api/v1/receivables` na T1; a T3 registra o seu. | Senão a equipe gerenciada fica bloqueada. |
 | P6 | Leitura de `financeEntries` com filtro e paginação para as telas T3 e T4. **Vai com a T3**, junto do endpoint `GET /api/v1/receivables`. | O GET atual devolve todos os registros e o cliente recarrega a cada 30 s. |
 
 ## T1 — Registrar recebimento
@@ -60,6 +60,17 @@ Os números de arquivo e linha vêm de um levantamento de leitura feito em 09/12
 - O total "recebido" do financeiro bate com a soma do diário.
 
 **Fora de escopo.** Pagamento parcial, desconto, juros e multa (o código não tem regra para eles).
+
+**Estado da implementação (09/12/2026).** Entregue o núcleo para o Gestor:
+- `GET /api/v1/receivables/{id}/receipts`, `POST .../receipts` e `POST .../receipts/{receiptId}/reversal` (`finance:read` para ler, `finance:write` para registrar e estornar), com `operationId` e impressão digital, versão otimista, lock 724031904, data de São Paulo, diário imutável `entryReceipts` e auditoria `EntryReceiptRecorded` e `EntryReceiptReversed` com situação, valor e data antes e depois (sem observações nem motivo).
+- O recebimento é integral (D1) e só vale para lançamento a receber, pendente e que não seja despesa controlada. Estornar devolve o lançamento a Pendente e preserva o diário.
+- Guarda do PUT genérico (P3): depois de um recebimento, valor, situação, data e tipo só mudam por estorno, e o marcador `receipt` é do sistema. P5: `/api/v1/receivables` está no escopo da equipe como área financeira.
+- Painel "Recebimento" no detalhe do lançamento (`/financeiro/:id`), com data, forma, observações, estorno com motivo, histórico e reenvio seguro da mesma tentativa.
+
+**Fica para os próximos PRs da T1:**
+1. **Atendente (D2).** As contas de atendente em produção são de equipe gerenciada, e o menu financeiro só existe nos tipos de gestão; o atendente também não tem `finance:read` nem tela para localizar o lançamento. Liberar o registro exige a permissão `finance:receive`, uma ação no catálogo de acesso da equipe e uma tela de consulta enxuta, que entra junto com a T3 (A receber).
+2. **Criar o lançamento a partir da reserva ou da aula** na mesma operação do recebimento. Hoje o gestor cria o lançamento pelo formulário já pré-preenchido e depois registra o recebimento.
+3. **Atalhos** na linha da reserva e da matrícula, e a troca do "Marcar como pago" do mensalista (`RentalInlineEditors.tsx`), que ainda grava Pago pelo PUT genérico sem passar pelo diário, para usar este endpoint.
 
 ## T2 — Cobrança em aberto no portal do cliente
 

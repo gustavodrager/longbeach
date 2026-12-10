@@ -129,6 +129,12 @@ public static class OperationalEndpoints
             }
             if (kind == "financeEntries") LongBeach.Application.Finance.FinancialReceiptRules.PrepareWrite(incoming, record?.Payload);
             if (kind == "financeEntries") LongBeach.Application.Finance.BusinessAllocationRules.PreserveOmitted(incoming, record?.Payload);
+            if (kind == "financeEntries")
+            {
+                // O marcador do recebimento é do sistema; depois dele, valor, situação e data só mudam por estorno.
+                var receiptError = LongBeach.Application.Finance.EntryReceiptRules.PrepareWrite(incoming, record?.Payload);
+                if (receiptError is not null) return Results.Conflict(new { message = receiptError });
+            }
             if (kind == "financeEntries") await LongBeach.Infrastructure.Billing.BillingWriteGuard.Check(db, id, incoming, record?.Payload, ct);
             if (kind == "reservations")
             {

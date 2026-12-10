@@ -105,7 +105,7 @@ public sealed class LongBeachDbContext(
                 or LongBeach.Domain.Payments.PaymentWebhookInbox or LongBeach.Domain.Payments.PaymentProviderTransaction or LongBeach.Domain.Payments.BarEvent
                 or LongBeach.Domain.Bar.BarTabOperation or LongBeach.Domain.Bar.BarTabHistory
                 or LongBeach.Domain.Bar.BarRecipeVersion or LongBeach.Domain.Bar.BarRecipeIngredient or LongBeach.Domain.Bar.BarTabIngredientSnapshot
-                or LongBeach.Domain.Finance.ExpenseAttachment or OperationalRecord { Kind: "expensePayments" or "expenseOperations" })
+                or LongBeach.Domain.Finance.ExpenseAttachment or OperationalRecord { Kind: "expensePayments" or "expenseOperations" or "entryReceipts" })
                 throw new LongBeach.Domain.Bar.BarRuleException("Registro histórico imutável. Registre uma reversão.");
     }
     private void ApplyTimestamps()
