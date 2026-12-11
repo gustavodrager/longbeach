@@ -1,0 +1,41 @@
+{
+  "published_date_sao_paulo": "2026-12-11",
+  "status": "published-and-verified",
+  "source_commit": "228b4cea51a47ab9a16d00c65bb856257469f833",
+  "pr": [
+    149
+  ],
+  "authorization": "Owner asked to open the pull request, merge and publish ('sim, abre o PR, faz o merge e publica')",
+  "ci_run": 48815122448,
+  "workflow_run": 48815150931,
+  "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/48815150931",
+  "workflow_conclusion": "success",
+  "scope": "Site only. The management menu no longer lists WhatsApp or Financeiro > Recebimentos; routes and data are unchanged. The API image was built but not deployed: the VM stays on commit 43fe45b",
+  "web_image_digest": "sha256:c3a0b130dcbf952e2bca73b171bc32f3d9c51494c6229d90c632fdae14d68d43",
+  "api_digest_built_not_deployed": "sha256:e1019406eff6244df9eaf975cabb6fa5e73e011844bedf602c69c73aec18f67b",
+  "firebase": {
+    "file_map_sha256": "ed632711e7b56b1e870d20a475b3ea8557871cd142796933c6fbbf75e06c5a4d",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1797005245138000",
+    "run": 48815150931,
+    "source": "228b4cea51a47ab9a16d00c65bb856257469f833",
+    "version": "sites/parsero-prod-20261022/versions/5730a266ae00e3ab"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/36dd1523f9065ccf",
+  "rollback": {
+    "possible": true,
+    "note": "Release the previous Hosting version"
+  },
+  "verification": {
+    "public_files_verified": 125,
+    "api_readiness": 200,
+    "new_code_markers": {
+      "menu_whatsapp_removed": true,
+      "menu_recebimentos_removed": true,
+      "menu_a_receber_present": true
+    },
+    "authenticated_ui_verified": true,
+    "authenticated_ui_scope": "Owner session: after the app update, the menu shows neither entry",
+    "business_writes": 0
+  },
+  "evidence_relative_to_checkout": "../evidencias/publicacao-menu-2026-12-11"
+}
