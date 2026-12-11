@@ -36,6 +36,8 @@ export function PwaUpdatePrompt() {
     if (!registration) return
     const check = () => {
       if (document.visibilityState !== 'visible') return
+      // A version already downloaded raises no new event: bring a closed notice back.
+      if (registration.waiting) setNeedRefresh(true)
       // Offline or server unavailable: the next check tries again.
       void registration.update().catch(() => {})
     }
@@ -45,7 +47,7 @@ export function PwaUpdatePrompt() {
       document.removeEventListener('visibilitychange', check)
       window.clearInterval(timer)
     }
-  }, [registration])
+  }, [registration, setNeedRefresh])
 
   if (!needRefresh && !offlineReady) return null
 

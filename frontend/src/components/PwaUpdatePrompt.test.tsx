@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { PwaUpdatePrompt } from './PwaUpdatePrompt'
 
-type Options = { onNeedReload?: () => void; onRegisteredSW?: (url: string, registration: { update: () => Promise<void> }) => void }
+type Options = { onNeedReload?: () => void; onRegisteredSW?: (url: string, registration: { update: () => Promise<void>; waiting?: object }) => void }
 
 const state = vi.hoisted(() => ({
   needRefresh: true,
@@ -114,4 +114,16 @@ it('ignora a falha ao procurar versão sem conexão e tenta de novo depois', asy
   await act(async () => { fireEvent(document, new Event('visibilitychange')) })
   await act(async () => { fireEvent(document, new Event('visibilitychange')) })
   expect(update).toHaveBeenCalledTimes(2)
+})
+
+it('traz de volta o aviso fechado quando a versão nova ainda espera para entrar', async () => {
+  vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+  const registration: { update: () => Promise<void>; waiting?: object } = { update: vi.fn().mockResolvedValue(undefined) }
+  render(<PwaUpdatePrompt />)
+  await act(async () => { state.options?.onRegisteredSW?.('/sw.js', registration) })
+  await act(async () => { fireEvent(document, new Event('visibilitychange')) })
+  expect(state.setNeedRefresh).not.toHaveBeenCalled()
+  registration.waiting = {}
+  await act(async () => { fireEvent(document, new Event('visibilitychange')) })
+  expect(state.setNeedRefresh).toHaveBeenCalledExactlyOnceWith(true)
 })
