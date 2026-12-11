@@ -21,11 +21,6 @@ export const attendantNavigation = barNavigation.filter(item => ['/atendimento/v
 export const managementNavigation: NavigationGroup[] = [
   { label: 'Visão geral', icon: 'home', href: '/' },
   { label: 'Clientes', icon: 'people', href: '/clientes', permission: 'customers:read' },
-  { label: 'WhatsApp', icon: 'message', href: '/whatsapp', permission: 'messaging:read', children: [
-    { label: 'Conversas', href: '/whatsapp', permission: 'messaging:read' },
-    { label: 'Envios', href: '/whatsapp/envios', permission: 'messaging:read' },
-    { label: 'Automação', href: '/whatsapp/automacao', permission: 'messaging:read' },
-  ] },
   { label: 'Agenda', icon: 'calendar', href: '/agenda', kind: 'reservations', children: [
     { label: 'Agenda', href: '/agenda', kind: 'reservations' }, { label: 'Solicitações', href: '/solicitacoes-clientes', permission: 'portal:manage' }, { label: 'Funcionamento e preços', href: '/agenda/funcionamento', kind: 'courts' },
   ] },
@@ -35,7 +30,6 @@ export const managementNavigation: NavigationGroup[] = [
     { label: 'Controle mensal', href: '/financeiro/controle-mensal', owner: true },
     { label: 'Despesas e pagamentos', href: '/financeiro/despesas', kind: 'financeEntries' },
     { label: 'A receber', href: '/financeiro/a-receber', kind: 'financeEntries' },
-    { label: 'Recebimentos', href: '/recebimentos', permission: 'finance:read' },
     { label: 'Notas recebidas', href: '/notas-recebidas', permission: 'fiscal:invoices:manage' },
     { label: 'Investimentos', href: '/financeiro/investimentos', staffOwner: true },
     { label: 'Histórico', href: '/financeiro/historico', owner: true },
