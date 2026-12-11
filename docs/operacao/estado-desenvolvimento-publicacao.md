@@ -26,7 +26,9 @@ A revisão #78 integrou a exclusão de turmas com histórico (`24ca888`). A revi
 
 ## Publicação concluída
 
-**Mais recente (11/12/2026):** somente o site, no commit `d945fb79d5b8d00504deb63833d44bf4dcac4e22` (PR #146: o app procura versão nova ao voltar para a tela). A API segue no commit `43fe45b`. Release: https://github.com/gustavodrager/longbeach/actions/runs/48707280731 · Recibo: `release-atualizacao-app-2026-12-11.json`.
+**Mais recente (11/12/2026):** somente o site, no commit `228b4cea51a47ab9a16d00c65bb856257469f833` (PR #149: menu sem WhatsApp e sem Recebimentos). A API segue no commit `43fe45b`. Release: https://github.com/gustavodrager/longbeach/actions/runs/48815150931 · Recibo: `release-menu-2026-12-11.json`.
+
+Antes, em 11/12/2026: somente o site, no commit `d945fb79d5b8d00504deb63833d44bf4dcac4e22` (PR #146: o app procura versão nova ao voltar para a tela). A API segue no commit `43fe45b`. Release: https://github.com/gustavodrager/longbeach/actions/runs/48707280731 · Recibo: `release-atualizacao-app-2026-12-11.json`.
 
 Antes, em 10/12/2026 (fim da tarde): API e site no commit `43fe45b4994a78f919c8a05964e50fb65acbc358` (PR #144: cobrança em aberto no portal do cliente), sem migration (schema 40). Release: https://github.com/gustavodrager/longbeach/actions/runs/48648180396 · Recibo: `release-portal-cobrancas-2026-12-10.json`. Em seguida o [bridge do WhatsApp foi desligado](recibo-desligamento-whatsapp-2026-12-10.md), preservando sessão e histórico.
 
