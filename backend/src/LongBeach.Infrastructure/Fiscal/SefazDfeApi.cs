@@ -139,6 +139,11 @@ public sealed class SefazDfeApi(IOptions<SefazDfeOptions> options, IConfiguratio
         return roots;
     }
 
+    // Na produção (Linux) a chave fica só em memória. O macOS não aceita esse modo; ali a chave
+    // usa o chaveiro temporário, o que só afeta o desenvolvimento local.
+    private static X509KeyStorageFlags KeyStorage =>
+        OperatingSystem.IsMacOS() ? X509KeyStorageFlags.DefaultKeySet : X509KeyStorageFlags.EphemeralKeySet;
+
     private X509Certificate2 Certificate()
     {
         lock (gate)
@@ -147,7 +152,7 @@ public sealed class SefazDfeApi(IOptions<SefazDfeOptions> options, IConfiguratio
             {
                 try
                 {
-                    certificate = X509CertificateLoader.LoadPkcs12FromFile(Options.CertificatePath, Options.CertificatePassword, X509KeyStorageFlags.EphemeralKeySet);
+                    certificate = X509CertificateLoader.LoadPkcs12FromFile(Options.CertificatePath, Options.CertificatePassword, KeyStorage);
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException or CryptographicException or ArgumentException)
                 { throw new SefazRuleException("Não foi possível carregar o certificado A1. Confira o arquivo e a senha no servidor."); }
