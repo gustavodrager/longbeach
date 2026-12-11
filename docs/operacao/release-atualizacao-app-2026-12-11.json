@@ -1,0 +1,32 @@
+{
+ "published_date_sao_paulo": "2026-12-11",
+ "status": "published-and-verified",
+ "source_commit": "d945fb79d5b8d00504deb63833d44bf4dcac4e22",
+ "pr": [146],
+ "authorization": "Owner answered yes to a question asking to merge PR 146 and publish the site only",
+ "ci_run": 48706090633,
+ "workflow_run": 48707280731,
+ "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/48707280731",
+ "workflow_conclusion": "success",
+ "scope": "Site only. The app now looks for a new version when it returns to the screen, and hourly while visible. The API image was built but not deployed: the VM stays on commit 43fe45b",
+ "web_image_digest": "sha256:88cbeee0cd14fd8c60e6c6f6a005e387f38029d5dc7dfa2c225d5a02498a96fe",
+ "web_published": true,
+ "api_deployed": false,
+ "hosting_previous_release": "sites/parsero-prod-20261022/channels/live/releases/1796937280122000",
+ "hosting_previous_version": "sites/parsero-prod-20261022/versions/00fc88efc137558a",
+ "hosting_release": "sites/parsero-prod-20261022/channels/live/releases/1796960477535000",
+ "hosting_version": "sites/parsero-prod-20261022/versions/36dd1523f9065ccf",
+ "hosting_public_files_verified": 125,
+ "rollback": {
+  "possible": true,
+  "note": "Release the previous Hosting version"
+ },
+ "verification": {
+  "api_readiness": 200,
+  "authenticated_ui_verified": false,
+  "business_writes": 0,
+  "note": "The update notice was exercised locally in Chrome with a mock API, not on the owner's phone"
+ },
+ "pending_owner_action": "A phone still on an older version has to be closed and reopened once; later versions are announced inside the app",
+ "evidence_relative_to_checkout": "../evidencias/publicacao-atualizacao-app-2026-12-11"
+}
