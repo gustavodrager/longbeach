@@ -33,12 +33,12 @@ it('entrada do bar respeita perfil e permissões efetivas', () => {
 })
 it('menus apontam para destinos canônicos e mantêm seções profundas identificadas',()=>{
   expect(destinationFor('/financeiro/investimentos',managementNavigation)?.group.label).toBe('Financeiro')
-  for(const path of ['/financeiro/controle-mensal','/financeiro/despesas','/recebimentos','/notas-recebidas','/financeiro/historico'])expect(destinationFor(path,managementNavigation)?.group.label).toBe('Financeiro')
+  for(const path of ['/financeiro/controle-mensal','/financeiro/despesas','/financeiro/a-receber','/notas-recebidas','/financeiro/historico'])expect(destinationFor(path,managementNavigation)?.group.label).toBe('Financeiro')
   expect(destinationFor('/agenda/funcionamento',managementNavigation)?.destination.label).toBe('Funcionamento e preços')
   expect(destinationFor('/administracao/professores',managementNavigation)?.item.label).toBe('Equipe')
   const hrefs=visibleNavigation(()=>true).flatMap(g=>(g.children??[g]).flatMap(c=>[c.href,...(c.related??[]).map(r=>r.href)]))
   expect(new Set(hrefs).size).toBe(hrefs.length);expect(hrefs).not.toContain('/estoque');expect(hrefs).not.toContain('/quadras')
-  for (const hidden of ['/projetos','/manutencao','/administracao/materiais','/importacoes','/financeiro']) expect(hrefs).not.toContain(hidden)
+  for (const hidden of ['/projetos','/manutencao','/administracao/materiais','/importacoes','/financeiro','/whatsapp','/recebimentos']) expect(hrefs).not.toContain(hidden)
   expect(hrefs.some(href=>href.includes('conciliacao'))).toBe(false)
 })
 it('endereço inexistente orienta o cliente sem abrir a gestão',async()=>{
