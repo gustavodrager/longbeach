@@ -1,14 +1,16 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { PwaUpdatePrompt } from './PwaUpdatePrompt'
 
+type Options = { onNeedReload?: () => void; onRegisteredSW?: (url: string, registration: { update: () => Promise<void>; waiting?: object }) => void }
+
 const state = vi.hoisted(() => ({
   needRefresh: true,
   offlineReady: false,
-  options: null as { onNeedReload?: () => void } | null,
+  options: null as Options | null,
   setNeedRefresh: vi.fn(), setOfflineReady: vi.fn(), updateServiceWorker: vi.fn(),
   reloadAfterSessionRequests: vi.fn<() => Promise<void>>(), reloadPage: vi.fn(),
 }))
-vi.mock('virtual:pwa-register/react', () => ({ useRegisterSW: (options: { onNeedReload?: () => void }) => {
+vi.mock('virtual:pwa-register/react', () => ({ useRegisterSW: (options: Options) => {
   state.options = options
   return { needRefresh: [state.needRefresh, state.setNeedRefresh], offlineReady: [state.offlineReady, state.setOfflineReady], updateServiceWorker: state.updateServiceWorker }
 } }))
@@ -19,7 +21,7 @@ beforeEach(() => {
   state.setNeedRefresh.mockReset(); state.setOfflineReady.mockReset(); state.updateServiceWorker.mockReset()
   state.reloadAfterSessionRequests.mockReset().mockResolvedValue(undefined); state.reloadPage.mockReset()
 })
-afterEach(() => { cleanup() })
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks() })
 
 it('mantém o aviso e a ação de ativar a atualização sem recarregar antes do controlling', () => {
   render(<PwaUpdatePrompt />)
@@ -77,4 +79,51 @@ it('mantém fechar aviso e a mensagem de aplicativo pronto', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Fechar aviso' }))
   expect(state.setNeedRefresh).toHaveBeenCalledWith(false)
   expect(state.setOfflineReady).toHaveBeenCalledWith(false)
+})
+
+it('procura versão nova ao voltar para o app e de hora em hora, só com a tela visível', async () => {
+  vi.useFakeTimers()
+  const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+  const update = vi.fn().mockResolvedValue(undefined)
+  const { unmount } = render(<PwaUpdatePrompt />)
+  await act(async () => { state.options?.onRegisteredSW?.('/sw.js', { update }) })
+  expect(update).not.toHaveBeenCalled()
+
+  fireEvent(document, new Event('visibilitychange'))
+  expect(update).toHaveBeenCalledTimes(1)
+  await act(async () => { vi.advanceTimersByTime(60 * 60 * 1000) })
+  expect(update).toHaveBeenCalledTimes(2)
+
+  visibility.mockReturnValue('hidden')
+  fireEvent(document, new Event('visibilitychange'))
+  await act(async () => { vi.advanceTimersByTime(60 * 60 * 1000) })
+  expect(update).toHaveBeenCalledTimes(2)
+
+  visibility.mockReturnValue('visible')
+  unmount()
+  fireEvent(document, new Event('visibilitychange'))
+  await act(async () => { vi.advanceTimersByTime(60 * 60 * 1000) })
+  expect(update).toHaveBeenCalledTimes(2)
+})
+
+it('ignora a falha ao procurar versão sem conexão e tenta de novo depois', async () => {
+  vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+  const update = vi.fn().mockRejectedValue(new Error('offline'))
+  render(<PwaUpdatePrompt />)
+  await act(async () => { state.options?.onRegisteredSW?.('/sw.js', { update }) })
+  await act(async () => { fireEvent(document, new Event('visibilitychange')) })
+  await act(async () => { fireEvent(document, new Event('visibilitychange')) })
+  expect(update).toHaveBeenCalledTimes(2)
+})
+
+it('traz de volta o aviso fechado quando a versão nova ainda espera para entrar', async () => {
+  vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+  const registration: { update: () => Promise<void>; waiting?: object } = { update: vi.fn().mockResolvedValue(undefined) }
+  render(<PwaUpdatePrompt />)
+  await act(async () => { state.options?.onRegisteredSW?.('/sw.js', registration) })
+  await act(async () => { fireEvent(document, new Event('visibilitychange')) })
+  expect(state.setNeedRefresh).not.toHaveBeenCalled()
+  registration.waiting = {}
+  await act(async () => { fireEvent(document, new Event('visibilitychange')) })
+  expect(state.setNeedRefresh).toHaveBeenCalledExactlyOnceWith(true)
 })
