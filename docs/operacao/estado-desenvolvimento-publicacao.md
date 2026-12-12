@@ -26,7 +26,9 @@ A revisão #78 integrou a exclusão de turmas com histórico (`24ca888`). A revi
 
 ## Publicação concluída
 
-**Mais recente (11/12/2026):** somente o site, no commit `228b4cea51a47ab9a16d00c65bb856257469f833` (PR #149: menu sem WhatsApp e sem Recebimentos). A API segue no commit `43fe45b`. Release: https://github.com/gustavodrager/longbeach/actions/runs/48815150931 · Recibo: `release-menu-2026-12-11.json`.
+**Mais recente (12/12/2026):** somente o site, no commit `a070ce19fe6a39b6aa342b6679d0a184e968305b` (PR #151: mensalidades de aulas e mensalistas na Visão geral). A API segue no commit `43fe45b`. Release: https://github.com/gustavodrager/longbeach/actions/runs/49035789144 · Recibo: `release-visao-geral-2026-12-12.json`.
+
+Antes, em 11/12/2026: somente o site, no commit `228b4cea51a47ab9a16d00c65bb856257469f833` (PR #149: menu sem WhatsApp e sem Recebimentos). A API segue no commit `43fe45b`. Release: https://github.com/gustavodrager/longbeach/actions/runs/48815150931 · Recibo: `release-menu-2026-12-11.json`.
 
 Antes, em 11/12/2026: somente o site, no commit `d945fb79d5b8d00504deb63833d44bf4dcac4e22` (PR #146: o app procura versão nova ao voltar para a tela). A API segue no commit `43fe45b`. Release: https://github.com/gustavodrager/longbeach/actions/runs/48707280731 · Recibo: `release-atualizacao-app-2026-12-11.json`.
 

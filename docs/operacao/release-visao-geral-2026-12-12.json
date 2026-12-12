@@ -1,0 +1,41 @@
+{
+  "published_date_sao_paulo": "2026-12-12",
+  "status": "published-and-verified",
+  "source_commit": "a070ce19fe6a39b6aa342b6679d0a184e968305b",
+  "pr": [
+    151
+  ],
+  "authorization": "Owner answered 'Sim' to publishing the new overview in production (pull request, merge and site-only publication)",
+  "ci_run": 49035787372,
+  "workflow_run": 49035789144,
+  "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/49035789144",
+  "workflow_conclusion": "success",
+  "scope": "Site only. The student and monthly rental cards of the overview show expected, received and pending fees for the month. The API image was built but not deployed: the VM stays on commit 43fe45b (the only backend change since, PR 148, affects macOS development only)",
+  "web_image_digest": "sha256:37f482a359fb61deb70b5b8f27fb1f5138bb49eedf4ab42d55b269735a6d3fd8",
+  "api_digest_built_not_deployed": "sha256:5b083e980972bcb05d56434e9ee4522500f6fcb277703e25df6b1c054b5ffa8f",
+  "firebase": {
+    "file_map_sha256": "55b39387a959c9a6cbbd8257957292ca084a509fdf8919705ed327315db0568f",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1797116071952000",
+    "run": 49035789144,
+    "source": "a070ce19fe6a39b6aa342b6679d0a184e968305b",
+    "version": "sites/parsero-prod-20261022/versions/4d9d47e9504183d6"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/5730a266ae00e3ab",
+  "rollback": {
+    "possible": true,
+    "note": "Release the previous Hosting version"
+  },
+  "verification": {
+    "public_files_verified": 125,
+    "api_readiness": 200,
+    "new_code_markers": {
+      "Deveria receber": true,
+      "Já pagaram": true,
+      "ainda sem cobrança lançada": true
+    },
+    "authenticated_ui_verified": true,
+    "authenticated_ui_scope": "Owner session: both cards show their figures for December; October to December have no monthly fee charge recorded",
+    "business_writes": 0
+  },
+  "evidence_relative_to_checkout": "../evidencias/publicacao-visao-geral-2026-12-12"
+}
