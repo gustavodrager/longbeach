@@ -84,6 +84,32 @@ it('resume o mês em mensalidades cobradas, recebidas e Bar líquido', async () 
   expect(month).toHaveTextContent('Bar · recebido líquidoR$ 80,00')
 })
 
+it('mostra por aula e mensalista o que deveria receber, o que já foi pago e o que falta', async () => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(report())); mount()
+  const school = await screen.findByRole('article', { name: 'Alunos' })
+  expect(school).toHaveTextContent('Deveria receberR$ 450,00')
+  expect(school).toHaveTextContent('Já pagaramR$ 150,00')
+  expect(school).toHaveTextContent('Falta receberR$ 300,00')
+  expect(school).toHaveTextContent('R$ 250,00 ainda sem cobrança lançada.')
+  expect(school).toHaveTextContent('1 matrícula(s) com valor a combinar')
+  expect(school).toHaveTextContent('R$ 50,00 recebidos de aulas avulsas')
+  const rentals = screen.getByRole('article', { name: 'Mensalistas' })
+  expect(rentals).toHaveTextContent('Deveria receberR$ 1.100,00')
+  expect(rentals).toHaveTextContent('Já pagaramR$ 100,00')
+  expect(rentals).toHaveTextContent('Falta receberR$ 1.000,00')
+  expect(rentals).not.toHaveTextContent('aulas avulsas')
+})
+
+it('em outro mês usa só o que foi cobrado, sem projetar a base de hoje', async () => {
+  const value = report(); value.month = '2026-10'
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(value)); mount({ path: '/?month=2026-10' })
+  const school = await screen.findByRole('article', { name: 'Alunos' })
+  expect(school).toHaveTextContent('Deveria receberR$ 200,00')
+  expect(school).toHaveTextContent('Falta receberR$ 50,00')
+  expect(school).not.toHaveTextContent('sem cobrança lançada')
+  expect(school).not.toHaveTextContent('valor a combinar')
+})
+
 it('ordena as metas de segunda a domingo e distingue pessoas, matrículas e grupos', async () => {
   const value = report(); value.weekdays[1].classes = 6; value.weekdays[1].enrollmentPlaces = 36
   value.school.activeClasses = 7; value.school.activeEnrollments = 37

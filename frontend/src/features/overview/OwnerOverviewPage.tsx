@@ -29,19 +29,46 @@ function GoalProgress({ value, target, label }: { value: number; target: number;
   </div>
 }
 
+// No mês atual, quem está ativo e ainda não teve a cobrança lançada também entra no que se deveria receber;
+// nos outros meses a base de hoje não vale, e a conta usa só o que foi cobrado.
+function MonthlyFees({ report, segment, missing }: { report: OwnerOverview; segment: 'school' | 'rentals'; missing: (count: number) => string }) {
+  const finance = report.finance[segment]
+  const current = report.asOfDate.slice(0, 7) === report.month
+  const contract = segment === 'school' ? report.school : report.rentals
+  const notBilled = current ? Math.max(0, contract.knownMonthlyCents - finance.billedCents) : 0
+  const pending = finance.outstandingCents + notBilled
+  const other = report.finance.otherSchool.receivedCents
+  return <>
+    <dl className="owner-fees">
+      <div><dt>Deveria receber</dt><dd>{money(finance.billedCents + notBilled)}</dd></div>
+      <div><dt>Já pagaram</dt><dd>{money(finance.receivedCents)}</dd></div>
+      <div><dt>Falta receber</dt><dd>{money(pending)}</dd></div>
+    </dl>
+    <ul className="owner-fees-notes">
+      <li>Mensalidades de {monthLabel(report.month)}.</li>
+      {finance.overdueCents > 0 && <li>{money(finance.overdueCents)} vencidos.</li>}
+      {notBilled > 0 && <li>{money(notBilled)} ainda sem cobrança lançada.</li>}
+      {current && contract.missingPriceCount > 0 && <li>{missing(contract.missingPriceCount)}</li>}
+      {segment === 'school' && other > 0 && <li>Além disso, {money(other)} recebidos de aulas avulsas e experimentais.</li>}
+    </ul>
+  </>
+}
+
 function ActiveBase({ report }: { report: OwnerOverview }) {
   const { school, rentals } = report
   return <section className="owner-section" aria-labelledby="owner-base-heading">
-    <div className="owner-section-heading"><div><h2 id="owner-base-heading">Alunos e mensalistas</h2><p>Base ativa em {dateLabel(report.asOfDate)}.</p></div></div>
+    <div className="owner-section-heading"><div><h2 id="owner-base-heading">Alunos e mensalistas</h2><p>Base ativa em {dateLabel(report.asOfDate)}; valores do mês escolhido.</p></div></div>
     <div className="owner-base-grid">
       <article className="owner-base-card" aria-labelledby="owner-school-heading">
         <div className="owner-card-top"><h3 id="owner-school-heading">Alunos</h3><Link to="/escola">Ver aulas <span aria-hidden="true">→</span></Link></div>
         <p className="owner-big-number"><strong>{number.format(school.activeStudents)}</strong>{' '}<span>alunos com matrícula ativa</span></p>
         <p className="owner-base-explanation">{number.format(school.activeEnrollments)} matrícula(s) em {number.format(school.activeClasses)} turma(s).</p>
+        <MonthlyFees report={report} segment="school" missing={count => `${number.format(count)} matrícula(s) com valor a combinar, fora da conta.`} />
       </article>
       <article className="owner-base-card" aria-labelledby="owner-rentals-heading">
         <div className="owner-card-top"><h3 id="owner-rentals-heading">Mensalistas</h3><Link to="/mensalistas">Ver mensalistas <span aria-hidden="true">→</span></Link></div>
         <p className="owner-big-number"><strong>{number.format(rentals.activeGroups)}</strong>{' '}<span>grupos com contrato ativo</span></p>
+        <MonthlyFees report={report} segment="rentals" missing={count => `${number.format(count)} grupo(s) com valor a combinar, fora da conta.`} />
       </article>
     </div>
   </section>
@@ -57,7 +84,7 @@ function FinancialOverview({ report }: { report: OwnerOverview }) {
     <div className="owner-section-heading"><div><h2 id="owner-finance-heading">Mês de {monthLabel(report.month)}</h2></div></div>
     <dl className="owner-bar-metrics owner-month-metrics">
       <div><dt>Mensalidades cobradas</dt><dd>{money(billed)}<small>Aulas e mensalistas</small></dd></div>
-      <div><dt>Mensalidades recebidas</dt><dd>{money(received)}<small>{outstanding > 0 ? `Falta receber ${money(outstanding)}${overdue > 0 ? ` · ${money(overdue)} vencidos` : ''}` : 'Nada a receber'}</small></dd></div>
+      <div><dt>Mensalidades recebidas</dt><dd>{money(received)}<small>{outstanding > 0 ? `Falta receber ${money(outstanding)}${overdue > 0 ? ` · ${money(overdue)} vencidos` : ''}` : 'Nenhuma cobrança em aberto'}</small></dd></div>
       <div className="owner-bar-net"><dt>Bar · recebido líquido</dt><dd>{money(bar.netReceivedCents)}<small>Recebimentos menos estornos</small></dd></div>
     </dl>
   </section>
