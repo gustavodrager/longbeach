@@ -125,7 +125,6 @@ export function OwnerOverviewPage() {
   return <main className="operation-page arena-page owner-overview">
     <header className="owner-heading"><div><h1>Visão geral</h1></div><div className="owner-header-actions"><label className="owner-month-field">Mês<input type="month" value={validMonth ? month : ''} min="2000-01" max="2099-12" onChange={event => changeMonth(event.target.value)} /></label><button type="button" className="secondary-link" disabled={query.isFetching || !validMonth} onClick={() => void query.refetch()}>{query.isFetching ? 'Atualizando…' : 'Atualizar'}</button></div></header>
     <OwnerBarSummary />
-    <OwnerInvestmentsSummary />
     {!validMonth && <p role="alert" className="owner-message owner-error">Escolha uma competência válida para consultar o painel.</p>}
     {validMonth && query.isPending && <p role="status" className="owner-message">Carregando a visão geral da arena…</p>}
     {query.isError && <div role="alert" className="owner-message owner-error"><p>{report ? 'Não foi possível atualizar. A última leitura está preservada e pode estar desatualizada.' : denied ? 'Sua conta não possui acesso à visão dos donos.' : 'Não foi possível carregar a visão geral. Tente novamente.'}</p>{!denied && <button type="button" className="secondary-link" disabled={query.isFetching} onClick={() => void query.refetch()}>Tentar novamente</button>}</div>}
@@ -133,7 +132,8 @@ export function OwnerOverviewPage() {
       <ActiveBase report={report} />
       <FinancialOverview report={report} />
       <WeeklyGoals report={report} />
-      <section className="owner-section owner-attention" aria-labelledby="owner-attention-heading"><div className="owner-section-heading"><div><h2 id="owner-attention-heading">Pontos para conferir</h2></div></div>{report.warnings.length > 0 ? <ul>{report.warnings.map((warning, index) => <li key={`${warning.code}:${index}`}><span className="owner-warning-count">{number.format(warning.count)}</span><span>{warning.message}</span></li>)}</ul> : <p className="owner-note">Nenhum ponto de conferência identificado nesta leitura.</p>}</section>
     </>}
+    <OwnerInvestmentsSummary />
+    {report && <section className="owner-section owner-attention" aria-labelledby="owner-attention-heading"><div className="owner-section-heading"><div><h2 id="owner-attention-heading">Pontos para conferir</h2></div></div>{report.warnings.length > 0 ? <ul>{report.warnings.map((warning, index) => <li key={`${warning.code}:${index}`}><span className="owner-warning-count">{number.format(warning.count)}</span><span>{warning.message}</span></li>)}</ul> : <p className="owner-note">Nenhum ponto de conferência identificado nesta leitura.</p>}</section>}
   </main>
 }
