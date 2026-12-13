@@ -1,0 +1,42 @@
+{
+  "published_date_sao_paulo": "2026-12-13",
+  "status": "published-public-verified",
+  "source_commit": "d66f0b37606067582b70a1862b2566a27f63cbd2",
+  "pr": [
+    153
+  ],
+  "authorization": "Owner answered 'Sim' to merging PR 153 and publishing the site",
+  "ci_run": 49109566730,
+  "workflow_run": 49109570227,
+  "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/49109570227",
+  "workflow_conclusion": "success",
+  "scope": "Site only. In a month other than the current one with no monthly fee charge, the overview cards say so instead of showing zero values. The API image was built but not deployed: the VM stays on commit 43fe45b",
+  "web_image_digest": "sha256:efbda4f83dd903b23d084ab47ba2a060a19f982573cf2b25debe1eca0ef80fcf",
+  "api_digest_built_not_deployed": "sha256:49d5dde4820bdc9a67af1884b55ce5b1b77fe0e9e0ca8a3309dd8680b61ba425",
+  "firebase": {
+    "file_map_sha256": "3b75b5f9b99f1d2144fc7f547761ca216f43e56f12164fd9eb926a9910635073",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1797165659090000",
+    "run": 49109570227,
+    "source": "d66f0b37606067582b70a1862b2566a27f63cbd2",
+    "version": "sites/parsero-prod-20261022/versions/f35eee9ae29fba7d"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/4d9d47e9504183d6",
+  "rollback": {
+    "possible": true,
+    "note": "Release the previous Hosting version"
+  },
+  "verification": {
+    "public_files_verified": 125,
+    "api_readiness": 200,
+    "new_code_markers": {
+      "Sem cobranças lançadas em": true,
+      "Deveria receber": true,
+      "Já pagaram": true,
+      "ainda sem cobrança lançada": true
+    },
+    "authenticated_ui_verified": false,
+    "authenticated_ui_scope": "Pending: the app was signed out in the browser at publication time",
+    "business_writes": 0
+  },
+  "evidence_relative_to_checkout": "../evidencias/publicacao-visao-geral-sem-cobranca-2026-12-13"
+}
