@@ -1,6 +1,6 @@
 {
   "published_date_sao_paulo": "2026-12-13",
-  "status": "published-public-verified",
+  "status": "published-and-verified",
   "source_commit": "d66f0b37606067582b70a1862b2566a27f63cbd2",
   "pr": [
     153
@@ -34,8 +34,8 @@
       "Já pagaram": true,
       "ainda sem cobrança lançada": true
     },
-    "authenticated_ui_verified": false,
-    "authenticated_ui_scope": "Pending: the app was signed out in the browser at publication time",
+    "authenticated_ui_verified": true,
+    "authenticated_ui_scope": "Read-only check with the owner's session on 2026-12-13, after a reload replaced the cached previous bundle: October and November show 'Sem cobranças lançadas em <mês>' in both cards; December still shows R$ 4.620,00 billed and paid for students and R$ 4.800,00 for monthly groups",
     "business_writes": 0
   },
   "evidence_relative_to_checkout": "../evidencias/publicacao-visao-geral-sem-cobranca-2026-12-13"
