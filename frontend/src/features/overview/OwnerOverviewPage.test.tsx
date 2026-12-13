@@ -110,6 +110,17 @@ it('em outro mês usa só o que foi cobrado, sem projetar a base de hoje', async
   expect(school).not.toHaveTextContent('valor a combinar')
 })
 
+it('em outro mês sem cobrança lançada avisa em vez de mostrar zero', async () => {
+  const value = report(); value.month = '2026-10'
+  value.finance.rentals = { ...value.finance.rentals, billedCents: 0, receivedCents: 0, outstandingCents: 0, chargeCount: 0 }
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(value)); mount({ path: '/?month=2026-10' })
+  const rentals = await screen.findByRole('article', { name: 'Mensalistas' })
+  expect(rentals).toHaveTextContent('Sem cobranças lançadas em outubro de 2026.')
+  expect(rentals).not.toHaveTextContent('Deveria receber')
+  expect(rentals).not.toHaveTextContent('R$ 0,00')
+  expect(screen.getByRole('article', { name: 'Alunos' })).toHaveTextContent('Deveria receberR$ 200,00')
+})
+
 it('ordena as metas de segunda a domingo e distingue pessoas, matrículas e grupos', async () => {
   const value = report(); value.weekdays[1].classes = 6; value.weekdays[1].enrollmentPlaces = 36
   value.school.activeClasses = 7; value.school.activeEnrollments = 37

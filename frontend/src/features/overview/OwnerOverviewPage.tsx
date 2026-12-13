@@ -38,14 +38,16 @@ function MonthlyFees({ report, segment, missing }: { report: OwnerOverview; segm
   const notBilled = current ? Math.max(0, contract.knownMonthlyCents - finance.billedCents) : 0
   const pending = finance.outstandingCents + notBilled
   const other = report.finance.otherSchool.receivedCents
+  // Fora do mês atual, zero cobrado não quer dizer que ninguém devia: só não há o que mostrar.
+  const nothingBilled = !current && finance.billedCents === 0
   return <>
-    <dl className="owner-fees">
+    {nothingBilled ? <p className="owner-fees-empty">Sem cobranças lançadas em {monthLabel(report.month)}.</p> : <dl className="owner-fees">
       <div><dt>Deveria receber</dt><dd>{money(finance.billedCents + notBilled)}</dd></div>
       <div><dt>Já pagaram</dt><dd>{money(finance.receivedCents)}</dd></div>
       <div><dt>Falta receber</dt><dd>{money(pending)}</dd></div>
-    </dl>
+    </dl>}
     <ul className="owner-fees-notes">
-      <li>Mensalidades de {monthLabel(report.month)}.</li>
+      {!nothingBilled && <li>Mensalidades de {monthLabel(report.month)}.</li>}
       {finance.overdueCents > 0 && <li>{money(finance.overdueCents)} vencidos.</li>}
       {notBilled > 0 && <li>{money(notBilled)} ainda sem cobrança lançada.</li>}
       {current && contract.missingPriceCount > 0 && <li>{missing(contract.missingPriceCount)}</li>}
