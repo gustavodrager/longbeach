@@ -10,7 +10,7 @@ import type { GoalEstimate, OwnerOverview } from './ownerOverviewApi'
 
 // The Bar block has its own requests and tests (OwnerBarSummary.test.tsx); here only the owners' report is under test.
 vi.mock('./OwnerBarSummary', () => ({ OwnerBarSummary: () => <section aria-label="Resumo do Bar (teste)" /> }))
-vi.mock('./OwnerInvestmentsSummary', () => ({ OwnerInvestmentsSummary: () => null }))
+vi.mock('./OwnerInvestmentsSummary', () => ({ OwnerInvestmentsSummary: () => <h2>Investimentos dos sócios</h2> }))
 
 const owner: AuthUser = { id: 'owner-overview-test', name: 'Dono de teste', email: 'owner@example.test', roles: ['Manager'], permissions: [], canManageStaff: true }
 const price = (amount: number, multiplier: number): GoalEstimate => ({ estimatedMonthlyCents: amount * multiplier, averageMonthlyCents: amount, sampleCount: 2, priceReference: 'segment', usesFallback: true })
@@ -61,6 +61,14 @@ it('mostra primeiro o resumo do Bar, antes da base de alunos e do financeiro', a
   const school = await screen.findByRole('article', { name: 'Alunos' })
   expect(bar.compareDocumentPosition(school) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(bar.compareDocumentPosition(screen.getByRole('heading', { name: /^Mês de/ })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
+it('deixa os investimentos no fim, logo antes dos pontos para conferir', async () => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(report())); mount()
+  const attention = await screen.findByRole('heading', { name: 'Pontos para conferir' })
+  const investments = screen.getByRole('heading', { name: 'Investimentos dos sócios' })
+  expect(screen.getByRole('heading', { name: 'Metas da semana' }).compareDocumentPosition(investments) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(investments.compareDocumentPosition(attention) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
 
 it('não repete o menu lateral nem mostra estimativas e o Bar antigo', async () => {
