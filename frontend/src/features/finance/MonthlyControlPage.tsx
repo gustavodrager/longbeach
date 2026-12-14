@@ -32,6 +32,11 @@ export function draftFromMonth(previous: MonthlyControl, month: string): Monthly
     lines: previous.lines.map(line => ({ ...line, id: crypto.randomUUID(), basis: 'Estimado', sourceMonth: line.basis === 'Estimado' && line.sourceMonth ? line.sourceMonth : previous.month, source: annotate(`Copiado de ${monthLabel(previous.month)}`, line.source) })),
   }
 }
+/** A month with nothing to copy starts with one income and one expense at zero, the minimum the control accepts. */
+export function blankControl(month: string): MonthlyControl {
+  const line = (direction: ControlLine['direction'], category: ControlLine['category'], label: string): ControlLine => ({ id: crypto.randomUUID(), label, direction, category, costCenter: 'Arena', amountCents: 0, basis: 'Informado', source: 'Aberto em branco pela gestão', sourceMonth: month })
+  return { month, version: 0, notes: 'Mês aberto em branco.', lines: [line('Receita', 'Operação', 'Receita a informar'), line('Despesa', 'Fixa', 'Despesa a informar')] }
+}
 function ValueCards({ control }: { control: MonthlyControl }) {
   const total = controlTotals(control.lines)
   return <div className="arena-metric-grid">
@@ -48,6 +53,7 @@ export function MonthlyControlPage() {
   const [staged, setStaged] = useState<MonthlyControl | null>(null); const [source, setSource] = useState<ControlLine | null>(null)
   const [copiedFrom, setCopiedFrom] = useState<string | null>(null)
   const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [notice, setNotice] = useState('')
+  const [removing, setRemoving] = useState<MonthlyControl | null>(null)
   const control = query.isError ? undefined : query.data?.control; const month = query.data?.month ?? selected ?? today().slice(0, 7)
   const requestedGroup = params.get('grupo') ?? 'todos'
   const group = requestedGroup === 'receitas' || expenseGroups.some(item => item.key === requestedGroup) ? requestedGroup : 'todos'
@@ -88,6 +94,18 @@ export function MonthlyControlPage() {
       setStaged(draftFromMonth(previous, next)); setCopiedFrom(from)
     } catch (e) { setError(e instanceof Error ? e.message : 'Não foi possível abrir o mês.') } finally { setBusy(false) }
   }
+  const removeMonth = async (removed: MonthlyControl) => {
+    setBusy(true); setError(''); setNotice('')
+    try {
+      await apiFetch(`/api/v1/financial-history/monthly-controls/${removed.month}?version=${removed.version}`, { method: 'DELETE' })
+      setRemoving(null); setNotice(`Controle de ${monthLabel(removed.month)} excluído.`)
+      const search = new URLSearchParams(params); ['month', 'grupo', 'unit', 'acao', 'registro'].forEach(key => search.delete(key)); setParams(search, { replace: true, preventScrollReset: true })
+      await Promise.all([cache.resetQueries({ queryKey: ['monthly-control'] }), cache.invalidateQueries({ queryKey: ['dashboard-balances'] })])
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível excluir o mês.')
+      await cache.invalidateQueries({ queryKey: ['monthly-control'] })
+    } finally { setBusy(false) }
+  }
   const confirmLine = (line: ControlLine) => {
     if (!control) return
     setNotice('')
@@ -108,8 +126,9 @@ export function MonthlyControlPage() {
     <header className="page-heading"><div><h1>Controle mensal</h1></div>{control && <button className="primary-button" onClick={() => open()}>Adicionar valor</button>}</header>
     <div className="compact-filters"><Field label="Competência" type="month" value={selected ?? month} onChange={changeMonth} />{Boolean(query.data?.months.length) && <Field label="Meses registrados" value={month} onChange={changeMonth} options={[...new Set([month, ...query.data!.months])].sort().reverse().map(value => ({ value, label: monthLabel(value) }))} />}</div>
     {query.isPending && <p role="status">Carregando controle…</p>}{query.isError && <p role="alert">Não foi possível carregar. <button onClick={() => void query.refetch()}>Tentar novamente</button></p>}
-    {error && !edit && !staged && <p role="alert" className="arena-message arena-error">{error}</p>}{notice && <p role="status">{notice}</p>}
+    {error && !edit && !staged && !removing && <p role="alert" className="arena-message arena-error">{error}</p>}{notice && <p role="status">{notice}</p>}
     {target && previousMonth && <p className="monthly-open-month"><button type="button" className={control ? 'secondary-link' : 'primary-button'} disabled={busy} onClick={() => void openMonth(target, previousMonth)}>Abrir {monthLabel(target)}</button><span>Copia os valores de {monthLabel(previousMonth)} para você conferir.</span></p>}
+    {target && !control && !previousMonth && <p className="monthly-open-month"><button type="button" className="primary-button" disabled={busy} onClick={() => void save(blankControl(target))}>Começar {monthLabel(target)}</button><span>Cria uma receita e uma despesa zeradas para você preencher.</span></p>}
     {control ? <><ValueCards control={control} />
       <ExpenseComposition totals={expenseBreakdown(control.lines)} month={month} activeGroup={group} unit={params.get('unit')??undefined} showOther={control.lines.some(line => matchesControlGroup(line, 'outras'))} />
       {control.lines.some(line => line.basis === 'Estimado') && <p className="arena-hint">Valores a confirmar: {control.lines.filter(line => line.basis === 'Estimado').length} de {control.lines.length}. Use “Confirmar” quando o valor estiver certo ou “Editar” para corrigir.</p>}
@@ -117,8 +136,20 @@ export function MonthlyControlPage() {
       <Field label="Unidade / destinação" value={params.get('unit')??''} onChange={value=>{const next=new URLSearchParams(params);if(value)next.set('unit',value);else next.delete('unit');setParams(next)}} options={[{value:'',label:'Todas · inclui compartilhados e a classificar'},...allocationOptions]} /><p className="arena-hint">Indicadores: mês completo. Lista: filtros selecionados.</p><Disclosure title="Unidade e rateio"><p>Compartilhados ainda não foram rateados. Classificar não altera valores nem confirma pagamentos.</p></Disclosure><div className="monthly-list-heading"><h2>{listTitle}</h2><p>{visibleLines.length} {visibleLines.length === 1 ? 'registro' : 'registros'}{group !== 'todos' ? ` · ${centsMoney(visibleLines.reduce((sum, line) => sum + line.amountCents, 0))}` : ''}</p></div>
       {visibleLines.length ? <RecordTable label="Receitas e despesas do mês" columns={['Descrição', 'Área', 'Unidade / destinação', 'Tipo', 'Valor', 'Base', 'Ações']} rows={visibleLines.map(line => ({ key: line.id, cells: [line.label, line.costCenter, allocationLabel(line.costCenter,line), `${line.direction} · ${line.category}`, centsMoney(line.amountCents), line.basis === 'Estimado' ? `Estimativa · ${line.sourceMonth ? monthLabel(line.sourceMonth) : 'Referência pendente'}` : 'Informado', <span className="arena-record-actions">{line.basis === 'Estimado' && <button type="button" disabled={busy} aria-label={`Confirmar ${line.label}`} onClick={() => confirmLine(line)}>Confirmar</button>}<button type="button" aria-label={`Editar ${line.label}`} onClick={() => open(line)}>Editar</button><button type="button" aria-label={`Ver origem de ${line.label}`} onClick={() => setSource(line)}>Origem</button></span>] }))} /> : <p>Nenhum registro neste grupo para {monthLabel(month)}.</p>}
       <Disclosure title="Conferência do mês"><p className="detail-notes">{control.notes}</p><p>Atualizado: {control.updatedAtUtc ? new Date(control.updatedAtUtc).toLocaleString('pt-BR') : 'A confirmar'}</p><p>Este controle reúne o resultado mensal. Os pagamentos e saldos bancários mantêm seus registros de origem.</p></Disclosure>
+      <p><button type="button" className="text-button" disabled={busy} onClick={() => { setError(''); setNotice(''); setRemoving(control) }}>Excluir mês</button></p>
     </> : !query.isPending && !query.isError && <p>Nenhum controle registrado nesta competência.</p>}
     <Disclosure title="Importar revisão"><label className="operation-field">Arquivo de revisão<input type="file" accept=".json,application/json" onChange={event => void importReview(event)} /></label><p className="arena-hint">Os valores são apresentados para conferência antes de salvar.</p></Disclosure>
+    {removing && <EditorPanel className="finance-clean" title="Excluir mês?" busy={busy} onClose={() => { setRemoving(null); setError('') }}>
+      <p><strong>{monthLabel(removing.month)}</strong> · {removing.lines.length} valores</p>
+      <p>Receitas {centsMoney(controlTotals(removing.lines).income)} · Despesas {centsMoney(controlTotals(removing.lines).expense)}</p>
+      <p>Todos os valores deste controle serão excluídos. Não dá para desfazer pela tela.</p>
+      <p className="arena-hint">Despesas, pagamentos e saldos registrados nas outras telas não mudam.</p>
+      {error && <p className="arena-message arena-error" role="alert">{error}</p>}
+      <div className="form-actions">
+        <button type="button" className="secondary-link" disabled={busy} onClick={() => { setRemoving(null); setError('') }}>Cancelar</button>
+        <button type="button" className="primary-button" disabled={busy} onClick={() => void removeMonth(removing)}>{busy ? 'Excluindo…' : `Excluir ${monthLabel(removing.month)}`}</button>
+      </div>
+    </EditorPanel>}
     {source && <EditorPanel className="finance-clean" title="Origem do valor" onClose={() => setSource(null)}><h3>{source.label} · {centsMoney(source.amountCents)}</h3><p className="detail-notes">{source.source}</p></EditorPanel>}
     {edit && <EditorPanel className="finance-clean" title="Editar valor do mês" busy={busy} onClose={close}><LineForm key={edit.line.id} initial={edit.line} month={edit.base.month} busy={busy} error={error} cancel={close} submit={line => void save({ ...edit.base, lines: edit.base.lines.some(x => x.id === line.id) ? edit.base.lines.map(x => x.id === line.id ? line : x) : [...edit.base.lines, line] })} remove={edit.base.lines.some(x => x.id === edit.line.id) ? () => { if (window.confirm(`Excluir “${edit.line.label}” de ${monthLabel(edit.base.month)}?`)) void save({ ...edit.base, lines: edit.base.lines.filter(x => x.id !== edit.line.id) }) } : undefined} /></EditorPanel>}
     {staged && <EditorPanel className="finance-clean monthly-control" title={copiedFrom ? `Abrir ${monthLabel(staged.month)}` : 'Conferir revisão mensal'} busy={busy} onClose={close}><p>{monthLabel(staged.month)} · {staged.lines.length} valores</p>{copiedFrom && <p className="arena-hint">Copiados de {monthLabel(copiedFrom)} como estimativas. Depois de salvar, confirme, corrija ou exclua cada um.</p>}<ValueCards control={staged} />{error && <p role="alert">{error}</p>}<RecordTable label="Valores da revisão" columns={['Descrição','Unidade / destinação','Valor','Base']} rows={staged.lines.map(line => ({ key: line.id, cells: [line.label, allocationLabel(line.costCenter,line), centsMoney(line.amountCents), line.basis] }))} /><Disclosure title="Origem e observações"><p className="detail-notes">{staged.notes}</p>{staged.lines.map(line => <p key={line.id}><strong>{line.label}:</strong> {line.source}</p>)}</Disclosure><form onSubmit={event => { event.preventDefault(); void save(staged) }}><SaveRow busy={busy} onCancel={close} label="Salvar controle mensal" /></form></EditorPanel>}

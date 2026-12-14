@@ -165,3 +165,48 @@ it('exclui um valor do mês somente com confirmação',async()=>{
   await screen.findByText('Controle atualizado.')
   expect(puts()[0].body.lines.map((line:{label:string})=>line.label)).toEqual(['Receita teste','Energia teste'])
 })
+
+function removable(failure?: number){
+  const saved:Record<string,MonthlyControl>={'2026-09':control}
+  const fetch=vi.spyOn(globalThis,'fetch').mockImplementation(async (input,init)=>{
+    const url=new URL(String(input),'http://test.local');const last=url.pathname.split('/').at(-1)!
+    if(init?.method==='DELETE'){
+      if(failure)return new Response(JSON.stringify({message:'Este controle mudou. Atualize a página.'}),{status:failure})
+      delete saved[last];return new Response(null,{status:204})
+    }
+    if(init?.method==='PUT'){const body=JSON.parse(String(init.body));saved[last]={month:last,...body,version:body.version+1};return new Response(JSON.stringify(saved[last]))}
+    const months=Object.keys(saved).sort().reverse();const month=url.searchParams.get('month')??months[0]??'2026-12'
+    return new Response(JSON.stringify({month,months,control:saved[month]??null}))
+  })
+  const calls=(method:string)=>fetch.mock.calls.filter(([,init])=>init?.method===method).map(([url,init])=>({url:String(url),body:init!.body?JSON.parse(String(init!.body)):null}))
+  return {calls}
+}
+
+it('exclui o mês somente depois da confirmação e permite começar um mês em branco',async()=>{
+  december();const {calls}=removable();const user=userEvent.setup();wrap('/financeiro/controle-mensal?month=2026-09')
+  await user.click(await screen.findByRole('button',{name:'Excluir mês'}))
+  expect(screen.getByText('Receitas R$ 100,00 · Despesas R$ 140,00')).toBeInTheDocument()
+  await user.click(screen.getByRole('button',{name:'Cancelar'}))
+  expect(calls('DELETE')).toHaveLength(0)
+  await user.click(screen.getByRole('button',{name:'Excluir mês'}))
+  await user.click(screen.getByRole('button',{name:'Excluir setembro de 2026'}))
+  expect(await screen.findByText('Controle de setembro de 2026 excluído.')).toBeInTheDocument()
+  expect(calls('DELETE')).toHaveLength(1)
+  expect(calls('DELETE')[0].url).toContain('/monthly-controls/2026-09?version=3')
+  expect(screen.queryByRole('button',{name:'Editar Energia teste'})).not.toBeInTheDocument()
+  expect(screen.queryByRole('button',{name:/^Abrir /})).not.toBeInTheDocument()
+  await user.click(await screen.findByRole('button',{name:'Começar dezembro de 2026'}))
+  expect(await screen.findByRole('button',{name:'Editar Receita a informar'})).toBeInTheDocument()
+  expect(calls('PUT')).toHaveLength(1)
+  expect(calls('PUT')[0].url).toContain('/monthly-controls/2026-12')
+  expect(calls('PUT')[0].body.version).toBe(0)
+  expect(calls('PUT')[0].body.lines.map((line:{direction:string;amountCents:number})=>[line.direction,line.amountCents])).toEqual([['Receita',0],['Despesa',0]])
+})
+
+it('mantém o mês e mostra o motivo quando a exclusão é recusada',async()=>{
+  removable(409);const user=userEvent.setup();wrap()
+  await user.click(await screen.findByRole('button',{name:'Excluir mês'}))
+  await user.click(screen.getByRole('button',{name:'Excluir setembro de 2026'}))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Este controle mudou')
+  expect(screen.getByRole('button',{name:'Excluir setembro de 2026'})).toBeInTheDocument()
+})

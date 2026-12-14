@@ -25,6 +25,7 @@ public sealed class CatalogImportAuthorizationTests
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync(path)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden,(await client.PostAsync("/api/v1/financial-history/pagbank-edi/reprocess",new StringContent("{\"from\":\"2026-10-01\",\"through\":\"2026-10-02\",\"reason\":\"Conferência\"}",Encoding.UTF8,"application/json"))).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden,(await client.PutAsync("/api/v1/financial-history/monthly-controls/2026-09", new StringContent("{\"version\":0,\"lines\":[],\"notes\":\"\"}",Encoding.UTF8,"application/json"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden,(await client.DeleteAsync("/api/v1/financial-history/monthly-controls/2026-09?version=1")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsync("/api/v1/financial-history/imports/00000000-0000-0000-0000-000000000001/apply",new StringContent("{\"confirmationToken\":\"test\"}",Encoding.UTF8,"application/json"))).StatusCode);
     }
 

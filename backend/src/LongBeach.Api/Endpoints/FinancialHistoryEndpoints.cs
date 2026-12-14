@@ -17,6 +17,11 @@ public static class FinancialHistoryEndpoints
             try { return Results.Ok(await service.SaveMonthlyControl(month,input,ct)); }
             catch (MonthlyControlConflictException e) { return Results.Conflict(new { message=e.Message }); }
         });
+        group.MapDelete("/monthly-controls/{month}",async (string month,int? version,IFinancialHistory service,CancellationToken ct)=> {
+            if (version is null or < 1) return Results.BadRequest(new { message="Informe a versão do controle antes de excluir." });
+            try { return await service.DeleteMonthlyControl(month,version.Value,ct) ? Results.NoContent() : Results.NotFound(new { message="Não há controle registrado nesse mês." }); }
+            catch (MonthlyControlConflictException e) { return Results.Conflict(new { message=e.Message }); }
+        });
         group.MapGet("/integrations",(IFinancialHistory service,CancellationToken ct)=>service.Integrations(ct));
         group.MapGet("/arena-summary",(string? month,IFinancialHistory service,CancellationToken ct)=>service.ArenaSummary(month,ct));
         group.MapGet("/pagbank-edi",(string? date,int? page,IFinancialHistory service,CancellationToken ct)=>service.ProviderRecords(date,page??1,ct));
