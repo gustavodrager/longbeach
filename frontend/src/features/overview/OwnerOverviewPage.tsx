@@ -4,6 +4,7 @@ import { today } from '../../pages/arenaUi'
 import { canManageStaff } from '../auth/access'
 import { useAuth } from '../auth/authContext'
 import { OwnerBarSummary } from './OwnerBarSummary'
+import { OwnerFinanceSummary } from './OwnerFinanceSummary'
 import { OwnerInvestmentsSummary } from './OwnerInvestmentsSummary'
 import { useOwnerOverview, validOverviewMonth, type OwnerOverview } from './ownerOverviewApi'
 import './owner-overview.css'
@@ -76,22 +77,6 @@ function ActiveBase({ report }: { report: OwnerOverview }) {
   </section>
 }
 
-function FinancialOverview({ report }: { report: OwnerOverview }) {
-  const { school, rentals, bar } = report.finance
-  const billed = school.billedCents + rentals.billedCents
-  const received = school.receivedCents + rentals.receivedCents
-  const outstanding = school.outstandingCents + rentals.outstandingCents
-  const overdue = school.overdueCents + rentals.overdueCents
-  return <section className="owner-section" aria-labelledby="owner-finance-heading">
-    <div className="owner-section-heading"><div><h2 id="owner-finance-heading">Mês de {monthLabel(report.month)}</h2></div></div>
-    <dl className="owner-bar-metrics owner-month-metrics">
-      <div><dt>Mensalidades cobradas</dt><dd>{money(billed)}<small>Aulas e mensalistas</small></dd></div>
-      <div><dt>Mensalidades recebidas</dt><dd>{money(received)}<small>{outstanding > 0 ? `Falta receber ${money(outstanding)}${overdue > 0 ? ` · ${money(overdue)} vencidos` : ''}` : 'Nenhuma cobrança em aberto'}</small></dd></div>
-      <div className="owner-bar-net"><dt>Bar · recebido líquido</dt><dd>{money(bar.netReceivedCents)}<small>Recebimentos menos estornos</small></dd></div>
-    </dl>
-  </section>
-}
-
 function WeeklyGoals({ report }: { report: OwnerOverview }) {
   const { targets } = report
   const schoolGoals = schoolGoalTotals(report)
@@ -124,13 +109,13 @@ export function OwnerOverviewPage() {
   }
   return <main className="operation-page arena-page owner-overview">
     <header className="owner-heading"><div><h1>Visão geral</h1></div><div className="owner-header-actions"><label className="owner-month-field">Mês<input type="month" value={validMonth ? month : ''} min="2000-01" max="2099-12" onChange={event => changeMonth(event.target.value)} /></label><button type="button" className="secondary-link" disabled={query.isFetching || !validMonth} onClick={() => void query.refetch()}>{query.isFetching ? 'Atualizando…' : 'Atualizar'}</button></div></header>
+    {report && <OwnerFinanceSummary report={report} />}
     <OwnerBarSummary />
     {!validMonth && <p role="alert" className="owner-message owner-error">Escolha uma competência válida para consultar o painel.</p>}
     {validMonth && query.isPending && <p role="status" className="owner-message">Carregando a visão geral da arena…</p>}
     {query.isError && <div role="alert" className="owner-message owner-error"><p>{report ? 'Não foi possível atualizar. A última leitura está preservada e pode estar desatualizada.' : denied ? 'Sua conta não possui acesso à visão dos donos.' : 'Não foi possível carregar a visão geral. Tente novamente.'}</p>{!denied && <button type="button" className="secondary-link" disabled={query.isFetching} onClick={() => void query.refetch()}>Tentar novamente</button>}</div>}
     {report && <>{query.isError && <p className="owner-read-at" role="status">Última leitura preservada {new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: report.timeZone }).format(new Date(report.queriedAtUtc))} · horário de São Paulo.</p>}
       <ActiveBase report={report} />
-      <FinancialOverview report={report} />
       <WeeklyGoals report={report} />
     </>}
     <OwnerInvestmentsSummary />

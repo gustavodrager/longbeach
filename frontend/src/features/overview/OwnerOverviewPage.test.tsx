@@ -9,6 +9,8 @@ import { OwnerOverviewPage } from './OwnerOverviewPage'
 import type { GoalEstimate, OwnerOverview } from './ownerOverviewApi'
 
 // The Bar block has its own requests and tests (OwnerBarSummary.test.tsx); here only the owners' report is under test.
+// The month summary has its own requests and tests (OwnerFinanceSummary.test.tsx).
+vi.mock('./OwnerFinanceSummary', () => ({ OwnerFinanceSummary: ({ report }: { report: OwnerOverview }) => <section aria-label="Resumo financeiro (teste)">{report.month}</section> }))
 vi.mock('./OwnerBarSummary', () => ({ OwnerBarSummary: () => <section aria-label="Resumo do Bar (teste)" /> }))
 vi.mock('./OwnerInvestmentsSummary', () => ({ OwnerInvestmentsSummary: () => <h2>Investimentos dos sócios</h2> }))
 
@@ -56,12 +58,13 @@ it('abre a visão dos donos sem depender dos cadastros carregados pelo painel op
   expect(String(fetch.mock.calls[0][0])).toBe('/api/v1/owner-overview?month=2026-11')
 })
 
-it('mostra primeiro o resumo do Bar, antes da base de alunos e do financeiro', async () => {
+it('mostra primeiro o resumo financeiro, depois o Bar e a base de alunos', async () => {
   vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(report())); mount()
-  const bar = await screen.findByRole('region', { name: 'Resumo do Bar (teste)' })
+  const finance = await screen.findByRole('region', { name: 'Resumo financeiro (teste)' })
+  const bar = screen.getByRole('region', { name: 'Resumo do Bar (teste)' })
   const school = await screen.findByRole('article', { name: 'Alunos' })
+  expect(finance.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(bar.compareDocumentPosition(school) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  expect(bar.compareDocumentPosition(screen.getByRole('heading', { name: /^Mês de/ })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
 
 it('deixa os investimentos no fim, logo antes dos pontos para conferir', async () => {
@@ -82,15 +85,6 @@ it('não repete o menu lateral nem mostra estimativas e o Bar antigo', async () 
   expect(screen.queryByText('R$ 49.150,00')).not.toBeInTheDocument()
   expect(screen.queryByText(/Vendas anteriores do Bar/)).not.toBeInTheDocument()
   expect(screen.queryByText('R$ 1.050,00')).not.toBeInTheDocument()
-})
-
-it('resume o mês em mensalidades cobradas, recebidas e Bar líquido', async () => {
-  vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(report())); mount()
-  const month = await screen.findByRole('region', { name: 'Mês de novembro de 2026' })
-  expect(month).toHaveTextContent('Mensalidades cobradasR$ 600,00')
-  expect(month).toHaveTextContent('Mensalidades recebidasR$ 250,00')
-  expect(month).toHaveTextContent('Falta receber R$ 350,00 · R$ 40,00 vencidos')
-  expect(month).toHaveTextContent('Bar · recebido líquidoR$ 80,00')
 })
 
 it('mostra por aula e mensalista o que deveria receber, o que já foi pago e o que falta', async () => {
@@ -195,7 +189,7 @@ it('troca a competência sem apresentar números do mês anterior como se fossem
   expect(screen.queryByRole('table', { name: 'Metas por dia da semana' })).not.toBeInTheDocument()
   const december = report(); december.month = '2026-12'; december.finance.school.billedCents = 76543
   await act(async () => resolveDecember(json(december)))
-  expect(await screen.findByRole('region', { name: 'Mês de dezembro de 2026' })).toHaveTextContent('Mensalidades cobradasR$ 1.165,43')
+  expect(await screen.findByRole('article', { name: 'Alunos' })).toHaveTextContent('Deveria receberR$ 765,43')
   expect(screen.getByText(/Base ativa em 20\/11\/2026/)).toBeVisible()
   expect(String(fetch.mock.calls[1][0])).toBe('/api/v1/owner-overview?month=2026-12')
 })
@@ -226,6 +220,8 @@ it('oculta números antigos se uma nova consulta recebe acesso negado', async ()
   expect(await screen.findByRole('alert')).toHaveTextContent('Sua conta não possui acesso')
   expect(screen.queryByRole('article', { name: 'Alunos' })).not.toBeInTheDocument()
   expect(screen.queryByText('2 alunos com matrícula ativa')).not.toBeInTheDocument()
+  // The month summary gets the same filtered report, so its figures leave with the rest.
+  expect(screen.queryByRole('region', { name: 'Resumo financeiro (teste)' })).not.toBeInTheDocument()
 })
 
 it.each([{ month: '2026-11' }, { ...report(), month: '2026-10' }])('uma resposta incompleta ou de outra competência não vira zero: %j', async value => {
