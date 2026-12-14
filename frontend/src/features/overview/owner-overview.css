@@ -162,3 +162,28 @@
 @media (max-width:1000px) { .owner-bar-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:420px) { .owner-bar-grid { gap:8px; } .owner-bar-tile { padding:14px 12px; } }
 @media (max-width:339px) { .owner-bar-grid { grid-template-columns:minmax(0,1fr); } }
+
+/* Month in money: one card, four figures side by side and what is still open underneath. */
+.owner-summary-card { background:var(--surface); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+.owner-summary-figures { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1px; margin:0; background:var(--line); }
+.owner-summary-figures > div { display:flex; flex-direction:column; gap:8px; min-width:0; padding:20px 22px; background:var(--surface); }
+.owner-summary-figures dt { color:var(--muted); font-size:13px; font-weight:700; }
+.owner-summary-figures dd { display:flex; flex-direction:column; gap:6px; margin:0; }
+.owner-summary-figures strong { font-size:clamp(24px,2.6vw,32px); letter-spacing:-.03em; line-height:1.15; overflow-wrap:anywhere; }
+.owner-summary-figures small { color:var(--muted); font-size:12px; line-height:1.5; }
+.owner-summary-figures small span { display:block; }
+.owner-summary-result.is-negative strong,.owner-summary-result.is-negative small { color:#8a2f1d; }
+.owner-summary-open { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1px; margin:0; padding:1px 0 0; list-style:none; background:var(--line); }
+.owner-summary-open li { background:var(--surface); }
+.owner-summary-open a { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 16px; min-height:64px; padding:12px 22px; color:var(--ink); text-decoration:none; }
+.owner-summary-open a:hover span { text-decoration:underline; text-underline-offset:4px; }
+.owner-summary-open span { font-size:13px; font-weight:700; }
+.owner-summary-open strong { font-size:18px; letter-spacing:-.02em; text-align:right; }
+.owner-summary-open small { grid-column:1/-1; color:var(--muted); font-size:12px; }
+@media (max-width:700px) {
+  .owner-summary-figures { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .owner-summary-figures > div { padding:14px 12px; }
+  .owner-summary-figures strong { font-size:21px; }
+  .owner-summary-open { grid-template-columns:minmax(0,1fr); }
+  .owner-summary-open a { padding:12px; }
+}
