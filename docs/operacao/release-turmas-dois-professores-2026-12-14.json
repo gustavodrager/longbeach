@@ -1,0 +1,35 @@
+{
+  "published_date_sao_paulo": "2026-12-14",
+  "status": "published-and-verified",
+  "source_commit": "c6175f798c2353cf02b26849ad25115c79c8adf4",
+  "pr": [
+    162
+  ],
+  "authorization": "Owner answered 'Sim' and 'Pública' to the change and its publication",
+  "workflow_run": 49206760963,
+  "scope": "API and site, no migration (schema 40). Classes accept a second teacher and an optional student limit. WhatsApp bridge stays off",
+  "api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:3ab44e9635bc6e7b2fb3ed83cd3181cf49d2dec98d248492cbc7df2d1fcc4e54",
+  "api_previous_digest": "sha256:c251a21349533bd75036427ad851d1e0a7e363bff5699791e70a7019077512dd",
+  "web_image_digest": "sha256:282083dec5e2af42a35ec2e724392d6d2adbd7ec5fd84f6933db8506832fb16b",
+  "firebase": {
+    "file_map_sha256": "d083467de67dc590527b298ddd8fc75d84d520b339231323a240e0d0d3db7a32",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1797220302726000",
+    "run": 49206760963,
+    "source": "c6175f798c2353cf02b26849ad25115c79c8adf4",
+    "version": "sites/parsero-prod-20261022/versions/9cdd4cacde300785"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/9359a804369c0200",
+  "rollback": {
+    "possible": true,
+    "note": "phase.py rollback restores the previous API image on the same schema; release the previous Hosting version for the site"
+  },
+  "verification": {
+    "public_files_verified": 127,
+    "api_readiness": 200,
+    "api_log_errors": 0,
+    "health_check": "one failed run during the API restart; the next run succeeded and no unit is failed",
+    "authenticated_ui_verified": true,
+    "authenticated_ui_scope": "Both personal classes saved with a limit of 4 and show it"
+  },
+  "evidence_relative_to_checkout": "../evidencias/publicacao-turmas-dois-professores-2026-12-14"
+}
