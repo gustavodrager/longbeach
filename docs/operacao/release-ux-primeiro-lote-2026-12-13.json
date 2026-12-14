@@ -1,0 +1,36 @@
+{
+  "published_date_sao_paulo": "2026-12-13",
+  "status": "published-and-verified",
+  "source_commit": "acb1ce82a7195e7f5126249e619168f54c6a2d85",
+  "pr": [
+    159
+  ],
+  "authorization": "Owner wrote 'Publica' after the changes were described",
+  "ci_run": 49196918670,
+  "workflow_run": 49196920054,
+  "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/49196920054",
+  "workflow_conclusion": "success",
+  "scope": "Site only. First UX batch: faded edge on scrolling section tabs, two-column Bar indicators on phones, a single read-time line, text of at least 12px, 44px action links, symbol-only small headers and a single logo on the TV menu. The API image was built but not deployed: the VM stays on commit 43fe45b",
+  "web_image_digest": "sha256:8596ab6e4f138b25d3c181d7aed707a8696462326a12d3650cfaaad84fba542c",
+  "api_digest_built_not_deployed": "sha256:cc84739ecd1e5b45de67dca01997bb259049a534c992a2e53ccdd3147b56e74a",
+  "firebase": {
+    "file_map_sha256": "e0044a09ff86aecdd7f4f6dc88b5294e6308f1d75e2cc2815a638d9158ef7aa5",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1797215016190000",
+    "run": 49196920054,
+    "source": "acb1ce82a7195e7f5126249e619168f54c6a2d85",
+    "version": "sites/parsero-prod-20261022/versions/7cac95b95f00d430"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/efa03720b992b0fa",
+  "rollback": {
+    "possible": true,
+    "note": "Release the previous Hosting version"
+  },
+  "verification": {
+    "public_files_verified": 127,
+    "api_readiness": 200,
+    "authenticated_ui_verified": true,
+    "authenticated_ui_scope": "Read-only check with the owner's session at desktop width, after accepting the app update: one read-time line, 44px breadcrumb links, symbol in the small header, investments total unchanged. Phone layouts were checked only on the local copy",
+    "business_writes": 0
+  },
+  "evidence_relative_to_checkout": "../evidencias/publicacao-ux-primeiro-lote-2026-12-13"
+}
