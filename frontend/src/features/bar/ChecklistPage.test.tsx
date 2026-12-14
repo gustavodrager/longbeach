@@ -29,7 +29,7 @@ function server(status = 200) {
   return { calls }
 }
 const wrap = (node: React.ReactNode) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{node}</MemoryRouter></QueryClientProvider>)
-afterEach(() => { vi.restoreAllMocks(); auth.owner = false })
+afterEach(() => { vi.restoreAllMocks(); auth.owner = false; localStorage.clear() })
 
 it('deixa a equipe do bar somente marcar e desmarcar', async () => {
   const { calls } = server(); const user = userEvent.setup(); wrap(<ChecklistPage />)
@@ -71,4 +71,13 @@ it('mostra no card somente o que falta e avisa quando tudo foi feito', async () 
   expect(screen.queryByRole('checkbox', { name: 'Contar o estoque' })).not.toBeInTheDocument()
   await user.click(screen.getByRole('checkbox', { name: 'Varrer a arena' }))
   expect(await screen.findByText('Tudo feito hoje.')).toBeInTheDocument()
+})
+
+it('deixa recolher o card e lembra durante o dia', async () => {
+  server(); const user = userEvent.setup(); const view = wrap(<ChecklistCard />)
+  await user.click(await screen.findByRole('button', { name: 'Recolher tarefas' }))
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+  view.unmount(); wrap(<ChecklistCard />)
+  await user.click(await screen.findByRole('button', { name: 'Mostrar a tarefa que falta' }))
+  expect(screen.getByRole('checkbox', { name: 'Varrer a arena' })).toBeInTheDocument()
 })

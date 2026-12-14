@@ -36,7 +36,7 @@ export function ChecklistPage() {
           <span><strong>{item.title}</strong>{item.checked && <small>{item.checkedBy} · {dateTime(item.checkedAtUtc ?? undefined)}</small>}</span></label>
         {owner && (removing === item.id
           ? <span className="ux-actions"><button type="button" className="ux-button secondary" disabled={command.busy} onClick={() => setRemoving(null)}>Cancelar</button><button type="button" className="ux-button primary" disabled={command.busy} onClick={() => void confirmRemoval(item)}>Confirmar remoção</button></span>
-          : <button type="button" className="ux-button secondary" disabled={command.busy} aria-label={`Remover ${item.title}`} onClick={() => setRemoving(item.id)}>Remover</button>)}
+          : <button type="button" disabled={command.busy} aria-label={`Remover ${item.title}`} onClick={() => setRemoving(item.id)}>Remover</button>)}
       </div>)}
     </section>}
     {owner && query.data && <form className="ux-panel lb-checklist-form" onSubmit={event => void submit(event)}>
