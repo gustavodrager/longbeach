@@ -5,7 +5,6 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AuthContext, type AuthContextValue } from '../auth/authContext'
 import type { AuthUser } from '../auth/types'
 import { BarProductsPage, BarCountsPage, BarLossesPage, BarPurchasesPage } from './BarPages'
-import { BarRecipesPage } from './RecipePage'
 
 const actor: AuthUser = { id: 'stock-reader-fixture', name: 'Consulta teste', email: 'reader@example.invalid', roles: ['Manager'], permissions: ['bar:catalog:write', 'bar:purchases:manage', 'bar:stock:read', 'bar:stock:manage', 'bar:stock:output', 'bar:supervise'], staffAccess: { typeId: 'gestor', name: 'Consulta estoque', role: 'Manager', menus: ['stock'], actions: [], homePath: '/bar/produtos' } }
 const product = { product: { id: 'water-test', code: 'T01', name: 'Água teste', shortName: 'Água', categoryId: null, saleUnit: 'un', salePrice: 5, minimumStock: 1, controlsStock: true, prepared: true, favorite: false, active: true, displayOrder: 1, version: 1 }, averageCost: 2, conversionFactor: 1, purchaseUnit: 'un' }
@@ -62,10 +61,10 @@ it('consulta uma contagem em andamento sem entrada de quantidades, aprovação o
   expect(screen.queryByRole('button', { name: /Nova contagem|Revisar ajustes|Cancelar este inventário|Zerar/ })).not.toBeInTheDocument()
 })
 
-it('consulta perdas e receitas sem oferecer saída ou criação de versão', async () => {
-  server(); mount(<><BarLossesPage /><Routes><Route path="/bar/receitas/:productId" element={<BarRecipesPage />} /></Routes></>, '/bar/receitas/water-test?acao=novo')
-  await screen.findByRole('option', { name: 'Água teste' })
-  expect(screen.queryByRole('button', { name: /Registrar saída|Cadastrar primeira receita|Criar nova versão/ })).not.toBeInTheDocument()
+it('consulta perdas sem oferecer saída', async () => {
+  server(); mount(<BarLossesPage />)
+  await screen.findByRole('heading', { name: 'Perdas e consumo interno' })
+  expect(screen.queryByRole('button', { name: /Registrar saída/ })).not.toBeInTheDocument()
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
 

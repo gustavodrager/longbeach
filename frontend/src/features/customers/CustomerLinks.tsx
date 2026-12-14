@@ -12,7 +12,6 @@ function sourcePath(link: CustomerLink) {
   if (link.kind === 'rentalGroups') return `/mensalistas/${link.sourceId}`
   if (link.kind === 'reservations') return `/agenda/${link.sourceId}`
   if (link.kind === 'tabs' || link.kind === 'barTabs') return `/atendimento/comandas/${link.sourceId}`
-  if (link.kind === 'sales' || link.kind === 'barSales') return '/bar/vendas'
   return null
 }
 const sourceLabels: Record<string, string> = { students: 'Aluno', rentalMembers: 'Grupo mensalista', rentalGroups: 'Grupo mensalista', reservations: 'Reserva', tabs: 'Comanda', barTabs: 'Comanda', sales: 'Venda anterior', barSales: 'Venda anterior' }

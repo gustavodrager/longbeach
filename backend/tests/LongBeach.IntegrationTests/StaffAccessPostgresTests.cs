@@ -125,7 +125,7 @@ public sealed class StaffAccessPostgresTests
         type = (await owner.GetFromJsonAsync<StaffAccessTypeSummary[]>("/api/v1/staff-access/types"))!.Single(x => x.Id == "gestor");
         Assert.Equal(HttpStatusCode.OK, (await owner.PutAsJsonAsync("/api/v1/staff-access/types/gestor", new StaffAccessTypeInput("Estoque consulta", ["stock"], [], type.Version))).StatusCode);
         session = await Login(staff, "11998880021", PermanentPassword); staff.DefaultRequestHeaders.Authorization = new("Bearer", session.AccessToken);
-        foreach (var url in new[] { "/api/v1/bar/products", "/api/v1/bar/categories", "/api/v1/bar/suppliers", "/api/v1/bar/purchases", "/api/v1/bar/counts", "/api/v1/bar/recipes", "/api/v1/bar/stock/valuation" })
+        foreach (var url in new[] { "/api/v1/bar/products", "/api/v1/bar/categories", "/api/v1/bar/suppliers", "/api/v1/bar/purchases", "/api/v1/bar/counts", "/api/v1/bar/stock/valuation" })
             Assert.Equal(HttpStatusCode.OK, (await staff.GetAsync(url)).StatusCode);
         foreach (var url in new[] { "/api/v1/bar/products", "/api/v1/bar/suppliers", "/api/v1/bar/purchases", "/api/v1/bar/counts" })
             Assert.Equal(HttpStatusCode.Forbidden, (await staff.PostAsJsonAsync(url, new { })).StatusCode);

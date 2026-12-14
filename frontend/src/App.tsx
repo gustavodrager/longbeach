@@ -25,13 +25,11 @@ const BarProductsPage = lazy(() => import('./features/bar/BarPages').then(module
 const BarStockPage = lazy(() => import('./features/bar/BarPages').then(module => ({ default: module.BarStockPage })))
 const BarCountsPage = lazy(() => import('./features/bar/BarPages').then(module => ({ default: module.BarCountsPage })))
 const BarCashPage = lazy(() => import('./features/bar/BarPages').then(module => ({ default: module.BarCashPage })))
-const BarSalesPage = lazy(() => import('./features/bar/BarPages').then(module => ({ default: module.BarSalesPage })))
 const BarLossesPage = lazy(() => import('./features/bar/BarPages').then(module => ({ default: module.BarLossesPage })))
 const ReceivedInvoicesPage = lazy(() => import('./features/fiscal/ReceivedInvoicesPage').then(module => ({ default: module.ReceivedInvoicesPage })))
 const BarPurchasesPage = lazy(() => import('./features/bar/BarPages').then(module => ({ default: module.BarPurchasesPage })))
 const ChecklistPage = lazy(() => import('./features/bar/ChecklistPage').then(module => ({ default: module.ChecklistPage })))
 const ShoppingListPage = lazy(() => import('./features/bar/ShoppingListPage').then(module => ({ default: module.ShoppingListPage })))
-const BarRecipesPage = lazy(() => import('./features/bar/RecipePage').then(module => ({ default: module.BarRecipesPage })))
 import { AccountPage } from './pages/AccountPage'
 import { DemoDataProvider } from './features/operations/DemoDataProvider'
 const StudentDetailsPage = lazy(() => import('./pages/OperationsPages').then(module => ({ default: module.StudentDetailsPage })))
@@ -174,12 +172,9 @@ function OperationalRoutes() {
       <Route path="bar" element={<BarLayout />}>
         <Route index element={<BarDestination />} />
         <Route path="produtos" element={bar(['bar:catalog:write','bar:stock:read'], <BarProductsPage />)} />
-        <Route path="receitas" element={bar('bar:catalog:write', <BarRecipesPage />)} />
-        <Route path="receitas/:productId" element={bar('bar:catalog:write', <BarRecipesPage />)} />
         <Route path="estoque" element={bar('bar:stock:read', <BarStockPage />)} />
         <Route path="inventario" element={bar('bar:stock:manage', <BarCountsPage />)} />
         <Route path="caixa" element={bar(['bar:cash:operate','bar:supervise'], <BarCashPage />)} />
-        <Route path="vendas" element={bar('bar:sales:read', <BarSalesPage />)} />
         <Route path="perdas" element={bar('bar:stock:output', <BarLossesPage />)} />
         <Route path="notas-recebidas" element={<Navigate to="/notas-recebidas" replace />} />
         <Route path="checklist" element={bar('bar:sales:read', <ChecklistPage />)} />

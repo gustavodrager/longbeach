@@ -77,7 +77,6 @@ public static class DependencyInjection
         services.AddSingleton<LongBeach.Infrastructure.Fiscal.SefazDfeCollector>();
         services.AddSingleton<LongBeach.Application.Fiscal.ISefazDfeCollection>(sp => sp.GetRequiredService<LongBeach.Infrastructure.Fiscal.SefazDfeCollector>());
         services.AddScoped<LongBeach.Application.Bar.IBarPurchases, LongBeach.Infrastructure.Bar.BarPurchasesService>();
-        services.AddScoped<LongBeach.Application.Bar.IBarSales, LongBeach.Infrastructure.Bar.BarSalesService>();
         services.AddScoped<LongBeach.Application.Bar.IBarCash, LongBeach.Infrastructure.Bar.BarCashService>();
         services.AddScoped<LongBeach.Application.Bar.IBarStock, LongBeach.Infrastructure.Bar.BarStockService>();
         services.AddScoped<LongBeach.Application.Bar.IBarShoppingList, LongBeach.Infrastructure.Bar.BarShoppingListService>();

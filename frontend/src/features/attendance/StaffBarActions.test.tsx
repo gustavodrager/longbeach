@@ -10,7 +10,6 @@ import { OpenTabForm } from './OpenTabForm'
 import { SaleDestination } from './SaleDestination'
 import { SellPage, TabDetailsPage, TabsPage } from './AttendancePages'
 import { ReceivePage, ReceiptPage } from './PaymentPages'
-import { BarSalesPage } from '../bar/BarPages'
 import type { Tab } from './api'
 
 const actor = (menus: string[], actions: string[]): AuthUser => ({ id: 'scoped-operator-test', name: 'Equipe teste', email: 'staff@example.invalid', roles: ['Operations'], permissions: ['bar:sales:read', 'bar:sales:operate'], staffAccess: { typeId: 'bar', name: 'Bar', role: 'Operations', menus, actions, homePath: '/atendimento/comandas' } })
@@ -138,9 +137,3 @@ it('Vender sem Pedidos salva com deliver=false e não amplia acesso de entrega',
   expect(JSON.parse(String(request[1]?.body))).toMatchObject({ deliver: false })
 })
 
-it('Vendas históricas não oferece pagamento ou cancelamento para quem apenas consulta Comandas e opera Pedidos', async () => {
-  vi.spyOn(globalThis, 'fetch').mockResolvedValue(json([{ id: 'sale-test', state: 'Draft', total: 10, items: [] }]))
-  mount(<BarSalesPage />, actor(['bar.tabs', 'bar.orders'], ['bar.orders']), '/bar/vendas')
-  await screen.findByRole('button', { name: 'Imprimir comprovante' })
-  expect(screen.queryByRole('button', { name: /Receber venda|Cancelar rascunho|Autorizar desconto|Autorizar cortesia|Registrar estorno/ })).not.toBeInTheDocument()
-})

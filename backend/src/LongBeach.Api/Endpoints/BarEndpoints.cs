@@ -56,17 +56,6 @@ public static class BarEndpoints
         }
         bar.MapPost("/cash/sessions/{id:guid}/close", (Guid id, CloseCashInput i, HttpContext h, IBarCash s, CancellationToken ct) => s.Close(id,i,Actor(h),Has(h,SystemPermissions.BarSupervise),ct)).RequireAuthorization(SystemPermissions.BarCashOperate);
         bar.MapPost("/cash/sessions/{id:guid}/reopen", (Guid id, ApprovalInput i, HttpContext h, IBarCash s, CancellationToken ct) => s.Reopen(id,i.Reason,Actor(h),i.OperationId,ct)).RequireAuthorization(SystemPermissions.BarSupervise);
-        bar.MapGet("/sales", (HttpContext h, IBarSales s, CancellationToken ct) => s.List(Actor(h),Supervises(h),Costs(h),ct)).RequireAuthorization(SystemPermissions.BarSalesRead);
-        bar.MapPost("/sales", (SaleInput i, HttpContext h, IBarSales s, CancellationToken ct) => s.Create(i,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarSalesOperate);
-        foreach (var action in new[] { ("cash", "Cash"), ("card-manual", "CardManual") })
-        {
-            var method = action.Item2;
-            bar.MapPost($"/sales/{{id:guid}}/payments/{action.Item1}", (Guid id, ManualPaymentInput i, HttpContext h, IBarSales s, CancellationToken ct) => s.Pay(id,i,method,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarSalesOperate);
-        }
-        bar.MapPost("/sales/{id:guid}/discount",(Guid id,DiscountInput i,HttpContext h,IBarSales s,CancellationToken ct)=>s.Discount(id,i,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarSupervise);
-        bar.MapPost("/sales/{id:guid}/courtesy", (Guid id, ApprovalInput i, HttpContext h, IBarSales s, CancellationToken ct) => s.Courtesy(id,i.Reason,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarSupervise);
-        bar.MapPost("/sales/{id:guid}/cancel", async (Guid id, ApprovalInput i, HttpContext h, IBarSales s, CancellationToken ct) => { await s.Cancel(id,i.Reason,Actor(h),ct); return Results.Ok(new {canceled=true}); }).RequireAuthorization(SystemPermissions.BarSalesOperate);
-        bar.MapPost("/sales/{id:guid}/refund", async (Guid id, RefundInput i, HttpContext h, IBarSales s, CancellationToken ct) => { await s.Refund(id,i,Actor(h),ct); return Results.NoContent(); }).RequireAuthorization(SystemPermissions.BarRefundApprove);
         bar.MapGet("/suppliers", (IBarPurchases s, CancellationToken ct) => s.Suppliers(ct)).RequireAuthorization(SystemPermissions.BarPurchasesManage);
         bar.MapPost("/suppliers", (LocationInput i,IBarPurchases s,CancellationToken ct)=>s.CreateSupplier(i.Name,ct)).RequireAuthorization(SystemPermissions.BarPurchasesManage);
         bar.MapGet("/purchases/products", (IBarPurchases s,CancellationToken ct)=>s.Products(ct)).RequireAuthorization(SystemPermissions.BarPurchasesManage);
@@ -79,9 +68,6 @@ public static class BarEndpoints
         bar.MapPost("/purchases/{id:guid}/reopen", (Guid id,PurchaseReopenInput i,HttpContext h,IBarPurchases s,CancellationToken ct)=>s.Reopen(id,i,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarPurchasesManage);
         bar.MapPost("/purchases/{id:guid}/receive", (Guid id,ReceiptInput i,HttpContext h,IBarPurchases s,CancellationToken ct)=>s.Receive(id,i,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarPurchasesManage);
         bar.MapGet("/payments/config", async (IPaymentGateway s,CancellationToken ct)=> new {pixEnabled=s.Enabled,cardEnabled=s.CardEnabled,cardPublicKey=await s.CardPublicKey(ct)}).RequireAuthorization(SystemPermissions.BarSalesOperate);
-        bar.MapPost("/sales/{id:guid}/payments/pix", (Guid id,PixInput i,HttpContext h,IBarPayments s,CancellationToken ct)=>s.Pix(id,i,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarSalesOperate);
-        bar.MapGet("/sales/{id:guid}/payments",(Guid id,HttpContext h,IBarPayments s,CancellationToken ct)=>s.OwnPayment(id,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarSalesRead);
-        bar.MapPost("/sales/{id:guid}/payments/pix/refresh",(Guid id,HttpContext h,IBarPayments s,CancellationToken ct)=>s.OperatorRefresh(id,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarSalesOperate);
         bar.MapGet("/payments", (IBarPayments s,CancellationToken ct)=>s.Payments(ct)).RequireAuthorization(SystemPermissions.BarFinanceRead);
         bar.MapPost("/payments/{id:guid}/refresh", (Guid id,IBarPayments s,CancellationToken ct)=>s.Refresh(id,ct)).RequireAuthorization(SystemPermissions.BarFinanceRead);
         bar.MapGet("/dashboard", (DateTimeOffset? fromUtc,DateTimeOffset? toUtc,IBarPayments s,CancellationToken ct)=>s.Dashboard(fromUtc,toUtc,ct)).RequireAuthorization(SystemPermissions.BarFinanceRead);

@@ -10,10 +10,6 @@ public static class BarTabsEndpoints
 {
     public static IEndpointRouteBuilder MapBarTabsEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var recipes = endpoints.MapGroup("/api/v1/bar/recipes").WithTags("Bar · Fichas técnicas").RequireAuthorization(SystemPermissions.BarCatalogWrite);
-        recipes.MapGet("", (Guid? productId, int? page, int? pageSize, IBarTabs s, CancellationToken ct) => s.Recipes(productId, page ?? 1, pageSize ?? 20, ct));
-        recipes.MapGet("/{recipeId:guid}", (Guid recipeId, IBarTabs s, CancellationToken ct) => s.Recipe(recipeId, ct));
-        recipes.MapPost("", (SaveRecipeInput i, HttpContext h, IBarTabs s, CancellationToken ct) => s.SaveRecipe(i, Actor(h), ct));
         var tabs = endpoints.MapGroup("/api/v1/bar/tabs").WithTags("Bar · Comandas").RequireAuthorization();
         tabs.MapGet("", (string? state, string? search, string? orderState, int? page, int? pageSize, HttpContext h, IBarTabs s, CancellationToken ct) => s.List(state, search, page ?? 1, pageSize ?? 30, Costs(h), ct, Has(h,SystemPermissions.BarSupervise), orderState)).RequireAuthorization(SystemPermissions.BarSalesRead);
         tabs.MapPost("", async (OpenTabInput i, HttpContext h, IBarTabs s, CancellationToken ct) =>

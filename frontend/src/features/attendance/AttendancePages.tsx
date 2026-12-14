@@ -149,7 +149,6 @@ export function TabsPage() {
       <label className="ux-search"><Icon name="search" /><input value={search} type="search" maxLength={80} placeholder="Buscar por nome ou número" aria-label="Buscar comanda" onChange={event => filters({ busca: event.target.value, pagina: '1' }, true)} /></label>
       <div className="ux-actions lb-tab-filters" role="group" aria-label="Situação das comandas">{tabViews.map(([value, label]) => <button key={value} className={`ux-button ${state === value ? 'primary' : 'secondary'}`} aria-pressed={state === value} onClick={() => filters({ situacao: value, pagina: '1' })}>{label}</button>)}</div>
     </div>
-    {(state === 'Closed' || state === 'All') && <Link className="ux-button secondary" to="/bar/vendas">Vendas do fluxo anterior →</Link>}
     {state === 'Orders' && <p className="ux-note">Pedidos aguardando aceite ou entrega, com os mais antigos primeiro.</p>}
     <LoadState query={query} />
     <div className="lb-tab-list">{query.data?.items.map(tab => <TabCard key={tab.id} tab={tab} now={now} canSell={canSell} canReceive={canReceive} returnTo={returnTo} owner={user?.id} />)}</div>
