@@ -26,7 +26,9 @@ A revisão #78 integrou a exclusão de turmas com histórico (`24ca888`). A revi
 
 ## Publicação concluída
 
-**Mais recente (14/12/2026):** API e site no commit `a199687207163d4befa573ad46da8ff7586c4bb4` (PR #164: excluir um mês do controle mensal e começar um mês em branco; PR #165: checklist diário do Bar; schema 40). O controle de setembro de 2026 foi excluído a pedido do proprietário, com cópia nas evidências privadas. Recibo: `release-checklist-e-excluir-mes-2026-12-14.json`.
+**Mais recente (14/12/2026):** API e site no commit `cc75af542d47c6dd0d87952a46c1f3431dc9b2f1` (PRs #168 e #172: retirada das áreas sem uso, [ADR-030](../adr/ADR-030-simplificacao-do-produto.md); schema 40). O release de imagens deixou de montar o transporte do WhatsApp e o CI não tem mais o job Go. Recibos: `release-simplificacao-2026-12-14.json` e, antes dele, `release-sem-cardapio-2026-12-14.json` (PR #166, `23e55e0`).
+
+Antes, no mesmo dia: API e site no commit `a199687207163d4befa573ad46da8ff7586c4bb4` (PR #164: excluir um mês do controle mensal e começar um mês em branco; PR #165: checklist diário do Bar; schema 40). O controle de setembro de 2026 foi excluído a pedido do proprietário, com cópia nas evidências privadas. Recibo: `release-checklist-e-excluir-mes-2026-12-14.json`.
 
 Antes, no mesmo dia: API e site no commit `c6175f798c2353cf02b26849ad25115c79c8adf4` (PR #162: dois professores por turma e limite opcional de alunos; schema 40). Antes, no mesmo dia, o site recebeu o resumo financeiro da Visão geral (PR #161, `7238255`). Recibos: `release-turmas-dois-professores-2026-12-14.json` e `release-resumo-financeiro-2026-12-14.json`.
 

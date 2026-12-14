@@ -1,5 +1,7 @@
 # Central WhatsApp — configuração e operação
 
+> **Retirado em 14/12/2026** ([ADR-030](../adr/ADR-030-simplificacao-do-produto.md)): telas, rotas e tarefas desta área saíram do produto. O texto abaixo é histórico.
+
 Implementação local em 31/10/2026. Não é comprovante de ativação, pareamento, autorização de envio ou publicação em produção.
 
 **Produção: o bridge está desligado desde 10/12/2026** ([recibo](recibo-desligamento-whatsapp-2026-12-10.md)); a remoção da mensageria segue o [ADR-029](../adr/ADR-029-remocao-integracoes-bancarias-e-mensageria.md).

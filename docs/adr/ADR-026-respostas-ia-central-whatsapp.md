@@ -1,5 +1,7 @@
 # ADR-026 — Respostas redigidas por IA na Central WhatsApp
 
+> **Retirado em 14/12/2026** ([ADR-030](ADR-030-simplificacao-do-produto.md)): telas, rotas e tarefas desta área saíram do produto. O texto abaixo é histórico.
+
 Data: 03/12/2026. Estado: implementação local; publicação, chave de IA e ativação dependem de operação aprovada.
 
 Substitui no [ADR-020](ADR-020-central-whatsapp.md) apenas a regra de que a IA não escreve texto. As demais decisões continuam: transporte, permissões, confirmações, outbox, dados pessoais montados pelo servidor e auditoria sem conteúdo.

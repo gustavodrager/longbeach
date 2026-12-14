@@ -28,6 +28,10 @@ Saem as telas, as rotas da API, as tarefas em segundo plano e os testes destas �
 - Login da equipe, área do professor, mensalidades e recebimentos, importação de extratos, EDI PagBank, captura SEFAZ e notas recebidas.
 - A infraestrutura da VM não foi alterada: o Compose e a unit do WhatsApp continuam instalados e desligados.
 
+## Relação com o ADR-029
+
+A decisão 4 do ADR-029 previa a tela de cobrança em aberto no portal do cliente, entregue em 10/12/2026. A instrução do proprietário de 14/12/2026 para retirar o portal prevalece; as demais telas de recebimento permanecem.
+
 ## Pendências do ADR-029 que não entraram aqui
 
 EDI PagBank, saldo C6 importado, bootstrappers, apagar tabelas (etapa com dump e migration) e a limpeza manual na VM.

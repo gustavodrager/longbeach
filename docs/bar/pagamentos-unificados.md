@@ -1,5 +1,7 @@
 # Operação de pagamentos — Bar, Quadra e área do aluno
 
+> **Retirado em 14/12/2026** ([ADR-030](../adr/ADR-030-simplificacao-do-produto.md)): telas, rotas e tarefas desta área saíram do produto. O texto abaixo é histórico.
+
 ## Telas e permissões
 
 - `/minhas-contas`: contas do usuário autenticado, separadas em Bar e Quadra, com histórico, Pix, cartão, comprovante individual e assinaturas.

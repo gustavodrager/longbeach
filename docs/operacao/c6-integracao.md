@@ -1,5 +1,7 @@
 # Integração C6 — configuração, homologação e operação
 
+> **Retirado em 14/12/2026** ([ADR-030](../adr/ADR-030-simplificacao-do-produto.md)): telas, rotas e tarefas desta área saíram do produto. O texto abaixo é histórico.
+
 **Situação deste registro:** implementação publicada com recursos C6 desabilitados; testes, backup, migrations e deployments registrados na [evidência de 19/10/2026](c6-validacao-2026-10-19.md). Credenciais, homologação e execução bancária reais continuam pendentes. Este documento não comprova aprovação de cadastro ou conexão autenticada.
 
 Decisão de arquitetura: [ADR-012](../adr/ADR-012-c6-saldo-extrato-pix.md). Permanecem vigentes o isolamento standalone e as regras de produção dos ADRs 001 e 003.
