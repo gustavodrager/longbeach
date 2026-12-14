@@ -25,7 +25,7 @@ public sealed class StaffAuthorization(IOptions<StaffAccessOptions> options) : I
         try
         {
             var permissions = StaffAccessCatalog.Permissions(type);
-            return new(permissions, false, new(type.Code, type.Name, type.Role, type.Menus.ToArray(), type.Actions.ToArray(), StaffAccessCatalog.Home(type.Menus,type.Actions)));
+            return new(permissions, false, new(type.Code, type.Name, type.Role, StaffAccessCatalog.Active(type.Menus), StaffAccessCatalog.Active(type.Actions), StaffAccessCatalog.Home(StaffAccessCatalog.Active(type.Menus),StaffAccessCatalog.Active(type.Actions))));
         }
         catch (StaffAccessException) { return new([], false, new(type.Code, type.Name, type.Role, [], [], "/conta")); }
     }

@@ -23,7 +23,7 @@ Saem as telas, as rotas da API, as tarefas em segundo plano e os testes destas �
 ## O que permanece
 
 - **Nenhuma tabela ou dado é apagado e não há migration.** Entidades e mapeamentos continuam.
-- O catálogo de permissões e os tipos de acesso gravados não mudam, para não bloquear contas.
+- Os tipos de acesso gravados não são alterados, para não bloquear contas. Os menus e ações das áreas retiradas são ignorados na leitura, não aparecem na edição e saem do registro quando o tipo for salvo. O seed do banco continua com a lista completa.
 - Lógica interna ainda ligada à venda, ao estoque e ao financeiro continua no código, sem rota pública (comanda por token, venda do fluxo antigo, fichas, serviços de cobrança).
 - Login da equipe, área do professor, mensalidades e recebimentos, importação de extratos, EDI PagBank, captura SEFAZ e notas recebidas.
 - A infraestrutura da VM não foi alterada: o Compose e a unit do WhatsApp continuam instalados e desligados.

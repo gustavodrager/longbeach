@@ -103,6 +103,23 @@ public sealed class StaffAccessPostgresTests
     }
 
     [PostgresFact]
+    public async Task Retired_areas_are_neither_listed_nor_saved_even_when_an_old_screen_sends_them()
+    {
+        await using var f = await Fixture.Create(); using var owner = f.Client(true);
+        var context = (await owner.GetFromJsonAsync<StaffAccessContext>("/api/v1/staff-access/context"))!;
+        Assert.DoesNotContain(context.Catalog.Menus, x => x.Id is "messaging" or "materials" or "projects" or "maintenance" or "agenda.requests");
+        var seeded = context.Types.Single(x => x.Id == "gestor");
+        Assert.DoesNotContain("messaging", seeded.Menus);
+        Assert.DoesNotContain("materials.operate", seeded.Actions);
+        var saved = await owner.PutAsJsonAsync("/api/v1/staff-access/types/gestor",
+            new StaffAccessTypeInput("Turmas", ["classes", "materials", "messaging"], ["materials.operate"], seeded.Version));
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        var type = (await saved.Content.ReadFromJsonAsync<StaffAccessTypeSummary>())!;
+        Assert.Equal(["classes"], type.Menus);
+        Assert.Empty(type.Actions);
+    }
+
+    [PostgresFact]
     public async Task Classes_and_stock_consultations_load_their_dependencies_without_restoring_mutations()
     {
         await using var f = await Fixture.Create(); using var owner = f.Client(true);

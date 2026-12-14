@@ -60,7 +60,7 @@ public sealed class StaffAccessService(LongBeachDbContext db, IStaffAuthorizatio
     private void Record(Guid id,Guid actor,Guid team,string kind,string hash)=>db.Add(new StaffAccessOperation(id,actor,team,kind,hash));
     private async Task<StaffAccessType> Type(string code,CancellationToken ct) => await db.Set<StaffAccessType>().SingleOrDefaultAsync(t=>t.Code==code,ct)
         ?? throw new StaffAccessException("Tipo de acesso não encontrado.",404);
-    private static StaffAccessTypeSummary Summary(StaffAccessType type,int count)=>new(type.Code,type.Name,type.Role,type.Menus,type.Actions,count,type.Version);
+    private static StaffAccessTypeSummary Summary(StaffAccessType type,int count)=>new(type.Code,type.Name,type.Role,StaffAccessCatalog.Active(type.Menus),StaffAccessCatalog.Active(type.Actions),count,type.Version);
     private StaffMemberAccessStatus Status(Guid team,User? user)=>new(team,user?.Id,user?.StaffMembership?.AccessType.Code,user?.PhoneLogin,user?.Username,
         user?.IsActive is true&&user.StaffMembership?.Enabled is true,user?.RequiresFirstAccess??false,user?.InitialAccessExpiresAtUtc,
         user?.GoogleSubject is not null,user?.LocalPasswordEnabled??false,user?.StaffMembership?.Version??0,user is not null&&options.Value.OwnerUserIds.Contains(user.Id));
@@ -94,6 +94,8 @@ public sealed class StaffAccessService(LongBeachDbContext db, IStaffAuthorizatio
     public async Task<StaffAccessTypeSummary> SaveTypeAsync(Guid actorId,string typeId,StaffAccessTypeInput input,CancellationToken ct=default)
     {
         await using var tx=await db.Database.BeginTransactionAsync(ct);await Lock(ct);await Owner(actorId,ct);
+        // A screen opened before the removal may still send retired ids; they are dropped instead of refused.
+        input=input with { Menus=StaffAccessCatalog.Active(input.Menus??[]), Actions=StaffAccessCatalog.Active(input.Actions??[]) };
         StaffAccessCatalog.Validate(typeId,input.Menus,input.Actions);var type=await Type(typeId,ct);
         if(type.Version!=input.Version)throw new StaffAccessException("O tipo de acesso foi alterado. Atualize antes de salvar.",409);
         if(string.IsNullOrWhiteSpace(input.Name)||input.Name.Trim().Length>80)throw new StaffAccessException("Informe um nome de até 80 caracteres.");
