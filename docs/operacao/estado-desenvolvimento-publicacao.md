@@ -26,7 +26,9 @@ A revisão #78 integrou a exclusão de turmas com histórico (`24ca888`). A revi
 
 ## Publicação concluída
 
-**Mais recente (14/12/2026):** somente a API no commit `65a98878793e9861ff97ab466321b0b1e5a6d736` (PR #174: os tipos de acesso deixam de listar as áreas retiradas; schema 40). Recibo: `release-tipos-de-acesso-2026-12-14.json`. O site continua no commit abaixo.
+**Mais recente (14/12/2026):** API e site no commit `9ec2e7254cb6b89b50e946aaee791f45eea44a8f` (PR #176: botão "Adicionar valor" na tela de venda da comanda e resumo do turno sem valores para o perfil do Bar; schema 40). Recibo: `release-bar-valor-e-resumo-2026-12-14.json`.
+
+Antes, no mesmo dia: somente a API no commit `65a98878793e9861ff97ab466321b0b1e5a6d736` (PR #174: os tipos de acesso deixam de listar as áreas retiradas; schema 40). Recibo: `release-tipos-de-acesso-2026-12-14.json`.
 
 Antes, no mesmo dia: API e site no commit `cc75af542d47c6dd0d87952a46c1f3431dc9b2f1` (PRs #168 e #172: retirada das áreas sem uso, [ADR-030](../adr/ADR-030-simplificacao-do-produto.md); schema 40). O release de imagens deixou de montar o transporte do WhatsApp e o CI não tem mais o job Go. Recibos: `release-simplificacao-2026-12-14.json` e, antes dele, `release-sem-cardapio-2026-12-14.json` (PR #166, `23e55e0`).
 
