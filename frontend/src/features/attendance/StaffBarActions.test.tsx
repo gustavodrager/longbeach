@@ -94,15 +94,6 @@ it('Vender pode selecionar uma comanda sem ganhar acesso ao menu de consulta', a
   expect(screen.getByTestId('route')).toHaveTextContent('/atendimento/vender?comanda=tab-test')
 })
 
-it.each([
-  { actions: ['bar.orders'], visible: false },
-  { actions: ['bar.tabs'], visible: true },
-])('QR da comanda depende de operar Comandas ou Vender, sem confundir com Pedidos ($actions)', async ({ actions, visible }) => {
-  server(); mount(<Routes><Route path="/atendimento/comandas/:tabId" element={<TabDetailsPage />} /></Routes>, actor(['bar.tabs', 'bar.orders'], actions), '/atendimento/comandas/tab-test')
-  await screen.findByRole('heading', { name: 'Comanda 10 - Visitante teste' })
-  if (visible) { fireEvent.click(screen.getByText('Acesso do cliente', { selector: 'summary' })); expect(screen.getByRole('button', { name: 'Gerar QR Code' })).toBeVisible() }
-  else expect(screen.queryByText('Acesso do cliente', { selector: 'summary' })).not.toBeInTheDocument()
-})
 
 it.each(['bar.sell', 'bar.receive'])('a lista de comandas mantém somente Detalhes (%s)', async action => {
   server(tab({ due: 10, payable: 10 })); mount(<TabsPage />, actor(['bar.tabs', action], [action]))

@@ -63,20 +63,10 @@ public static class BarTabsEndpoints
         tabs.MapPost("/{id:guid}/adjustments", (Guid id, TabAdjustmentInput i, HttpContext h, IBarTabs s, CancellationToken ct) => s.Adjust(id, i, Actor(h), ct)).RequireAuthorization(SystemPermissions.BarSupervise);
         tabs.MapPost("/{id:guid}/cancel", (Guid id, TabCancelInput i, HttpContext h, IBarTabs s, CancellationToken ct) => s.Cancel(id, i, Actor(h), ct)).RequireAuthorization(SystemPermissions.BarSupervise);
         tabs.MapPost("/{id:guid}/close", (Guid id, TabActionInput i, HttpContext h, IBarTabs s, CancellationToken ct) => s.Close(id, i, Actor(h), ct)).RequireAuthorization(SystemPermissions.BarSalesOperate);
-        tabs.MapPost("/{id:guid}/access", (Guid id, TabAccessInput i, HttpContext h, IBarTabs s, CancellationToken ct) => s.IssueAccess(id, i, Actor(h), ct)).RequireAuthorization(SystemPermissions.BarSalesOperate);
-        tabs.MapPost("/{id:guid}/access/revoke", (Guid id, TabActionInput i, HttpContext h, IBarTabs s, CancellationToken ct) => s.RevokeAccess(id, i, Actor(h), ct)).RequireAuthorization(SystemPermissions.BarSalesOperate);
         endpoints.MapGet("/api/v1/bar/cash/locations", (IBarTabs s, CancellationToken ct) => s.Locations(ct)).RequireAuthorization(SystemPermissions.BarCashOperate);
 
-        var client = endpoints.MapGroup("/api/v1/bar/client").WithTags("Bar · Cliente").AllowAnonymous().RequireRateLimiting("public-demo-write");
-        client.MapGet("", (HttpContext h, IBarTabs s, CancellationToken ct) => s.Client(Token(h), ct));
-        client.MapGet("/catalog", (HttpContext h, IBarTabs s, CancellationToken ct) => s.ClientCatalog(Token(h), ct));
-        client.MapGet("/config", async (HttpContext h, IBarTabs s, CancellationToken ct) => { await s.Client(Token(h), ct); return new { pixEnabled = s.PixEnabled }; });
-        client.MapPost("/items", async (HttpContext h, AddTabItemsInput i, IBarTabs s, CancellationToken ct) => { var tab = await s.Client(Token(h), ct); return await s.Add(tab.Id, i, null, Token(h), ct); });
-        client.MapPost("/payments", async (HttpContext h, TabPaymentInput i, IBarTabs s, CancellationToken ct) => { var tab = await s.Client(Token(h), ct); return await s.Pay(tab.Id, i, null, Token(h), ct); });
-        client.MapPost("/payments/{paymentId:guid}/refresh", async (HttpContext h, Guid paymentId, IBarTabs s, CancellationToken ct) => { var tab = await s.Client(Token(h), ct); return await s.Refresh(tab.Id, paymentId, null, Token(h), ct); });
         return endpoints;
     }
-    private static string Token(HttpContext h) => h.Request.Headers["X-LongBeach-Tab"].ToString();
     private static Guid Actor(HttpContext h) => Guid.TryParse(h.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? h.User.FindFirstValue("sub"), out var id) && id != Guid.Empty ? id : throw new BarRuleException("Sessão sem operador válido.");
     private static bool Has(HttpContext h, string permission) => h.User.HasClaim("permission", permission);
     private static bool Managed(HttpContext h) => h.User.HasClaim("staff_managed", "true");

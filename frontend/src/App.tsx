@@ -91,7 +91,6 @@ const queryClient = new QueryClient({
 })
 
 
-const ClientPage = lazy(() => import('./features/attendance/ClientPage').then(module => ({ default: module.ClientPage })))
 const CustomersPage = lazy(() => import('./features/customers/CustomerPages').then(module => ({ default: module.CustomersPage })))
 const CustomerDetailsPage = lazy(() => import('./features/customers/CustomerPages').then(module => ({ default: module.CustomerDetailsPage })))
 const ActivateAccessPage = lazy(() => import('./pages/ActivateAccessPage').then(module => ({ default: module.ActivateAccessPage })))
@@ -104,7 +103,6 @@ export function App() {
 }
 function ApplicationRoutes() {
   return <OptionalUnsavedProvider><Routes>
-    <Route path="/cliente" element={<Suspense fallback={<main className="session-loading" role="status">Abrindo sua comanda…</main>}><ClientPage /></Suspense>} />
     <Route path="*" element={<OperationalRoutes />} />
   </Routes></OptionalUnsavedProvider>
 }

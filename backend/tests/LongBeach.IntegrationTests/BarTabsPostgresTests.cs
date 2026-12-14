@@ -435,29 +435,6 @@ public sealed partial class BarTabsPostgresTests
         Assert.Equal(10,(await f.Tabs.Get(tab.Id,false,default)).Total);
     }
     [PostgresFact]
-    public async Task Invalid_payer_is_400_without_allocation_but_provider_mismatch_is_502_with_durable_retry()
-    {
-        await using var f=await Fixture.Create(); var tab=await f.Tabs.Open(new(Guid.NewGuid(),f.Location.Id),f.Actor,default); await f.Tabs.Add(tab.Id,new(Guid.NewGuid(),[new(f.Product.Id,1)],true),f.Actor,null,default);
-        var access=await f.Tabs.IssueAccess(tab.Id,new(Guid.NewGuid()),f.Actor,default);
-        await using var factory=new LongBeachWebApplicationFactory().WithWebHostBuilder(builder=>builder
-            .ConfigureAppConfiguration((_,c)=>c.AddInMemoryCollection(new Dictionary<string,string?>{{"ConnectionStrings:LongBeach",f.Db.Database.GetConnectionString()}}))
-            .ConfigureServices(services=>{services.AddDbContext<LongBeachDbContext>(o=>o.UseNpgsql(f.Db.Database.GetConnectionString()));services.AddSingleton<IPaymentGateway>(f.Gateway);}));
-        using var client=factory.CreateClient(); client.DefaultRequestHeaders.Add("X-LongBeach-Tab",access.Token);
-        var input=new TabPaymentInput(Guid.NewGuid(),"Pix",10,Name:"Pagador de teste",Email:"teste@example.invalid",TaxId:"12345678901");
-        using(var invalid=await client.PostAsJsonAsync("/api/v1/bar/client/payments",input with {TaxId="12"}))Assert.Equal(HttpStatusCode.BadRequest,invalid.StatusCode);
-        Assert.Equal(0,await f.Db.Set<BarTabPayment>().CountAsync(x=>x.TabId==tab.Id));
-        f.Gateway.MismatchedAmount=true;
-        using(var pending=await client.PostAsJsonAsync("/api/v1/bar/client/payments",input))
-        {
-            Assert.Equal(HttpStatusCode.BadGateway,pending.StatusCode);
-            var problem=await pending.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>(); Assert.Equal(input.OperationId,problem.GetProperty("operationId").GetGuid());
-        }
-        var publicTab=await client.GetFromJsonAsync<TabResponse>("/api/v1/bar/client"); Assert.NotNull(publicTab); var intent=Assert.Single(publicTab.Payments); Assert.True(intent.CanResume); Assert.Null(intent.ProviderId); Assert.Equal(10,publicTab.Pending); Assert.Equal(0,publicTab.Paid);
-        f.Gateway.MismatchedAmount=false;
-        using(var retry=await client.PostAsJsonAsync("/api/v1/bar/client/payments",input))Assert.Equal(HttpStatusCode.OK,retry.StatusCode);
-        publicTab=await client.GetFromJsonAsync<TabResponse>("/api/v1/bar/client"); Assert.NotNull(publicTab); var linked=Assert.Single(publicTab.Payments); Assert.Equal(intent.Id,linked.Id); Assert.False(linked.CanResume); Assert.Null(linked.ProviderId); Assert.Equal(1,f.Gateway.Created);
-    }
-    [PostgresFact]
     public async Task Student_portal_and_counter_share_one_bar_balance_and_delivery_ledger()
     {
         await using var f=await Fixture.Create();var tab=await f.Tabs.Open(new(Guid.NewGuid(),f.Location.Id,"Aluno"),f.Actor,default);tab=await f.Tabs.Add(tab.Id,new(Guid.NewGuid(),[new(f.Product.Id,2)],true),f.Actor,null,default);

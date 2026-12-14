@@ -6,7 +6,6 @@ import type { AuthUser } from '../auth/types'
 import { setAccessToken, setCsrfToken } from '../../lib/http'
 import { TabDetailsPage, TabsPage, SellPage } from './AttendancePages'
 import { ReceivePage, ReceiptPage } from './PaymentPages'
-import { ClientPage } from './ClientPage'
 import type { Tab, TabItem, TabPayment } from './api'
 
 const owner:AuthUser={id:'supervisor-example',name:'Supervisor Exemplo',email:'supervisor@example.invalid',roles:['Manager'],permissions:[]}
@@ -33,7 +32,7 @@ const clients:QueryClient[]=[]
 function mount(path='/atendimento/comandas/tab-example',user=owner){
  const client=new QueryClient({defaultOptions:{queries:{retry:false},mutations:{retry:false}}});clients.push(client)
  const auth:AuthContextValue={user,isBootstrapping:false,signIn:async()=>{},signInWithGoogle:async()=>{},signOut:async()=>{},changePassword:async()=>{},completeFirstAccessWithGoogle:async()=>{}}
- render(<QueryClientProvider client={client}><AuthContext.Provider value={auth}><MemoryRouter initialEntries={[path]}><Routes><Route path="/atendimento/comandas" element={<TabsPage/>}/><Route path="/atendimento/comandas/:tabId" element={<TabDetailsPage/>}/><Route path="/atendimento/receber/:tabId" element={<ReceivePage/>}/><Route path="/atendimento/comprovante/:tabId/:paymentId" element={<ReceiptPage/>}/><Route path="/atendimento/vender" element={<SellPage/>}/><Route path="/cliente" element={<ClientPage/>}/></Routes></MemoryRouter></AuthContext.Provider></QueryClientProvider>)
+ render(<QueryClientProvider client={client}><AuthContext.Provider value={auth}><MemoryRouter initialEntries={[path]}><Routes><Route path="/atendimento/comandas" element={<TabsPage/>}/><Route path="/atendimento/comandas/:tabId" element={<TabDetailsPage/>}/><Route path="/atendimento/receber/:tabId" element={<ReceivePage/>}/><Route path="/atendimento/comprovante/:tabId/:paymentId" element={<ReceiptPage/>}/><Route path="/atendimento/vender" element={<SellPage/>}/></Routes></MemoryRouter></AuthContext.Provider></QueryClientProvider>)
  return client
 }
 function cancelled(current:Tab,reason:string):Tab{return {...current,version:(current.version??0)+1,state:'Cancelled',closedAtUtc:createdAtUtc,total:0,due:0,payable:0,allowedActions:[],history:[...current.history,{id:'cancel-event',kind:'Cancelled',amount:0,actorId:owner.id,reason,createdAtUtc}]}}
@@ -111,13 +110,6 @@ it('falha ao guardar confirmação preserva motivo e não envia o cancelamento',
  expect(screen.getByLabelText('Motivo do cancelamento')).toHaveValue('Pedido duplicado');expect(api.mock.calls.some(([,init])=>init?.method==='POST')).toBe(false)
 })
 
-it('cancelada em cache não oferece pedir, pagar, QR ou entrega',async()=>{
- const state:State={tab:{...cancelled(tab({items:[item('Accepted')]}),'Pedido duplicado'),payable:10}};const api=server(state);const client=mount()
- await screen.findByRole('heading',{level:1,name:'Comanda 01 - Cliente Exemplo'});expect(screen.queryByRole('button',{name:/Gerar QR Code|Entregar|Cancelar comanda/})).not.toBeInTheDocument()
- cleanup();client.clear();mount('/cliente#token=synthetic-only-tab-token')
- expect(await screen.findByRole('heading',{name:'Comanda cancelada'})).toBeInTheDocument();expect(screen.getByRole('button',{name:'Pedir'})).toBeDisabled();expect(screen.getByRole('button',{name:'Pagar'})).toBeDisabled()
- expect(api.mock.calls.some(([,init])=>init?.method==='POST')).toBe(false)
-})
 
 
 it('cancela venda entregue ainda não recebida com aviso de estoque e sem retorno automático',async()=>{

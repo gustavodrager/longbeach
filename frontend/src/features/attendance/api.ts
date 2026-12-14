@@ -75,21 +75,6 @@ export function useBarCommand() {
 }
 export const postBar = <T,>(path: string, body: unknown, signal?: AbortSignal) => apiFetch<T>(`/api/v1/bar${path}`, { method: 'POST', body: JSON.stringify(body), signal })
 
-/** The QR credential is the only authority for a client request. Never attach the attendant's session. */
-export async function clientRequest<T>(token: string, path = '', body?: unknown): Promise<T> {
-  const base = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
-  const response = await fetch(`${base}/api/v1/bar/client${path}`, {
-    method: body === undefined ? 'GET' : 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
-    headers: body === undefined ? { Accept: 'application/json', 'X-LongBeach-Tab': token } : { 'Content-Type': 'application/json', 'X-LongBeach-Tab': token }, body: body === undefined ? undefined : JSON.stringify(body),
-  })
-  if (!response.ok) {
-    let detail = 'Este acesso não está disponível. Peça ajuda à equipe.'
-    try { const problem = await response.json() as { detail?: string; message?: string }; detail = problem.detail ?? problem.message ?? detail } catch { /* retain the safe message */ }
-    throw new ApiError(response.status, detail)
-  }
-  return response.json() as Promise<T>
-}
-
 export function useIntent(scope: string) {
   const { user } = useAuth()
   const keys = useRef(new Map<string, string>())
