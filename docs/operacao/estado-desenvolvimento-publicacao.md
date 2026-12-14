@@ -26,7 +26,9 @@ A revisão #78 integrou a exclusão de turmas com histórico (`24ca888`). A revi
 
 ## Publicação concluída
 
-**Mais recente (13/12/2026):** somente o site, no commit `c2ed9fdc2d1e70eaacf6ae2bfb74d0eb7d93294b` (PR #155: na Visão geral, os investimentos dos sócios ficam no fim, antes dos pontos para conferir). A API segue no commit `43fe45b`. Release: https://github.com/gustavodrager/longbeach/actions/runs/49175919779 · Recibo: `release-visao-geral-investimentos-2026-12-13.json`.
+**Mais recente (13/12/2026):** somente o site, no commit `9ce386c5d540d18e6f16413aeae7ab6df0c45144` (PR #157: marca oficial da Long Beach Arena). A API segue no commit `43fe45b`. Release: https://github.com/gustavodrager/longbeach/actions/runs/49193207132 · Recibo: `release-logo-marca-oficial-2026-12-13.json`.
+
+**Anterior (13/12/2026):** somente o site, no commit `c2ed9fdc2d1e70eaacf6ae2bfb74d0eb7d93294b` (PR #155: na Visão geral, os investimentos dos sócios ficam no fim, antes dos pontos para conferir). A API segue no commit `43fe45b`. Release: https://github.com/gustavodrager/longbeach/actions/runs/49175919779 · Recibo: `release-visao-geral-investimentos-2026-12-13.json`.
 
 **Anterior (13/12/2026):** somente o site, no commit `d66f0b37606067582b70a1862b2566a27f63cbd2` (PR #153: na Visão geral, um mês sem mensalidades lançadas é informado como tal). A API segue no commit `43fe45b`. Release: https://github.com/gustavodrager/longbeach/actions/runs/49109570227 · Recibo: `release-visao-geral-sem-cobranca-2026-12-13.json`.
 

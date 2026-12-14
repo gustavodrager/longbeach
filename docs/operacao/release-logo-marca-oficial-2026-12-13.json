@@ -1,0 +1,37 @@
+{
+  "published_date_sao_paulo": "2026-12-13",
+  "status": "published-and-verified",
+  "source_commit": "9ce386c5d540d18e6f16413aeae7ab6df0c45144",
+  "pr": [
+    157
+  ],
+  "authorization": "Owner wrote 'publica' after the new logo was described",
+  "ci_run": 49193205878,
+  "workflow_run": 49193207132,
+  "workflow_url": "https://github.com/gustavodrager/longbeach/actions/runs/49193207132",
+  "workflow_conclusion": "success",
+  "scope": "Site only. Official Long Beach Arena brand in headers, sign-in, app icons and TV menu. The API image was built but not deployed: the VM stays on commit 43fe45b. Android resources were not regenerated",
+  "web_image_digest": "sha256:d8604717668bd4c837bbcaac0a81b6f23a6180802b81bd417c3bad9511fcbac7",
+  "api_digest_built_not_deployed": "sha256:79bbc67a594724625482c98cab4dee8b08559238d4886bb3f9b4ee3d1253903c",
+  "firebase": {
+    "file_map_sha256": "ad1731b41129c74e0b9ed70a650d8bd03f4b14985da3f0b37826ac2c956f29ae",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1797213028748000",
+    "run": 49193207132,
+    "source": "9ce386c5d540d18e6f16413aeae7ab6df0c45144",
+    "version": "sites/parsero-prod-20261022/versions/efa03720b992b0fa"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/3e5ece4e99ffbf46",
+  "rollback": {
+    "possible": true,
+    "note": "Release the previous Hosting version"
+  },
+  "verification": {
+    "public_files_verified": 128,
+    "api_readiness": 200,
+    "logo_files_match_brand_kit": true,
+    "authenticated_ui_verified": true,
+    "authenticated_ui_scope": "Read-only check with the owner's session: after accepting the app update, the overview loads with the new logo in the header",
+    "business_writes": 0
+  },
+  "evidence_relative_to_checkout": "../evidencias/publicacao-logo-novo-2026-12-13"
+}
