@@ -1,0 +1,34 @@
+{
+  "published_date_sao_paulo": "2026-12-14",
+  "status": "published-and-verified",
+  "source_commit": "cc75af542d47c6dd0d87952a46c1f3431dc9b2f1",
+  "pr": [
+    168,
+    172
+  ],
+  "authorization": "Owner wrote 'publica' / 'pode remover os 8 itens que enviou e pode publicar'",
+  "workflow_run": 49307363359,
+  "scope": "API and site, no migration. Unused areas removed (ADR-030)",
+  "api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:5df61e443380079f6e234537f9f78569fa6c173d295f14f15fc75a72c3798efd",
+  "api_previous_digest": "sha256:7158ad8c9856321ed7005f521d824ff1d39f340dbece572c96a334498d8ee8c3",
+  "web_image_digest": "sha256:189b61a63ccceb82d09cf236bff0ea5a74391d9c968aa51801089a81da56a77a",
+  "firebase": {
+    "file_map_sha256": "6750cafd103af9444b1ead60c810e66de59415e5fb09cd194990bd7d60b16bec",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1797258534348000",
+    "run": 49307363359,
+    "source": "cc75af542d47c6dd0d87952a46c1f3431dc9b2f1",
+    "version": "sites/parsero-prod-20261022/versions/bef9e0054409e344"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/6a04448c4cfaeccc",
+  "rollback": "phase.py rollback in the evidence folder; previous Hosting version above",
+  "verification": {
+    "public_files_verified": 89,
+    "api_readiness": 200,
+    "api_error_log_lines": 0,
+    "health_check": "passed",
+    "authenticated_ui_verified": true,
+    "authenticated_ui_scope": "Read-only check with the owner's session: overview, receivables, tabs, a tab's receive page, sell screen with the checklist card, customers, classes, history, team, stock; removed WhatsApp address shows not found",
+    "business_writes": 0
+  },
+  "evidence_relative_to_checkout": "../evidencias/publicacao-simplificacao-2026-12-14"
+}

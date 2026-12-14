@@ -1,0 +1,31 @@
+{
+  "published_date_sao_paulo": "2026-12-14",
+  "status": "published-and-verified",
+  "source_commit": "23e55e030d3a0221ce295340251caaf7cee98dee",
+  "pr": [
+    166
+  ],
+  "authorization": "Owner wrote 'publica' / 'pode remover os 8 itens que enviou e pode publicar'",
+  "workflow_run": 49294156030,
+  "scope": "API and site, no migration. Digital menu removed",
+  "api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:7158ad8c9856321ed7005f521d824ff1d39f340dbece572c96a334498d8ee8c3",
+  "api_previous_digest": "sha256:fb21cf100e94c58adfecb276d5bee8f44986e566c753e7920bbbda76b8869fe9",
+  "web_image_digest": "sha256:95d2b4f8357c43ec37784820499cd1f5e041344c1dd74092358d25104b82200f",
+  "firebase": {
+    "file_map_sha256": "8fd2cc7130829b8de6b49928e9038d13ec18d5783c2fdc6c2e1813e24dd408a3",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1797255089544000",
+    "run": 49294156030,
+    "source": "23e55e030d3a0221ce295340251caaf7cee98dee",
+    "version": "sites/parsero-prod-20261022/versions/6a04448c4cfaeccc"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/be176a859dde4bd8",
+  "rollback": "phase.py rollback in the evidence folder; previous Hosting version above",
+  "verification": {
+    "public_files_verified": 125,
+    "api_readiness": 200,
+    "api_error_log_lines": 0,
+    "authenticated_ui_verified": false,
+    "business_writes": 0
+  },
+  "evidence_relative_to_checkout": "../evidencias/publicacao-sem-cardapio-2026-12-14"
+}
