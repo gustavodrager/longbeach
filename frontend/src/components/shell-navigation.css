@@ -15,7 +15,6 @@
 .app-shell .shell-mode-link { background: transparent; border: 1px solid var(--line); min-height: 48px; margin-bottom: 12px; }
 .app-shell .shell-mode-link:hover { background: var(--gold); }
 .app-shell .mobile-header { background: var(--deep); min-height: 72px; border-bottom-color: transparent; }
-.app-shell .mobile-header .brand-logo { width: 150px; }
 .app-shell .mobile-header .shell-menu-button { min-height: 48px; }
 .app-shell .management-topbar { min-height: 56px; background: transparent; }
 .shell-navigation-dialog :is(a,button,summary):focus-visible,.app-shell .shell-account :is(a,button,summary):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }

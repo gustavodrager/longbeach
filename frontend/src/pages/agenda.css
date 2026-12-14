@@ -55,15 +55,15 @@
 .agenda-week-grid { display:grid; grid-template-columns:54px repeat(7,minmax(0,1fr)); border:1px solid #d9d3c6; border-radius:14px; background:white; overflow:hidden; margin-top:10px; padding-bottom:22px; }
 .week-day { min-width:0; border-left:1px solid #e3ded2; }
 .week-day-heading { min-height:78px; padding:10px 6px; display:flex; flex-direction:column; gap:5px; text-align:center; font-size:13px; background:#faf8f2; border-bottom:1px solid #e3ded2; }
-.week-day-heading small { font-size:11px; line-height:1.3; font-weight:400; color:#665f52; }
+.week-day-heading small { font-size:12px; line-height:1.3; font-weight:400; color:#665f52; }
 .is-today>.week-day-heading { background:#f6dfa0; }
 .week-axis-body,.week-day-body { height:var(--agenda-height); position:relative; }
-.week-axis-body>span { position:absolute; left:4px; font-size:11px; color:#676052; }
+.week-axis-body>span { position:absolute; left:4px; font-size:12px; color:#676052; }
 .week-day-body { background:repeating-linear-gradient(to bottom,transparent 0,transparent 29px,#efebe3 29px,#efebe3 30px); }
 .week-item { position:absolute; display:flex; flex-direction:column; align-items:start; gap:3px; padding:6px; border:1px solid; border-left-width:3px; border-radius:7px; font-size:12px; line-height:1.25; text-align:left; overflow:hidden; text-decoration:none; color:#272820; box-sizing:border-box; overflow-wrap:anywhere; cursor:pointer; }
 .week-item strong { font-size:12px; white-space:nowrap; }
-.week-item small { font-size:11px; }
-.week-item-kind { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; }
+.week-item small { font-size:12px; }
+.week-item-kind { font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; }
 .kind-livre { background:#f1f7ef; border-color:#b4cdb3; color:#315833; }
 .kind-aula { background:#fcf0cf; border-color:#c8a343; }
 .kind-mensalista { background:#e6ecfc; border-color:#8c9dcc; }
@@ -111,7 +111,7 @@
 .agenda-filter-state a { min-height:44px; display:inline-flex; align-items:center; font-weight:700; }
 .agenda-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; margin-top:12px; }
 .agenda-days a { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; min-height:52px; gap:3px; border:1px solid #ded9ce; border-radius:9px; background:#fffdf8; text-decoration:none; color:#454337; }
-.agenda-days span { font-size:11px; }
+.agenda-days span { font-size:12px; }
 .agenda-days strong { font-size:15px; }
 .agenda-days .is-today { border-color:#a7822d; }
 .agenda-days [aria-current=date] { background:#f6dfa0; border-color:#967328; color:#302a18; }
@@ -139,7 +139,7 @@
 .availability-legend>.availability-occupied::before { background:#b9c8dd; border-color:#7a8ba4; }
 .availability-legend>.availability-closed::before { background:#e5dddd; border-color:#ac9191; }
 .availability-legend>.availability-pending::before { background:repeating-linear-gradient(135deg,#eee7d7 0 3px,#fffdf8 3px 6px); }
-.week-item-availability { font-size:10px; font-weight:800; }
+.week-item-availability { font-size:12px; font-weight:800; }
 .week-item-court { font-weight:700; }
 .week-day-body.is-unverified { background:repeating-linear-gradient(135deg,#f9f6ee 0 8px,#eee8da 8px 9px); }
 .week-availability-state { position:sticky; top:0; margin:0; padding:9px 6px; background:#f4efe4; color:#605949; font-size:12px; font-weight:700; z-index:2; }

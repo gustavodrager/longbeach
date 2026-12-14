@@ -49,7 +49,8 @@ it('abre a visão dos donos sem depender dos cadastros carregados pelo painel op
   expect(school).toHaveTextContent('3 matrícula(s) em 2 turma(s)')
   expect(within(school).getByRole('link', { name: /Ver aulas/ })).toHaveAttribute('href', '/escola')
   expect(screen.getByRole('article', { name: 'Mensalistas' })).toHaveTextContent('2 grupos com contrato ativo')
-  expect(screen.getByText(/Atualizado em 20\/11\/2026, 12:00/)).toBeInTheDocument()
+  // The read time is shown once, by the Bar block; the report repeats it only when the reading is stale.
+  expect(screen.queryByText(/Atualizado em/)).not.toBeInTheDocument()
   expect(screen.getByText(/Há mensalidades a combinar/)).toBeVisible()
   expect(fetch).toHaveBeenCalledTimes(1)
   expect(String(fetch.mock.calls[0][0])).toBe('/api/v1/owner-overview?month=2026-11')
