@@ -7,7 +7,7 @@ const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: '
 export function MenuSlide({ page, title = 'Cardápio' }: { page: PublishedMenuDocument['pages'][number] | DisplayPage; title?: string }) {
   return <article className="menu-slide" aria-label={page.title}>
     <header className="menu-slide-header">
-      <div className="menu-brand-pair"><img src="/brand/menu-longbeach.png" alt="LongBeach Arena" /><span aria-hidden="true" /><img src="/brand/menu-quebranunca.png" alt="QuebraNunca" /></div>
+      <div className="menu-brand-pair"><img src="/brand/menu-longbeach.png" alt="Long Beach Arena QuebraNunca" /></div>
       <p className="menu-slide-title">{title}</p>
     </header>
     <div className="menu-category-heading"><h1>{page.title}</h1>{'parts' in page && page.parts > 1 && <span>{page.part}/{page.parts}</span>}</div>

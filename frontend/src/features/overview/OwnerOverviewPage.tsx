@@ -128,7 +128,7 @@ export function OwnerOverviewPage() {
     {!validMonth && <p role="alert" className="owner-message owner-error">Escolha uma competência válida para consultar o painel.</p>}
     {validMonth && query.isPending && <p role="status" className="owner-message">Carregando a visão geral da arena…</p>}
     {query.isError && <div role="alert" className="owner-message owner-error"><p>{report ? 'Não foi possível atualizar. A última leitura está preservada e pode estar desatualizada.' : denied ? 'Sua conta não possui acesso à visão dos donos.' : 'Não foi possível carregar a visão geral. Tente novamente.'}</p>{!denied && <button type="button" className="secondary-link" disabled={query.isFetching} onClick={() => void query.refetch()}>Tentar novamente</button>}</div>}
-    {report && <><p className="owner-read-at" role="status">{query.isError ? 'Última leitura preservada' : 'Atualizado em'} {new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: report.timeZone }).format(new Date(report.queriedAtUtc))} · horário de São Paulo.</p>
+    {report && <>{query.isError && <p className="owner-read-at" role="status">Última leitura preservada {new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: report.timeZone }).format(new Date(report.queriedAtUtc))} · horário de São Paulo.</p>}
       <ActiveBase report={report} />
       <FinancialOverview report={report} />
       <WeeklyGoals report={report} />

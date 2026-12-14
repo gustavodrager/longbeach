@@ -31,6 +31,12 @@ Nenhuma rolagem lateral em 390 px; campos visíveis com nome; foco visível; tex
 11. Histórico financeiro: link "Início" solto e paginação sem registros.
 12. 383 cores diferentes escritas à mão em 57 arquivos CSS.
 
+## Primeiro lote (13/12/2026)
+
+Corrigidos os itens 2, 3, 4 e 8: abas com borda esmaecida quando há mais para rolar, indicadores do Bar em duas colunas no celular, uma só linha "Atualizado em", textos com no mínimo 12 px e links de ação com 44 px de altura de toque. Sem mudança de cores, fonte ou layout geral.
+
+Escolhas do dono em 13/12: cabeçalhos pequenos só com o símbolo; cardápio da TV só com o logo novo, sem o do QuebraNunca ao lado.
+
 ## Não conferido
 
 Telas de detalhe, formulários e janelas; área do professor; largura de tablet; aparelho real; listas grandes.

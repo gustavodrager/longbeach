@@ -161,7 +161,7 @@
 .arena-metric-label { display:flex; gap:8px; align-items:start; font-weight:700; min-height:44px; line-height:1.5; }
 .arena-metric strong { font-size:32px; line-height:1.15; }
 .arena-metric small { line-height:1.5; }
-.arena-metric .arena-metric-update { font-size:11px; margin-top:2px; }
+.arena-metric .arena-metric-update { font-size:12px; margin-top:2px; }
 .arena-metric .arena-link-label { padding-top:12px; border-top:1px solid var(--line,#ded6c7); font-size:14px; }
 .arena-metric-attention { border-color:#caa34a; background:#fffcf4; }
 .arena-metric-symbol { display:inline-grid; place-items:center; width:20px; height:20px; flex-shrink:0; margin-top:1px; border-radius:50%; background:#f5be3d; color:#171717; font-size:13px; font-weight:800; }
@@ -197,3 +197,5 @@
 
 .arena-check { display: flex; align-items: center; gap: .6rem; }
 .arena-check input { width: 1.15rem; height: 1.15rem; accent-color: var(--accent, #f9bf32); }
+/* Text links used as actions keep a comfortable touch height. */
+.arena-page :is(.arena-actions>a,.arena-link-label) { min-height:44px; display:inline-flex; align-items:center; }

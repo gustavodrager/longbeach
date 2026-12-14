@@ -88,7 +88,7 @@ h1, h2, h3, .brand-copy strong { font-family: Manrope, ui-sans-serif, system-ui,
   align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line);
   background: rgba(6, 20, 22, .88); backdrop-filter: blur(18px); position: sticky; top: 0; z-index: 10;
 }
-.mobile-header .brand-mark { width: 2.3rem; height: 2.3rem; }
+.mobile-header .brand-mark { width: 48px; height: 48px; }
 .demo-mode-mobile { border: 1px solid rgba(227, 182, 93, .28); border-radius: 999px; padding: .4rem .65rem; color: var(--gold); font-size: .66rem; font-weight: 800; }
 .avatar {
   width: 2.5rem; height: 2.5rem; border-radius: .8rem; border: 1px solid rgba(227, 182, 93, .35);
@@ -173,7 +173,7 @@ h1, h2, h3, .brand-copy strong { font-family: Manrope, ui-sans-serif, system-ui,
 .record-main { min-width: 0; display: grid; gap: .25rem; }
 .record-main strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; }
 .record-main small { color: var(--muted); font-size: .75rem; line-height: 1.35; }
-.status-pill { width: max-content; display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; padding: .35rem .55rem; color: #696354; font-size: .68rem; font-weight: 700; }
+.status-pill { width: max-content; display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; padding: .35rem .55rem; color: #696354; font-size: .75rem; font-weight: 700; }
 .status-pill.is-active { color: var(--teal-soft); border-color: rgba(245,190,61,.28); background: rgba(245,190,61,.08); }
 .row-arrow { color: var(--muted); font-size: 1.35rem; }
 .pay-summary { color: var(--sand); font-size: .82rem; font-weight: 700; }
@@ -208,7 +208,7 @@ h1, h2, h3, .brand-copy strong { font-family: Manrope, ui-sans-serif, system-ui,
 .inventory-title .eyebrow { margin-bottom: .35rem; font-size: .63rem; }
 .inventory-title h2 { margin: 0; font-size: 1rem; }
 .stock-number { white-space: nowrap; color: var(--sand); font-size: 1.1rem; font-weight: 800; }
-.stock-number small { color: var(--muted); font-size: .68rem; font-weight: 500; }
+.stock-number small { color: var(--muted); font-size: .75rem; font-weight: 500; }
 .inventory-card > p { min-height: 1.2rem; margin: .8rem 0; color: var(--muted); font-size: .75rem; }
 .low-stock { color: var(--gold); }
 .stock-controls { display: flex; align-items: center; justify-content: space-between; gap: .4rem; border-top: 1px solid var(--line); padding-top: .7rem; }
@@ -392,7 +392,7 @@ a { color: #654b19; }
 :where(button) { color: var(--ink); }
 .brand { flex-direction: column; align-items: flex-start; gap: 9px; color: var(--ink); }
 .brand-logo { display: block; width: 220px; height: auto; }
-.brand-mark { width: 72px; height: auto; }
+.brand-mark { width: 48px; height: 48px; }
 .brand-system { font-size: 11px; text-transform: uppercase; letter-spacing: 1.4px; font-weight: 700; color: var(--muted); }
 .login-page { color: var(--ink); background: var(--sand); }
 .login-heading h1,.login-form label,.login-form input { color: var(--ink); }

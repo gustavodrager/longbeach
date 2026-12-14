@@ -1,7 +1,7 @@
 /* Shared management patterns. Keep content fluid rather than hiding overflow. */
 .app-shell .management-topbar { min-height: 56px; padding-block: 8px; gap: 12px; }
 .app-shell .shell-location { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 13px; }
-.shell-location a { color: var(--muted); text-decoration: none; }
+.shell-location a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; padding-block: 12px; margin-block: -12px; }
 .app-shell .shell-location strong { font-size: 13px; }
 .app-shell .shell-location span { display: inline; }
 .app-shell .shell-refresh { min-height: 40px; }
@@ -121,3 +121,6 @@
 .editor-body .bar-form .secondary-link,.editor-body .form-actions .secondary-link { background: transparent; box-shadow: none; border: 1px solid var(--line); color: var(--ink); }
 
 .navigation-dialog a.navigation-related-link{padding-left:28px;font-size:.9rem}
+:is(.module-navigation,.related-navigation)[data-more-start] { mask-image:linear-gradient(90deg,transparent,#000 40px); }
+:is(.module-navigation,.related-navigation)[data-more-end] { mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent); }
+:is(.module-navigation,.related-navigation)[data-more-start][data-more-end] { mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent); }
