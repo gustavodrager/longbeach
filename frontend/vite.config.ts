@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['icons/favicon.svg', 'icons/apple-touch-icon.png', 'icons/icon.svg', 'icons/icon-maskable.svg', 'prototype-assets/logo-horizontal.svg', 'prototype-assets/logo-symbol.svg', 'prototype-assets/manrope.ttf', 'brand/menu-longbeach.png'],
+      includeAssets: ['icons/favicon.svg', 'icons/apple-touch-icon.png', 'icons/icon.svg', 'icons/icon-maskable.svg', 'prototype-assets/logo-horizontal.svg', 'prototype-assets/logo-symbol.svg', 'prototype-assets/manrope.ttf'],
       manifest: {
         name: 'Long Beach OS',
         short_name: 'Long Beach',

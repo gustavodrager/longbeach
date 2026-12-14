@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode, type SetStateAction } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '../../lib/http'
 import type { CartLine } from './api'
-import '../prototype/prototype.css'
+import './ux.css'
 import './attendance.css'
 import './bar-pages-tablet.css'
 export function BarFrame({ children, className = '' }: { children: ReactNode; className?: string }) { return <div className={`ux-root ux-attendant lb-attendance ${className}`}><div className="ux-page">{children}</div></div> }

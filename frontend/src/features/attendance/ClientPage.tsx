@@ -10,7 +10,7 @@ import { useCart, LoadState, useConfirmationGate } from './Core'
 import { PixRecovery } from './PixRecovery'
 import { PixDetails } from './PaymentPages'
 import { clientRequest, money, operationId, parseAmount, type CatalogItem, type Tab, type TabPayment } from './api'
-import '../prototype/prototype.css'
+import './ux.css'
 import './attendance.css'
 import './client-clean.css'
 

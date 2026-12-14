@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Icon, Status } from '../prototype/components'
+import { Icon, Status } from './icons'
 import { dateTime, itemLabels, money, paymentLabel, type CatalogItem, type CartLine, type Tab, type TabItem, type TabPayment } from './api'
 export { Icon, Status }
 
