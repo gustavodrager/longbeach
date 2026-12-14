@@ -63,7 +63,6 @@ public sealed class OwnerFullAccessAuthorizationTests
         Assert.Equal(SystemPermissions.All.Order(StringComparer.Ordinal), me.Permissions.Order(StringComparer.Ordinal));
         Assert.Equal(googleOnly, me.GoogleLinked);
         Assert.Equal(!googleOnly, me.LocalPasswordEnabled);
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/v1/messaging/capabilities")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/v1/bar/tabs/config")).StatusCode);
         Assert.Equal(["finance"], user.StaffMembership!.AccessType.Menus);
     }
@@ -76,7 +75,6 @@ public sealed class OwnerFullAccessAuthorizationTests
             services.PostConfigure<StaffAccessOptions>(options => options.OwnerUserIds = [user.Id])));
         using var client = factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = new("Bearer", PreviousOwnerToken(user));
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/v1/messaging/capabilities")).StatusCode);
 
         factory.Services.GetRequiredService<IOptions<StaffAccessOptions>>().Value.OwnerUserIds = [];
         var me = await client.GetFromJsonAsync<UserSummary>("/api/v1/auth/me");
@@ -88,7 +86,6 @@ public sealed class OwnerFullAccessAuthorizationTests
         Assert.Contains(SystemPermissions.FinanceRead, me.Permissions);
         Assert.DoesNotContain(SystemPermissions.FinanceWrite, me.Permissions);
         Assert.DoesNotContain(SystemPermissions.EmployeesWrite, me.Permissions);
-        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/v1/messaging/capabilities")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/v1/bar/tabs/config")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/v1/staff-access/context")).StatusCode);
     }
@@ -112,7 +109,6 @@ public sealed class OwnerFullAccessAuthorizationTests
         Assert.Equal("bar", me.StaffAccess!.TypeId);
         Assert.DoesNotContain(SystemPermissions.FinanceRead, me.Permissions);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/v1/bar/tabs/config")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/v1/messaging/capabilities")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/v1/staff-access/context")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/v1/owner-overview")).StatusCode);
     }

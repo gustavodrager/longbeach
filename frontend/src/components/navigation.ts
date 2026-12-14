@@ -22,7 +22,7 @@ export const managementNavigation: NavigationGroup[] = [
   { label: 'Visão geral', icon: 'home', href: '/' },
   { label: 'Clientes', icon: 'people', href: '/clientes', permission: 'customers:read' },
   { label: 'Agenda', icon: 'calendar', href: '/agenda', kind: 'reservations', children: [
-    { label: 'Agenda', href: '/agenda', kind: 'reservations' }, { label: 'Solicitações', href: '/solicitacoes-clientes', permission: 'portal:manage' }, { label: 'Funcionamento e preços', href: '/agenda/funcionamento', kind: 'courts' },
+    { label: 'Agenda', href: '/agenda', kind: 'reservations' }, { label: 'Funcionamento e preços', href: '/agenda/funcionamento', kind: 'courts' },
   ] },
   { label: 'Mensalistas', icon: 'people', href: '/mensalistas', kind: 'rentalGroups' },
   { label: 'Aulas', icon: 'school', href: '/escola', kind: 'classes' },
@@ -41,10 +41,9 @@ export const managementNavigation: NavigationGroup[] = [
 ]
 export const routeMatches = (path: string, href: string) => path === href || href !== '/' && path.startsWith(href + '/')
 export function barNavigationPath(path: string) {
-  if(['/bar/estoque','/bar/inventario','/bar/perdas','/bar/receitas'].some(prefix=>routeMatches(path,prefix))) return '/bar/produtos'
-  if(['/atendimento/comprovante','/atendimento/pagamento-online'].some(prefix=>routeMatches(path,prefix))) return '/atendimento/receber'
+  if(['/bar/estoque','/bar/inventario','/bar/perdas'].some(prefix=>routeMatches(path,prefix))) return '/bar/produtos'
+  if(['/atendimento/comprovante'].some(prefix=>routeMatches(path,prefix))) return '/atendimento/receber'
   if(routeMatches(path,'/atendimento/pedidos')) return '/atendimento/comandas'
-  if(routeMatches(path,'/bar/vendas')) return '/atendimento/comandas'
   if(routeMatches(path,'/bar/registros')) return '/bar/indicadores'
   return path
 }
@@ -52,10 +51,10 @@ export function destinationFor(path: string, groups: NavigationGroup[]) {
   const matches = groups.flatMap(group => (group.children ?? [group]).flatMap(item => [item, ...(item.related ?? [])].map(destination => ({ group, item, destination })))).filter(({ destination }) => routeMatches(path, destination.href)).sort((a, b) => b.destination.href.length - a.destination.href.length)
   if(matches[0]) return matches[0]
   const hidden = [
-    ['/bar/receitas','Fichas técnicas','/bar/produtos'], ['/bar/estoque','Movimentações','/bar/produtos'],
+    ['/bar/estoque','Movimentações','/bar/produtos'],
     ['/bar/inventario','Contar estoque','/bar/produtos'], ['/bar/perdas','Perdas e consumo','/bar/produtos'],
     ['/atendimento/pedidos','Pedidos do fluxo anterior','/atendimento/comandas'],
-    ['/bar/vendas','Vendas do fluxo anterior','/atendimento/comandas'], ['/bar/registros','Registros','/bar/indicadores'],
+    ['/bar/registros','Registros','/bar/indicadores'],
   ].find(([prefix])=>routeMatches(path,prefix))
   const group=groups.find(g=>g.label==='Bar'), item=group?.children?.find(c=>c.href===hidden?.[2])
   return hidden&&group&&item ? {group,item,destination:{label:hidden[1],href:hidden[0]}} : undefined

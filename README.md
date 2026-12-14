@@ -2,7 +2,7 @@
 
 Aplicação principal da Long Beach Arena: frontend React/TypeScript/Vite, PWA e Capacitor; backend .NET em monólito modular; PostgreSQL e migrations próprios.
 
-A central [WhatsApp](docs/operacao/whatsapp.md) reúne Conversas, Envios e Automação. O transporte [whatsmeow](backend/whatsapp-bridge/README.md) é privado e começa desabilitado; pareamento e ativação seguem operação própria.
+A central de WhatsApp, o portal do cliente e a cobrança online foram retirados em 14/12/2026 ([ADR-030](docs/adr/ADR-030-simplificacao-do-produto.md)).
 
 ## Estrutura
 

@@ -45,7 +45,7 @@ export function AppShell({ demoMode = false }: { demoMode?: boolean }) {
     const active = attendance ? routeMatches(barPath, item.href) : current?.group.label === item.label
     return <Link key={item.label} to={item.href} className={'nav-item ' + (active ? 'is-active' : '')} aria-current={active ? 'page' : undefined}><NavigationIcon name={item.icon} /><span>{item.label}{attendance && item.href==='/atendimento/comandas' && orderBadge}</span></Link>
   })}</nav>
-  const accountLinks = !demoMode && <nav className="shell-account-links" aria-label="Minha conta">{!hasStaffScope(user) && <Link to="/minha-area">Minha área</Link>}{profileRole(user) === 'Teacher' && <Link to={workHome(user)}>Minhas aulas</Link>}<Link to="/conta">Segurança</Link><button type="button" onClick={() => void signOut()}>Sair</button></nav>
+  const accountLinks = !demoMode && <nav className="shell-account-links" aria-label="Minha conta">{profileRole(user) === 'Teacher' && <Link to={workHome(user)}>Minhas aulas</Link>}<Link to="/conta">Segurança</Link><button type="button" onClick={() => void signOut()}>Sair</button></nav>
   return <div className={'app-shell ' + (attendance ? 'app-shell-attendance' : 'app-shell-management')}>
     <NavigationMemory /><a className="skip-link" href="#conteudo">Ir para o conteúdo</a>
     {!attendance && <aside className="side-nav"><Logo showTagline={false} />{modeLink}{nav}

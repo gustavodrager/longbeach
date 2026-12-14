@@ -105,9 +105,6 @@ public sealed class BankImportModeTests
     {
         var scopes = new NoScopes(); var config = Config();
         BackgroundService[] workers = [
-            new BillingWorker(scopes, TimeProvider.System, NullLogger<BillingWorker>.Instance, config),
-            new PagBankReconciliationWorker(scopes, TimeProvider.System, NullLogger<PagBankReconciliationWorker>.Instance, config),
-            new C6BankingWorker(scopes, config, TimeProvider.System, NullLogger<C6BankingWorker>.Instance),
             new PagBankEdiWorker(scopes, null!, config, TimeProvider.System, NullLogger<PagBankEdiWorker>.Instance)
         ];
         foreach (var worker in workers)
@@ -126,13 +123,10 @@ public sealed class BankImportModeTests
     public async Task On_demand_collectors_and_failure_reporting_cannot_bypass_import_mode()
     {
         var scopes = new NoScopes(); var config = Config();
-        using var c6 = new C6BankingWorker(scopes, config, TimeProvider.System, NullLogger<C6BankingWorker>.Instance);
         using var edi = new PagBankEdiWorker(scopes, null!, config, TimeProvider.System, NullLogger<PagBankEdiWorker>.Instance);
-        await Assert.ThrowsAsync<BarRuleException>(() => c6.Run(default));
         await Assert.ThrowsAsync<BarRuleException>(() => edi.Run("123", "fixture", new(2026, 10, 1), default));
         await Assert.ThrowsAsync<BarRuleException>(() => edi.BackfillNow(default));
         await Assert.ThrowsAsync<BarRuleException>(() => edi.Reprocess(new(2026, 10, 1), new(2026, 10, 2), "Fixture", Guid.NewGuid(), default));
-        await c6.RecordFailure("C6_TIMEOUT", default);
         await edi.RecordFailure("EDI_TIMEOUT", default);
         Assert.Equal(0, scopes.Calls);
     }

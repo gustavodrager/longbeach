@@ -23,9 +23,9 @@ public static class AuthEndpoints
             return Results.Ok(new
             {
                 GoogleClientId = enabled ? configuration["Authentication:Google:ClientId"] : null,
-                ClientRegistrationEnabled = enabled && configuration.GetValue<bool>("Authentication:Google:ClientRegistrationEnabled"),
+                ClientRegistrationEnabled = false,
                 LocalLoginEnabled = configuration.GetValue("Authentication:Local:Enabled", true),
-                LocalRegistrationEnabled = configuration.GetValue("Authentication:Local:Enabled", true) && configuration.GetValue("Authentication:Local:ClientRegistrationEnabled", false),
+                LocalRegistrationEnabled = false,
                 HomologationLoginEnabled = LongBeach.Infrastructure.Bootstrap.PagBankHomologation.Enabled(configuration, environment)
             });
         }).AllowAnonymous();
@@ -55,7 +55,6 @@ public static class AuthEndpoints
         HttpContext httpContext,
         IConfiguration configuration,
         IAuthService authService,
-        IGoogleClientRegistration registration,
         CancellationToken cancellationToken)
     {
         var email = principal.FindFirstValue("email");
@@ -66,9 +65,6 @@ public static class AuthEndpoints
         {
             return Results.Unauthorized();
         }
-
-        if (configuration.GetValue<bool>("Authentication:Google:ClientRegistrationEnabled"))
-            await registration.EnsureClientAsync(subject, email, principal.FindFirstValue("name"), cancellationToken);
 
         var session = await authService.LoginWithGoogleAsync(email, GetIpAddress(httpContext), cancellationToken,
             subject, GoogleEmailAllowlist.Contains(allowedEmails, email));

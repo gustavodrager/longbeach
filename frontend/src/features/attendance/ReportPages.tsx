@@ -10,7 +10,7 @@ import { apiFetch } from '../../lib/http'
 import { useAuth } from '../auth/authContext'
 import { BarFrame, LoadState } from './Core'
 import { Heading, displayDate, quantity } from '../../pages/arenaUi'
-import '../prototype/prototype.css'
+import './ux.css'
 import './attendance.css'
 import './reports.css'
 import { Header, ItemStatus, PaymentStatus, Summary } from './components'
@@ -74,7 +74,7 @@ export function BarOverviewPage() {
     <StockValuation />
     <section className="operation-card bar-report-records" aria-labelledby="bar-records">
       <h2 id="bar-records">Registros</h2>
-      <div className="arena-actions"><Link className="secondary-link" to="/atendimento/comandas">Comandas →</Link><Link className="secondary-link" to="/bar/vendas">Vendas históricas →</Link><Link className="secondary-link" to="/bar/estoque">Estoque do bar →</Link><Link className="secondary-link" to="/bar/caixa?secao=historico">Histórico do caixa →</Link></div>
+      <div className="arena-actions"><Link className="secondary-link" to="/atendimento/comandas">Comandas →</Link><Link className="secondary-link" to="/bar/estoque">Estoque do bar →</Link><Link className="secondary-link" to="/bar/caixa?secao=historico">Histórico do caixa →</Link></div>
       <p className="arena-hint">Fonte: comandas do Long Beach. Consumo, recebimentos e caixa são controles distintos. Vendas anteriores ficam no histórico.</p>
       <Disclosure title="Como interpretar os indicadores"><p>O período selecionado se aplica aos resultados. Comandas abertas, pedidos, pagamentos pendentes, estoque e dinheiro no caixa mostram a situação atual.</p><p>Valores indisponíveis aguardam informação de pagamento ou de taxa. Dinheiro no caixa representa o controle do bar; consulte o saldo bancário e sua data de atualização na página inicial.</p></Disclosure>
     </section>

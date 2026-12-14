@@ -10,7 +10,7 @@ import { useConfirmationGate } from '../attendance/Core'
 import { readCustomerCreation, rememberCustomerCreation } from './confirmation'
 import { CustomerLeadsImport } from './CustomerLeadsImport'
 import { CustomerReconciliation } from './CustomerReconciliation'
-import { CustomerAccessControls, CustomerLinks } from './CustomerLinks'
+import { CustomerLinks } from './CustomerLinks'
 import './customers.css'
 import '../../pages/registration-clean.css'
 
@@ -89,7 +89,6 @@ function CustomerDetails({ id }: { id: string }) {
       <SectionTabs items={[{ value: 'cadastro', label: 'Cadastro' }, { value: 'atividades', label: 'Atividades' }]} value={section} onChange={setSection} />
       <section className="operation-card" hidden={section !== 'cadastro'}><h2>Contato</h2><DetailList items={[["Telefone", formatPhone(customer.phone) || 'Pendente'], ["E-mail", customer.email], ["Situação", customer.status]]} /><Disclosure title="Origem do cadastro"><p>{originLabel(customer.origin)}</p></Disclosure></section>
       <section className="operation-card" hidden={section !== 'atividades'}><h2>Atividades</h2>{customer.profiles.length > 0 && <div className="customer-tags">{customer.profiles.map(profile => <span className="status-pill" key={profile}>{profile}</span>)}</div>}<CustomerLinks customer={customer} enabled={section === 'atividades'} /></section>
-      <CustomerAccessControls customer={customer} refresh={() => { void query.refetch() }} />
     </>}
     {customer && <div hidden={editing || query.isError}><CustomerAdministration customer={customer} /></div>}
   </main>

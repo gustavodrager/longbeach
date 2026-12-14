@@ -18,8 +18,7 @@ public sealed class VisitorAccessTests
     [InlineData(true)]
     public async Task Visitor_reads_public_options_without_a_session_or_registration(bool operationalDemoFlag)
     {
-        var registration = new RegistrationGuard();
-        await using var factory = Factory(registration, operationalDemoFlag);
+        await using var factory = Factory(operationalDemoFlag);
         using var client = factory.CreateClient();
         using var options = await client.GetAsync("/api/v1/auth/options");
         Assert.Equal(HttpStatusCode.OK, options.StatusCode);
@@ -27,11 +26,10 @@ public sealed class VisitorAccessTests
         Assert.False(options.Headers.Contains("Set-Cookie"));
         var publicOptions = await options.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(new[] { "clientRegistrationEnabled", "googleClientId", "homologationLoginEnabled", "localLoginEnabled", "localRegistrationEnabled" }, publicOptions.EnumerateObject().Select(p => p.Name).Order().ToArray());
-        Assert.True(publicOptions.GetProperty("clientRegistrationEnabled").GetBoolean());
+        Assert.False(publicOptions.GetProperty("clientRegistrationEnabled").GetBoolean());
         Assert.False(publicOptions.GetProperty("homologationLoginEnabled").GetBoolean());
         Assert.True(publicOptions.GetProperty("localLoginEnabled").GetBoolean());
         Assert.False(publicOptions.GetProperty("localRegistrationEnabled").GetBoolean());
-        Assert.Equal(0, registration.Calls);
         Assert.Equal(new[] { "Manager", "Operations", "Student", "Teacher" }, SystemRoles.All.Order().ToArray());
         Assert.False(SystemRoles.IsValid("Visitor"));
     }
@@ -39,8 +37,7 @@ public sealed class VisitorAccessTests
     [Fact]
     public async Task Visitor_cannot_read_or_change_private_data_even_if_a_demo_flag_was_left_enabled_in_production()
     {
-        var registration = new RegistrationGuard();
-        await using var factory = Factory(registration, operationalDemoFlag: true);
+        await using var factory = Factory(operationalDemoFlag: true);
         using var client = factory.CreateClient();
         foreach (var path in new[]
         {
@@ -58,10 +55,9 @@ public sealed class VisitorAccessTests
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync("/api/v1/auth/google", new { email = "visitor@example.invalid", name = "Visitante", role = "Manager" })).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.PutAsJsonAsync("/api/v1/me/customer", new { })).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.PutAsJsonAsync("/api/v1/operations/students/00000000-0000-4000-8000-000000000001", new { })).StatusCode);
-        Assert.Equal(0, registration.Calls);
     }
 
-    private static Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program> Factory(RegistrationGuard registration, bool operationalDemoFlag) =>
+    private static Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program> Factory(bool operationalDemoFlag) =>
         new LongBeachWebApplicationFactory().WithWebHostBuilder(builder => builder
             .UseEnvironment("Production")
             .UseSetting("ConnectionStrings:LongBeach", "Host=127.0.0.1;Port=1;Database=visitor_test;Username=test;Password=test")
@@ -77,16 +73,5 @@ public sealed class VisitorAccessTests
                 ["Authentication:Google:ClientRegistrationEnabled"] = "true",
                 ["Authentication:Google:ProvisionAllowedEmailsAsOwners"] = "false",
                 ["Bootstrap:InitialOwner:Enabled"] = "false"
-            }))
-            .ConfigureServices(services =>
-            {
-                services.AddSingleton<IGoogleClientRegistration>(registration);
-            }));
-
-    private sealed class RegistrationGuard : IGoogleClientRegistration
-    {
-        public int Calls { get; private set; }
-        public Task EnsureClientAsync(string subject, string email, string? name, CancellationToken cancellationToken)
-        { Calls++; throw new InvalidOperationException("Browsing as a visitor must not register an account."); }
-    }
+            })));
 }

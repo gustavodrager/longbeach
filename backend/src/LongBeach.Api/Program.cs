@@ -209,12 +209,9 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
     Predicate = registration => registration.Tags.Contains("ready") || registration.Tags.Contains("live")
 }).AllowAnonymous();
 
-app.MapClientPortalEndpoints();
 app.MapTeachingEndpoints();
 app.MapStaffAccessEndpoints();
 app.MapOwnerOverviewEndpoints();
-app.MapBillingEndpoints();
-app.MapC6PixEndpoints();
 app.MapBarEndpoints();
 app.MapBarShoppingListEndpoints();
 app.MapBarChecklistEndpoints();
@@ -231,10 +228,7 @@ app.MapClientAccessEndpoints(builder.Configuration.GetValue<bool>("Authenticatio
 var publicOperationalDemo = !app.Environment.IsProduction() && app.Configuration.GetValue("DemoMode:PublicOperationalData", false);
 app.MapRentalGroupsEndpoints();
 app.MapOperationalEndpoints(publicOperationalDemo);
-app.MapMaterialEndpoints();
 app.MapCustomerEndpoints();
-app.MapMessagingEndpoints();
-app.MapMessagingContextEndpoints();
 
 if (app.Configuration.GetValue("Database:MigrateOnStartup", false))
 {

@@ -1,7 +1,6 @@
 const SchoolLegacyRedirect = lazy(() => import('./pages/ArenaPages').then(module => ({ default: module.SchoolLegacyRedirect })))
 import { LegacyDestination, BarDestination, MissingDestination } from './components/RouteDestinations'
 import { canManageStaff, hasPermission, workHome } from './features/auth/access'
-const BillingPage = lazy(() => import("./features/billing/BillingPages").then(m => ({ default: m.BillingPage })))
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createBrowserRouter, RouterProvider, Navigate, Route, Routes } from 'react-router-dom'
@@ -25,22 +24,16 @@ const BarProductsPage = lazy(() => import('./features/bar/BarPages').then(module
 const BarStockPage = lazy(() => import('./features/bar/BarPages').then(module => ({ default: module.BarStockPage })))
 const BarCountsPage = lazy(() => import('./features/bar/BarPages').then(module => ({ default: module.BarCountsPage })))
 const BarCashPage = lazy(() => import('./features/bar/BarPages').then(module => ({ default: module.BarCashPage })))
-const BarSalesPage = lazy(() => import('./features/bar/BarPages').then(module => ({ default: module.BarSalesPage })))
 const BarLossesPage = lazy(() => import('./features/bar/BarPages').then(module => ({ default: module.BarLossesPage })))
 const ReceivedInvoicesPage = lazy(() => import('./features/fiscal/ReceivedInvoicesPage').then(module => ({ default: module.ReceivedInvoicesPage })))
 const BarPurchasesPage = lazy(() => import('./features/bar/BarPages').then(module => ({ default: module.BarPurchasesPage })))
 const ChecklistPage = lazy(() => import('./features/bar/ChecklistPage').then(module => ({ default: module.ChecklistPage })))
 const ShoppingListPage = lazy(() => import('./features/bar/ShoppingListPage').then(module => ({ default: module.ShoppingListPage })))
-const BarRecipesPage = lazy(() => import('./features/bar/RecipePage').then(module => ({ default: module.BarRecipesPage })))
 import { AccountPage } from './pages/AccountPage'
 import { DemoDataProvider } from './features/operations/DemoDataProvider'
 const StudentDetailsPage = lazy(() => import('./pages/OperationsPages').then(module => ({ default: module.StudentDetailsPage })))
 const TeamPage = lazy(() => import('./pages/OperationsPages').then(module => ({ default: module.TeamPage })))
 const TeamDetailsPage = lazy(() => import('./pages/OperationsPages').then(module => ({ default: module.TeamDetailsPage })))
-const InventoryPage = lazy(() => import('./pages/OperationsPages').then(module => ({ default: module.InventoryPage })))
-const InventoryDetailsPage = lazy(() => import('./pages/OperationsPages').then(module => ({ default: module.InventoryDetailsPage })))
-const ProjectsPage = lazy(() => import('./pages/OperationsPages').then(module => ({ default: module.ProjectsPage })))
-const ProjectDetailsPage = lazy(() => import('./pages/OperationsPages').then(module => ({ default: module.ProjectDetailsPage })))
 const ImportPage = lazy(() => import('./pages/ImportPage').then(module => ({ default: module.ImportPage })))
 import { useAuth } from './features/auth/authContext'
 import { operationalPermissions, type OperationalKind } from './features/operations/DemoDataProvider'
@@ -56,8 +49,6 @@ const SchoolPage = lazy(() => import('./pages/ArenaPages').then(module => ({ def
 const ClassDetailsPage = lazy(() => import('./pages/ArenaPages').then(module => ({ default: module.ClassDetailsPage })))
 const FinancePage = lazy(() => import('./pages/ArenaPages').then(module => ({ default: module.FinancePage })))
 const FinanceDetailsPage = lazy(() => import('./pages/ArenaPages').then(module => ({ default: module.FinanceDetailsPage })))
-const MaintenancePage = lazy(() => import('./pages/ArenaPages').then(module => ({ default: module.MaintenancePage })))
-const MaintenanceDetailsPage = lazy(() => import('./pages/ArenaPages').then(module => ({ default: module.MaintenanceDetailsPage })))
 const SellPage = lazy(() => import('./features/attendance/AttendancePages').then(module => ({ default: module.SellPage })))
 const TabsPage = lazy(() => import('./features/attendance/AttendancePages').then(module => ({ default: module.TabsPage })))
 const TabDetailsPage = lazy(() => import('./features/attendance/AttendancePages').then(module => ({ default: module.TabDetailsPage })))
@@ -65,20 +56,11 @@ const OrdersPage = lazy(() => import('./features/attendance/AttendancePages').th
 const ReceivePage = lazy(() => import('./features/attendance/PaymentPages').then(module => ({ default: module.ReceivePage })))
 const ReceiveHomePage = lazy(() => import('./features/attendance/ReceiveHomePage').then(module => ({ default: module.ReceiveHomePage })))
 const DeskReceivablesPage = lazy(() => import('./features/finance/DeskReceivablesPage').then(module => ({ default: module.DeskReceivablesPage })))
-const OnlinePaymentRecoveryPage = lazy(() => import('./features/attendance/OnlinePaymentRecoveryPage').then(module => ({ default: module.OnlinePaymentRecoveryPage })))
 const ReceiptPage = lazy(() => import('./features/attendance/PaymentPages').then(module => ({ default: module.ReceiptPage })))
 const BarOverviewPage = lazy(() => import('./features/attendance/ReportPages').then(module => ({ default: module.BarOverviewPage })))
 const BarReportPage = lazy(() => import('./features/attendance/ReportPages').then(module => ({ default: module.BarReportPage })))
 const BarSourcePage = lazy(() => import('./features/attendance/ReportPages').then(module => ({ default: module.BarSourcePage })))
 
-const ClientLayout = lazy(() => import('./features/portal/ClientLayout').then(m => ({ default: m.ClientLayout })))
-const RequestManagement = lazy(() => import('./features/portal/RequestManagement').then(m => ({ default: m.RequestManagement })))
-const PortalHome = lazy(() => import('./features/portal/ClientPages').then(m => ({ default: m.PortalHome })))
-const PortalAgenda = lazy(() => import('./features/portal/ClientPages').then(m => ({ default: m.PortalAgenda })))
-const PortalRequestForm = lazy(() => import('./features/portal/ClientPages').then(m => ({ default: m.PortalRequestForm })))
-const PortalBar = lazy(() => import('./features/portal/ClientPages').then(m => ({ default: m.PortalBar })))
-const PortalProfile = lazy(() => import('./features/portal/ClientPages').then(m => ({ default: m.PortalProfile })))
-const PortalPayments = lazy(() => import('./features/portal/ClientPayments').then(m => ({ default: m.PortalPayments })))
 
 const TeacherLayout = lazy(() => import('./features/teaching/TeachingPages').then(m => ({ default: m.TeacherLayout })))
 const TeacherHome = lazy(() => import('./features/teaching/TeachingPages').then(m => ({ default: m.TeacherHome })))
@@ -96,13 +78,9 @@ const queryClient = new QueryClient({
   },
 })
 
-const PrototypeApp = lazy(() => import('./features/prototype/PrototypeApp').then(module => ({ default: module.PrototypeApp })))
 
-const ClientPage = lazy(() => import('./features/attendance/ClientPage').then(module => ({ default: module.ClientPage })))
 const CustomersPage = lazy(() => import('./features/customers/CustomerPages').then(module => ({ default: module.CustomersPage })))
 const CustomerDetailsPage = lazy(() => import('./features/customers/CustomerPages').then(module => ({ default: module.CustomerDetailsPage })))
-const ActivateAccessPage = lazy(() => import('./pages/ActivateAccessPage').then(module => ({ default: module.ActivateAccessPage })))
-const MessagingPage = lazy(() => import('./features/messaging/MessagingPage').then(module => ({ default: module.MessagingPage })))
 
 export function App() {
   const [router, setRouter] = useState<ReturnType<typeof createBrowserRouter> | null>(null)
@@ -111,8 +89,6 @@ export function App() {
 }
 function ApplicationRoutes() {
   return <OptionalUnsavedProvider><Routes>
-    <Route path="/prototipo/*" element={<Suspense fallback={<main className="session-loading" role="status">Abrindo protótipo…</main>}><PrototypeApp /></Suspense>} />
-    <Route path="/cliente" element={<Suspense fallback={<main className="session-loading" role="status">Abrindo sua comanda…</main>}><ClientPage /></Suspense>} />
     <Route path="*" element={<OperationalRoutes />} />
   </Routes></OptionalUnsavedProvider>
 }
@@ -135,11 +111,6 @@ function OperationalRoutes() {
     <Route index element={<HomePage demoMode={demoMode} />} />
     {!demoMode && <Route path="administracao/professores" element={<StaffOwnerOnly><TeacherAccess /></StaffOwnerOnly>} />}
     <Route path="conta" element={<AccountPage />} />
-    {!demoMode && <Route path="solicitacoes-clientes" element={<RequestManagement />} />}
-    {!demoMode && <Route path="minhas-contas" element={<LegacyDestination to="/minha-area/pagamentos" />} />}
-    {!demoMode && <Route path="recebimentos" element={bar('finance:read', <BillingPage admin />)} />}
-    {!demoMode && <Route path="recebimentos/conciliacao" element={<LegacyDestination to="/recebimentos" />} />}
-    {!demoMode && <Route path="recebimentos/conciliacao-bar" element={<LegacyDestination to="/recebimentos" />} />}
     {!demoMode && <Route path="notas-recebidas" element={<Permission permission="fiscal:invoices:manage"><ReceivedInvoicesPage /></Permission>} />}
     <Route path="financeiro/historico" element={<FinancialHistoryPage />} />
     <Route path="financeiro/controle-mensal" element={<MonthlyControlPage />} />
@@ -149,17 +120,10 @@ function OperationalRoutes() {
     {!demoMode && <Route path="financeiro/investimentos/manutencao" element={<InvestmentMaintenancePage />} />}
     {!demoMode && <Route path="clientes" element={<Permission permission="customers:read"><CustomersPage /></Permission>} />}
     {!demoMode && <Route path="clientes/:customerId" element={<Permission permission="customers:read"><CustomerDetailsPage /></Permission>} />}
-    {!demoMode && <Route path="whatsapp/*" element={<Permission permission="messaging:read"><MessagingPage /></Permission>} />}
     <Route path="alunos" element={<SchoolLegacyRedirect />} />
     <Route path="alunos/:studentId" element={arena('students', <StudentDetailsPage />)} />
     <Route path="equipe" element={arena('team', <TeamPage />)} />
     <Route path="equipe/:memberId" element={arena('team', <TeamDetailsPage />)} />
-    <Route path="estoque" element={<LegacyDestination to="/administracao/materiais" />} />
-    <Route path="estoque/:itemId" element={<LegacyDestination to="/administracao/materiais" parameter="itemId" />} />
-    <Route path="administracao/materiais" element={arena('inventory', <InventoryPage />)} />
-    <Route path="administracao/materiais/:itemId" element={arena('inventory', <InventoryDetailsPage />)} />
-    <Route path="projetos" element={arena('projects', <ProjectsPage />)} />
-    <Route path="projetos/:projectId" element={arena('projects', <ProjectDetailsPage />)} />
     <Route path="mensalistas" element={arena('rentalGroups', <RentalGroupsPage />)} />
     <Route path="mensalistas/agenda" element={arena('rentalGroups', <RentalAgendaPage />)} />
     <Route path="mensalistas/:groupId" element={arena('rentalGroups', <RentalGroupPage />)} />
@@ -176,8 +140,6 @@ function OperationalRoutes() {
     <Route path="escola/presencas" element={<SchoolLegacyRedirect />} />
     <Route path="financeiro" element={arena('financeEntries', <FinancePage />)} />
     <Route path="financeiro/:entryId" element={arena('financeEntries', <FinanceDetailsPage />)} />
-    <Route path="manutencao" element={arena('maintenance', <MaintenancePage />)} />
-    <Route path="manutencao/:maintenanceId" element={arena('maintenance', <MaintenanceDetailsPage />)} />
     {!demoMode && <>
       <Route path="atendimento/vender" element={bar('bar:sales:operate', <SellPage />)} />
       <Route path="atendimento/comandas" element={bar('bar:sales:read', <TabsPage />)} />
@@ -186,18 +148,14 @@ function OperationalRoutes() {
       <Route path="atendimento/receber" element={bar('bar:sales:operate', <ReceiveHomePage />)} />
       <Route path="atendimento/receber/:tabId" element={bar('bar:sales:operate', <ReceivePage />)} />
       <Route path="atendimento/a-receber" element={bar('finance:receive', <DeskReceivablesPage />)} />
-      <Route path="atendimento/pagamento-online/:tabId/:paymentId" element={bar('bar:sales:operate', <OnlinePaymentRecoveryPage />)} />
       <Route path="atendimento/comprovante/:tabId/:paymentId" element={bar('bar:sales:read', <ReceiptPage />)} />
       <Route path="atendimento/caixa" element={<LegacyDestination to="/bar/caixa" />} />
       <Route path="bar" element={<BarLayout />}>
         <Route index element={<BarDestination />} />
         <Route path="produtos" element={bar(['bar:catalog:write','bar:stock:read'], <BarProductsPage />)} />
-        <Route path="receitas" element={bar('bar:catalog:write', <BarRecipesPage />)} />
-        <Route path="receitas/:productId" element={bar('bar:catalog:write', <BarRecipesPage />)} />
         <Route path="estoque" element={bar('bar:stock:read', <BarStockPage />)} />
         <Route path="inventario" element={bar('bar:stock:manage', <BarCountsPage />)} />
         <Route path="caixa" element={bar(['bar:cash:operate','bar:supervise'], <BarCashPage />)} />
-        <Route path="vendas" element={bar('bar:sales:read', <BarSalesPage />)} />
         <Route path="perdas" element={bar('bar:stock:output', <BarLossesPage />)} />
         <Route path="notas-recebidas" element={<Navigate to="/notas-recebidas" replace />} />
         <Route path="checklist" element={bar('bar:sales:read', <ChecklistPage />)} />
@@ -206,7 +164,6 @@ function OperationalRoutes() {
         <Route path="indicadores" element={bar('bar:finance:read', <BarOverviewPage />)} />
         <Route path="indicadores/:metric" element={bar('bar:finance:read', <BarReportPage />)} />
         <Route path="registros/:kind/:resourceId" element={bar('bar:finance:read', <BarSourcePage />)} />
-        <Route path="conciliacao" element={<LegacyDestination to="/recebimentos" />} />
       </Route>
       <Route path="importacoes" element={bar('users:manage', <ImportPage />)} />
     </>}
@@ -215,9 +172,7 @@ function OperationalRoutes() {
     <Route path="login" element={demoMode ? <Navigate to="/" replace /> : <LoginPage />} />
     <Route path="visitante" element={<VisitorPage />} />
     <Route path="primeiro-acesso" element={demoMode ? <Navigate to="/" replace /> : <FirstAccessPage />} />
-    <Route path="ativar" element={demoMode ? <Navigate to="/" replace /> : <Suspense fallback={<main role="status">Conferindo acesso…</main>}><ActivateAccessPage key="activation" /></Suspense>} />
-    <Route path="recuperar-acesso" element={demoMode ? <Navigate to="/" replace /> : <Suspense fallback={<main role="status">Conferindo acesso…</main>}><ActivateAccessPage key="recovery" recovery /></Suspense>} />
-    {demoMode ? application : <Route element={<AuthGuard />}>{application}<Route path="professor" element={<Suspense fallback={<main role="status">Abrindo aulas…</main>}><TeacherLayout /></Suspense>}><Route index element={<TeacherHome />} /><Route path="turmas" element={<TeacherClasses />} /><Route path="presencas" element={<TeacherClasses attendance />} /><Route path="turmas/:classId" element={<TeacherRoster />} /><Route path="conta" element={<AccountPage />} /></Route><Route path="minha-area" element={<Suspense fallback={<main role="status">Abrindo sua área…</main>}><ClientLayout /></Suspense>}><Route index element={<PortalHome />} /><Route path="agenda" element={<PortalAgenda />} /><Route path="solicitar" element={<PortalRequestForm />} /><Route path="ajuda" element={<PortalRequestForm help />} /><Route path="bar" element={<PortalBar />} /><Route path="pagamentos" element={<PortalPayments />} /><Route path="perfil" element={<PortalProfile />} /><Route path="seguranca" element={<AccountPage />} /></Route></Route>}
+    {demoMode ? application : <Route element={<AuthGuard />}>{application}<Route path="professor" element={<Suspense fallback={<main role="status">Abrindo aulas…</main>}><TeacherLayout /></Suspense>}><Route index element={<TeacherHome />} /><Route path="turmas" element={<TeacherClasses />} /><Route path="presencas" element={<TeacherClasses attendance />} /><Route path="turmas/:classId" element={<TeacherRoster />} /><Route path="conta" element={<AccountPage />} /></Route><Route path="minha-area/*" element={<Navigate replace to="/conta" />} /></Route>}
     <Route path="*" element={<MissingDestination />} />
   </Routes></DemoDataProvider></AuthProvider>
 }

@@ -125,28 +125,11 @@ public sealed class StaffAccessPostgresTests
         type = (await owner.GetFromJsonAsync<StaffAccessTypeSummary[]>("/api/v1/staff-access/types"))!.Single(x => x.Id == "gestor");
         Assert.Equal(HttpStatusCode.OK, (await owner.PutAsJsonAsync("/api/v1/staff-access/types/gestor", new StaffAccessTypeInput("Estoque consulta", ["stock"], [], type.Version))).StatusCode);
         session = await Login(staff, "11998880021", PermanentPassword); staff.DefaultRequestHeaders.Authorization = new("Bearer", session.AccessToken);
-        foreach (var url in new[] { "/api/v1/bar/products", "/api/v1/bar/categories", "/api/v1/bar/suppliers", "/api/v1/bar/purchases", "/api/v1/bar/counts", "/api/v1/bar/recipes", "/api/v1/bar/stock/valuation" })
+        foreach (var url in new[] { "/api/v1/bar/products", "/api/v1/bar/categories", "/api/v1/bar/suppliers", "/api/v1/bar/purchases", "/api/v1/bar/counts", "/api/v1/bar/stock/valuation" })
             Assert.Equal(HttpStatusCode.OK, (await staff.GetAsync(url)).StatusCode);
         foreach (var url in new[] { "/api/v1/bar/products", "/api/v1/bar/suppliers", "/api/v1/bar/purchases", "/api/v1/bar/counts" })
             Assert.Equal(HttpStatusCode.Forbidden, (await staff.PostAsJsonAsync(url, new { })).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await staff.DeleteAsync("/api/v1/bar/products/00000000-0000-4000-8000-000000000001?version=1")).StatusCode);
-    }
-
-    [PostgresFact]
-    public async Task Requests_consultation_uses_read_grants_without_obtaining_decision_or_academic_writes()
-    {
-        await using var f = await Fixture.Create(); using var owner = f.Client(true);
-        var type = (await owner.GetFromJsonAsync<StaffAccessTypeSummary[]>("/api/v1/staff-access/types"))!.Single(x => x.Id == "atendente");
-        Assert.Equal(HttpStatusCode.OK, (await owner.PutAsJsonAsync("/api/v1/staff-access/types/atendente", new StaffAccessTypeInput("Solicitações", ["agenda.requests"], [], type.Version))).StatusCode);
-        var team = Guid.NewGuid(); var created = await Save(owner, team, Member(team, "atendente", "11998880020"));
-        using var staff = f.Client(); var first = await Login(staff, "11998880020", created.InitialPassword!); staff.DefaultRequestHeaders.Authorization = new("Bearer", first.AccessToken);
-        Assert.Equal(HttpStatusCode.OK, (await staff.PostAsJsonAsync("/api/v1/auth/change-password", new ChangePasswordRequest(created.InitialPassword, PermanentPassword))).StatusCode);
-        var session = await Login(staff, "11998880020", PermanentPassword); staff.DefaultRequestHeaders.Authorization = new("Bearer", session.AccessToken);
-        Assert.DoesNotContain("students:write", session.User.Permissions); Assert.DoesNotContain("projects:write", session.User.Permissions);
-        Assert.Equal(HttpStatusCode.OK, (await staff.GetAsync("/api/v1/portal/options")).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await staff.GetAsync("/api/v1/portal/requests")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await staff.PostAsJsonAsync($"/api/v1/portal/requests/{Guid.NewGuid()}/decision", new { version = 0, action = "Reject", reply = "Sem alteração" })).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await staff.GetAsync("/api/v1/operations/students")).StatusCode);
     }
 
     [PostgresFact]

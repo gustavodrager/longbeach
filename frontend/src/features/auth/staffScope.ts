@@ -13,17 +13,15 @@ export function hasStaffAction(user: AuthUser | null | undefined, action: string
 // Most specific routes come first. Unknown internal routes are closed for managed staff.
 const paths: [string, string][] = [
   ['/atendimento/vender', 'bar.sell'], ['/atendimento/pedidos', 'bar.orders'],
-  ['/atendimento/receber', 'bar.receive'], ['/atendimento/a-receber', 'receivables'], ['/atendimento/pagamento-online', 'bar.receive'],
+  ['/atendimento/receber', 'bar.receive'], ['/atendimento/a-receber', 'receivables'], 
   ['/atendimento/comprovante', 'bar.receive'], ['/atendimento/comandas', 'bar.tabs'],
   ['/atendimento/caixa', 'bar.cash'], ['/bar/caixa', 'bar.cash'],
   ['/bar/indicadores', 'reports'], ['/bar/registros', 'reports'], ['/bar/conciliacao', 'finance'],
-  ['/bar/vendas', 'bar.tabs'], ['/bar/notas-recebidas', 'stock'], ['/bar', 'stock'],
+  ['/bar/notas-recebidas', 'stock'], ['/bar', 'stock'],
   ['/professor/presencas', 'teaching.attendance'], ['/professor/turmas', 'teaching.classes'], ['/professor', 'teaching.today'],
-  ['/whatsapp/automacao', 'messaging.automation'], ['/whatsapp/envios', 'messaging.sends'], ['/whatsapp', 'messaging'],
-  ['/solicitacoes-clientes', 'agenda.requests'], ['/agenda/funcionamento', 'agenda.settings'], ['/quadras', 'agenda.settings'], ['/agenda', 'agenda'],
+  ['/agenda/funcionamento', 'agenda.settings'], ['/quadras', 'agenda.settings'], ['/agenda', 'agenda'],
   ['/clientes', 'customers'], ['/mensalistas', 'recurring'], ['/escola/matriculas', 'enrollments'], ['/escola/presencas', 'presences'], ['/escola', 'classes'], ['/alunos', 'students'],
-  ['/administracao/materiais', 'materials'], ['/estoque', 'materials'], ['/projetos', 'projects'], ['/manutencao', 'maintenance'],
-  ['/financeiro/historico', 'reports'], ['/financeiro', 'finance'], ['/recebimentos', 'finance'], ['/notas-recebidas', 'stock'],
+  ['/financeiro/historico', 'reports'], ['/financeiro', 'finance'], ['/notas-recebidas', 'stock'],
   ['/importacoes', 'administration'], ['/equipe', 'administration'], ['/', 'overview'],
 ]
 const matches = (path: string, prefix: string) => path === prefix || prefix !== '/' && path.startsWith(prefix + '/')

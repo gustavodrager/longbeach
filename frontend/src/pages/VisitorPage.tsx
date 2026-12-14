@@ -14,7 +14,7 @@ export function VisitorPage() {
   const needsFirstAccess = Boolean(user?.requiresFirstAccess)
   const hasWorkspace = hasWorkArea(user)
   const primaryDestination = !user ? '/login' : needsFirstAccess ? '/primeiro-acesso' : workHome(user)
-  const primaryLabel = !user ? 'Entrar' : needsFirstAccess ? 'Concluir acesso' : hasWorkspace ? 'Área de trabalho' : 'Minha área'
+  const primaryLabel = !user ? 'Entrar' : needsFirstAccess ? 'Concluir acesso' : hasWorkspace ? 'Área de trabalho' : 'Minha conta'
 
   return <main className="visitor-page" aria-labelledby="visitor-title">
     <section className="visitor-entry">
@@ -24,7 +24,6 @@ export function VisitorPage() {
       <nav className="visitor-actions" aria-label="Acessos da Long Beach">
         <Link className="visitor-primary" to={primaryDestination} state={location.state}>{primaryLabel}</Link>
         {user ? <>
-          {hasWorkspace && !needsFirstAccess && <Link className="visitor-secondary" to="/minha-area">Minha área</Link>}
         </> : <>
           {canRegister && <Link className="visitor-secondary" to="/login?cadastro=cliente" state={location.state}>Criar conta</Link>}
           {options.isPending && <p className="visitor-status" role="status">Carregando opções de cadastro…</p>}

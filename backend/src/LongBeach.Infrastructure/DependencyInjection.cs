@@ -41,10 +41,6 @@ public static class DependencyInjection
                 .AddInterceptors(serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>()));
 
         services.AddScoped<LongBeach.Application.Teaching.ITeaching, LongBeach.Infrastructure.Teaching.TeachingService>();
-        services.AddScoped<LongBeach.Application.Messaging.IMessaging, LongBeach.Infrastructure.Messaging.MessagingService>();
-        LongBeach.Infrastructure.Messaging.MessagingAutomationRegistration.AddMessagingAutomation(services);
-        services.AddHttpClient<LongBeach.Application.Messaging.IMessagingBridge, LongBeach.Infrastructure.Messaging.MessagingBridgeClient>(client => client.Timeout = TimeSpan.FromSeconds(30))
-            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         services.AddScoped<LongBeach.Application.Portal.IClientPortal, LongBeach.Infrastructure.Portal.ClientPortalService>();
         services.AddScoped<LongBeach.Application.Portal.IPortalTabs, LongBeach.Infrastructure.Portal.PortalTabsService>();
         services.AddScoped<LongBeach.Application.Billing.IBilling, LongBeach.Infrastructure.Billing.BillingService>();
@@ -58,9 +54,6 @@ public static class DependencyInjection
         services.AddScoped<LongBeach.Application.Finance.IOpenReceivables, LongBeach.Infrastructure.Finance.OpenReceivablesService>();
         services.AddScoped<LongBeach.Application.Finance.IPartnerInvestments, LongBeach.Infrastructure.Finance.PartnerInvestmentsService>();
         LongBeach.Infrastructure.Finance.ExpenseAttachmentRegistration.AddExpenseAttachments(services);
-        services.AddScoped<LongBeach.Infrastructure.C6.IC6BankingApi, LongBeach.Infrastructure.C6.C6BankingApi>();
-        services.AddSingleton<LongBeach.Infrastructure.Finance.C6BankingWorker>();
-        services.AddSingleton<LongBeach.Application.Finance.IC6Collection>(sp => sp.GetRequiredService<LongBeach.Infrastructure.Finance.C6BankingWorker>());
         services.AddHttpClient("PagBankEdi", client => client.Timeout = TimeSpan.FromSeconds(45))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         services.AddSingleton<LongBeach.Infrastructure.Finance.PagBankEdiWorker>();
@@ -77,7 +70,6 @@ public static class DependencyInjection
         services.AddSingleton<LongBeach.Infrastructure.Fiscal.SefazDfeCollector>();
         services.AddSingleton<LongBeach.Application.Fiscal.ISefazDfeCollection>(sp => sp.GetRequiredService<LongBeach.Infrastructure.Fiscal.SefazDfeCollector>());
         services.AddScoped<LongBeach.Application.Bar.IBarPurchases, LongBeach.Infrastructure.Bar.BarPurchasesService>();
-        services.AddScoped<LongBeach.Application.Bar.IBarSales, LongBeach.Infrastructure.Bar.BarSalesService>();
         services.AddScoped<LongBeach.Application.Bar.IBarCash, LongBeach.Infrastructure.Bar.BarCashService>();
         services.AddScoped<LongBeach.Application.Bar.IBarStock, LongBeach.Infrastructure.Bar.BarStockService>();
         services.AddScoped<LongBeach.Application.Bar.IBarShoppingList, LongBeach.Infrastructure.Bar.BarShoppingListService>();
@@ -87,7 +79,6 @@ public static class DependencyInjection
         services.AddScoped<LongBeach.Infrastructure.Customers.CustomerService>();
         services.AddScoped<LongBeach.Application.Customers.ICustomers>(provider => provider.GetRequiredService<LongBeach.Infrastructure.Customers.CustomerService>());
         services.AddScoped<LongBeach.Application.Customers.ICustomerRegistry>(provider => provider.GetRequiredService<LongBeach.Infrastructure.Customers.CustomerService>());
-        services.AddScoped<LongBeach.Application.Inventory.IMaterialStock, LongBeach.Infrastructure.Inventory.MaterialStockService>();
         services.AddScoped<LongBeach.Application.Operations.IRentalGroups, LongBeach.Infrastructure.Operations.RentalGroupsService>();
         services.AddScoped<LongBeach.Application.Operations.IRentalGroupImport, LongBeach.Infrastructure.Operations.RentalGroupImportService>();
         services.AddScoped<LongBeach.Application.Operations.IGradeImport, LongBeach.Infrastructure.Operations.GradeImportService>();
@@ -96,7 +87,6 @@ public static class DependencyInjection
             .Validate(value=>value.OwnerUserIds is not null && value.OwnerUserIds.Length<=4 && value.OwnerUserIds.All(id=>id!=Guid.Empty) && value.OwnerUserIds.Distinct().Count()==value.OwnerUserIds.Length,"Configure up to four distinct, explicit owner user IDs.").ValidateOnStart();
         services.AddScoped<LongBeach.Application.Staff.IStaffAuthorization, LongBeach.Infrastructure.Auth.StaffAuthorization>();
         services.AddScoped<LongBeach.Application.Staff.IStaffAccess, LongBeach.Infrastructure.Auth.StaffAccessService>();
-        services.AddScoped<LongBeach.Application.Auth.IGoogleClientRegistration, LongBeach.Infrastructure.Auth.GoogleClientRegistration>();
         services.AddScoped<LongBeach.Application.Auth.IClientAccess, LongBeach.Infrastructure.Auth.ClientAccessService>();
         services.AddScoped<LongBeach.Application.Customers.ICustomerGuardians, LongBeach.Infrastructure.Customers.CustomerGuardianService>();
         services.Configure<Microsoft.AspNetCore.Identity.PasswordHasherOptions>(options =>
@@ -108,11 +98,6 @@ public static class DependencyInjection
         // Explicit maintenance commands and on-demand collectors remain available without starting the host.
         if (configuration.GetValue("BackgroundJobs:Enabled", true))
         {
-            if (configuration.GetValue("Messaging:Enabled", false))
-                services.AddHostedService<LongBeach.Infrastructure.Messaging.MessagingWorker>();
-            services.AddHostedService<LongBeach.Infrastructure.Billing.BillingWorker>();
-            services.AddHostedService<LongBeach.Infrastructure.Payments.PagBankReconciliationWorker>();
-            services.AddHostedService(sp => sp.GetRequiredService<LongBeach.Infrastructure.Finance.C6BankingWorker>());
             services.AddHostedService(sp => sp.GetRequiredService<LongBeach.Infrastructure.Finance.PagBankEdiWorker>());
             services.AddHostedService(sp => sp.GetRequiredService<LongBeach.Infrastructure.Fiscal.SefazDfeCollector>());
             services.AddHostedService<AuthorizationCatalogBootstrapper>();

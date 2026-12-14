@@ -56,17 +56,6 @@ public static class BarEndpoints
         }
         bar.MapPost("/cash/sessions/{id:guid}/close", (Guid id, CloseCashInput i, HttpContext h, IBarCash s, CancellationToken ct) => s.Close(id,i,Actor(h),Has(h,SystemPermissions.BarSupervise),ct)).RequireAuthorization(SystemPermissions.BarCashOperate);
         bar.MapPost("/cash/sessions/{id:guid}/reopen", (Guid id, ApprovalInput i, HttpContext h, IBarCash s, CancellationToken ct) => s.Reopen(id,i.Reason,Actor(h),i.OperationId,ct)).RequireAuthorization(SystemPermissions.BarSupervise);
-        bar.MapGet("/sales", (HttpContext h, IBarSales s, CancellationToken ct) => s.List(Actor(h),Supervises(h),Costs(h),ct)).RequireAuthorization(SystemPermissions.BarSalesRead);
-        bar.MapPost("/sales", (SaleInput i, HttpContext h, IBarSales s, CancellationToken ct) => s.Create(i,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarSalesOperate);
-        foreach (var action in new[] { ("cash", "Cash"), ("card-manual", "CardManual") })
-        {
-            var method = action.Item2;
-            bar.MapPost($"/sales/{{id:guid}}/payments/{action.Item1}", (Guid id, ManualPaymentInput i, HttpContext h, IBarSales s, CancellationToken ct) => s.Pay(id,i,method,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarSalesOperate);
-        }
-        bar.MapPost("/sales/{id:guid}/discount",(Guid id,DiscountInput i,HttpContext h,IBarSales s,CancellationToken ct)=>s.Discount(id,i,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarSupervise);
-        bar.MapPost("/sales/{id:guid}/courtesy", (Guid id, ApprovalInput i, HttpContext h, IBarSales s, CancellationToken ct) => s.Courtesy(id,i.Reason,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarSupervise);
-        bar.MapPost("/sales/{id:guid}/cancel", async (Guid id, ApprovalInput i, HttpContext h, IBarSales s, CancellationToken ct) => { await s.Cancel(id,i.Reason,Actor(h),ct); return Results.Ok(new {canceled=true}); }).RequireAuthorization(SystemPermissions.BarSalesOperate);
-        bar.MapPost("/sales/{id:guid}/refund", async (Guid id, RefundInput i, HttpContext h, IBarSales s, CancellationToken ct) => { await s.Refund(id,i,Actor(h),ct); return Results.NoContent(); }).RequireAuthorization(SystemPermissions.BarRefundApprove);
         bar.MapGet("/suppliers", (IBarPurchases s, CancellationToken ct) => s.Suppliers(ct)).RequireAuthorization(SystemPermissions.BarPurchasesManage);
         bar.MapPost("/suppliers", (LocationInput i,IBarPurchases s,CancellationToken ct)=>s.CreateSupplier(i.Name,ct)).RequireAuthorization(SystemPermissions.BarPurchasesManage);
         bar.MapGet("/purchases/products", (IBarPurchases s,CancellationToken ct)=>s.Products(ct)).RequireAuthorization(SystemPermissions.BarPurchasesManage);
@@ -79,40 +68,9 @@ public static class BarEndpoints
         bar.MapPost("/purchases/{id:guid}/reopen", (Guid id,PurchaseReopenInput i,HttpContext h,IBarPurchases s,CancellationToken ct)=>s.Reopen(id,i,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarPurchasesManage);
         bar.MapPost("/purchases/{id:guid}/receive", (Guid id,ReceiptInput i,HttpContext h,IBarPurchases s,CancellationToken ct)=>s.Receive(id,i,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarPurchasesManage);
         bar.MapGet("/payments/config", async (IPaymentGateway s,CancellationToken ct)=> new {pixEnabled=s.Enabled,cardEnabled=s.CardEnabled,cardPublicKey=await s.CardPublicKey(ct)}).RequireAuthorization(SystemPermissions.BarSalesOperate);
-        bar.MapPost("/sales/{id:guid}/payments/pix", (Guid id,PixInput i,HttpContext h,IBarPayments s,CancellationToken ct)=>s.Pix(id,i,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarSalesOperate);
-        bar.MapGet("/sales/{id:guid}/payments",(Guid id,HttpContext h,IBarPayments s,CancellationToken ct)=>s.OwnPayment(id,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarSalesRead);
-        bar.MapPost("/sales/{id:guid}/payments/pix/refresh",(Guid id,HttpContext h,IBarPayments s,CancellationToken ct)=>s.OperatorRefresh(id,Actor(h),ct)).RequireAuthorization(SystemPermissions.BarSalesOperate);
         bar.MapGet("/payments", (IBarPayments s,CancellationToken ct)=>s.Payments(ct)).RequireAuthorization(SystemPermissions.BarFinanceRead);
         bar.MapPost("/payments/{id:guid}/refresh", (Guid id,IBarPayments s,CancellationToken ct)=>s.Refresh(id,ct)).RequireAuthorization(SystemPermissions.BarFinanceRead);
         bar.MapGet("/dashboard", (DateTimeOffset? fromUtc,DateTimeOffset? toUtc,IBarPayments s,CancellationToken ct)=>s.Dashboard(fromUtc,toUtc,ct)).RequireAuthorization(SystemPermissions.BarFinanceRead);
-        endpoints.MapPost("/api/v1/integrations/pagbank/webhook", async (HttpContext h,IBarPayments s,LongBeach.Application.Billing.IBilling billing,CancellationToken ct)=>
-        {
-            if(h.Request.ContentLength > 65536) return Results.StatusCode(413);
-            using var body = new MemoryStream(); var buffer = new byte[4096]; int read;
-            while((read=await h.Request.Body.ReadAsync(buffer,ct))>0) { if(body.Length+read>65536) return Results.StatusCode(413); await body.WriteAsync(buffer.AsMemory(0,read),ct); }
-            var signatures = h.Request.Headers["x-payload-signature"].Select(x => x ?? "").ToArray();
-            var accepted = await billing.Webhook(body.ToArray(), signatures, ct) || await s.Webhook(body.ToArray(), signatures, ct);
-            var refreshedFromHint = false;
-            if (!accepted && signatures.All(string.IsNullOrWhiteSpace) && !h.Request.Headers.ContainsKey("x-authenticity-token") &&
-                LongBeach.Infrastructure.Bootstrap.PagBankHomologation.AllowsNotificationHints(
-                    h.RequestServices.GetRequiredService<IConfiguration>(), h.RequestServices.GetRequiredService<IHostEnvironment>()))
-            {
-                try
-                {
-                    using var notification = System.Text.Json.JsonDocument.Parse(body.ToArray());
-                    if (notification.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object &&
-                        notification.RootElement.TryGetProperty("id", out var id) && id.ValueKind == System.Text.Json.JsonValueKind.String &&
-                        id.GetString() is { } order && System.Text.RegularExpressions.Regex.IsMatch(order, "^ORDE_[A-Za-z0-9-]{1,80}$"))
-                        refreshedFromHint = await billing.RefreshNotificationHint(order, ct) || await s.RefreshNotificationHint(order, ct);
-                }
-                catch (System.Text.Json.JsonException) { /* Untrusted malformed hints remain unauthorized. */ }
-            }
-            // Diagnostic metadata only: never log payloads, signatures or credentials.
-            h.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("PagBankWebhook")
-                .LogInformation("PagBank webhook accepted={Accepted} refreshedFromHint={RefreshedFromHint} payloadSignaturePresent={PayloadSignaturePresent} legacySignaturePresent={LegacySignaturePresent} bodyBytes={BodyBytes}",
-                    accepted, refreshedFromHint, signatures.Any(x => !string.IsNullOrWhiteSpace(x)), h.Request.Headers.ContainsKey("x-authenticity-token"), body.Length);
-            return accepted ? Results.Ok() : refreshedFromHint ? Results.Accepted() : Results.Unauthorized();
-        }).AllowAnonymous().RequireRateLimiting("public-demo-write");
         return endpoints;
     }
     private static Guid Actor(HttpContext h) => Guid.TryParse(h.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? h.User.FindFirstValue("sub"), out var id) ? id : throw new BarRuleException("Sessão sem operador válido.");

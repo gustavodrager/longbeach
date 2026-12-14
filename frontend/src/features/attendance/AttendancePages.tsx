@@ -19,7 +19,6 @@ import { OpenTabForm } from './OpenTabForm'
 import { SaleDestination } from './SaleDestination'
 import { TabSettlement } from './TabSettlement'
 import { DirectSalesSettlementGuardError, itemActionCanCloseTab, useDirectSalesPending, withDirectSalesSettled } from './directSalesPending'
-import { AccessQr } from './AccessQr'
 import { TabItemHistory } from './TabItemHistory'
 
 import { BarFrame, LoadState, useCart, useConfirmationGate, useBarConnection, readCart } from './Core'
@@ -150,7 +149,6 @@ export function TabsPage() {
       <label className="ux-search"><Icon name="search" /><input value={search} type="search" maxLength={80} placeholder="Buscar por nome ou número" aria-label="Buscar comanda" onChange={event => filters({ busca: event.target.value, pagina: '1' }, true)} /></label>
       <div className="ux-actions lb-tab-filters" role="group" aria-label="Situação das comandas">{tabViews.map(([value, label]) => <button key={value} className={`ux-button ${state === value ? 'primary' : 'secondary'}`} aria-pressed={state === value} onClick={() => filters({ situacao: value, pagina: '1' })}>{label}</button>)}</div>
     </div>
-    {(state === 'Closed' || state === 'All') && <Link className="ux-button secondary" to="/bar/vendas">Vendas do fluxo anterior →</Link>}
     {state === 'Orders' && <p className="ux-note">Pedidos aguardando aceite ou entrega, com os mais antigos primeiro.</p>}
     <LoadState query={query} />
     <div className="lb-tab-list">{query.data?.items.map(tab => <TabCard key={tab.id} tab={tab} now={now} canSell={canSell} canReceive={canReceive} returnTo={returnTo} owner={user?.id} />)}</div>
@@ -176,7 +174,6 @@ export function TabDetailsPage() {
   const directPending = useDirectSalesPending(tabId, user?.id)
   const [addingValue, setAddingValue] = useState(false); const [chargeValue, setChargeValue] = useState(''); const [chargeDescription, setChargeDescription] = useState('')
   const [adjusting, setAdjusting] = useState(false); const [adjustmentKind, setAdjustmentKind] = useState('Discount'); const [adjustmentValue, setAdjustmentValue] = useState(''); const [adjustmentReason, setAdjustmentReason] = useState('')
-  const [qr, setQr] = useState<{ token: string; expiresAtUtc: string } | null>(null)
   const removalScope = `${user?.id}:${tabId}`
   const [selected, setSelected] = useState<{ scope: string; itemId: string; action: ItemRemovalAction } | null>(null)
   const selectedId = selected?.scope === removalScope ? selected.itemId : undefined
@@ -212,9 +209,7 @@ export function TabDetailsPage() {
       }
     } finally { removalLock.current = false }
   }
-  async function access() { const result = await command.run(() => postBar<{ token: string; expiresAtUtc: string }>(`/tabs/${tabId}/access`, { operationId: intent('access', true) })); if (result.ok) setQr(result.value) }
-  async function revokeAccess() { const result = await command.run(() => postBar(`/tabs/${tabId}/access/revoke`, { operationId: intent('revoke') })); if (result.ok) { intent('revoke', true); setQr(null); command.setMessage('Acesso encerrado.') } }
-  const supervisor = hasPermission(user, 'bar:supervise'); const hasOrderAccess = hasPermission(user, 'bar:sales:operate') && hasStaffMenu(user,'bar.orders') && hasStaffAction(user,'bar.orders'); const canOperate = tab?.state === 'Open' && hasOrderAccess; const canManageTabAccess = hasPermission(user, 'bar:sales:operate') && ((hasStaffMenu(user,'bar.tabs') && hasStaffAction(user,'bar.tabs')) || (hasStaffMenu(user,'bar.sell') && hasStaffAction(user,'bar.sell'))); const canSell = hasPermission(user,'bar:sales:operate') && hasStaffMenu(user,'bar.sell') && hasStaffAction(user,'bar.sell'); const canAddValue = hasPermission(user,'bar:sales:operate') && hasStaffMenu(user,'bar.tabs') && hasStaffAction(user,'bar.tabs'); const canReceive = hasPermission(user,'bar:sales:operate') && hasStaffMenu(user,'bar.receive') && hasStaffAction(user,'bar.receive')
+  const supervisor = hasPermission(user, 'bar:supervise'); const hasOrderAccess = hasPermission(user, 'bar:sales:operate') && hasStaffMenu(user,'bar.orders') && hasStaffAction(user,'bar.orders'); const canOperate = tab?.state === 'Open' && hasOrderAccess; const canSell = hasPermission(user,'bar:sales:operate') && hasStaffMenu(user,'bar.sell') && hasStaffAction(user,'bar.sell'); const canAddValue = hasPermission(user,'bar:sales:operate') && hasStaffMenu(user,'bar.tabs') && hasStaffAction(user,'bar.tabs'); const canReceive = hasPermission(user,'bar:sales:operate') && hasStaffMenu(user,'bar.receive') && hasStaffAction(user,'bar.receive')
   const selectedItem = pendingRemoval?.item ?? tab?.items.find(item => item.id === selectedId)
   const selectedAction = pendingRemoval?.action ?? (selected?.scope === removalScope ? selected.action : undefined)
   const removalAllowed = selectedAction === 'reverse' ? supervisor : hasOrderAccess
@@ -258,8 +253,6 @@ export function TabDetailsPage() {
         {pendingItems.length > 0 && <section className="ux-panel lb-tab-pending" aria-label="Pedidos pendentes da comanda"><h2>Pedidos pendentes ({pendingItems.length})</h2><p className="ux-note">Confira o aceite e a entrega aqui, sem sair da comanda.</p>{pendingItems.map(renderItem)}</section>}
         {addingValue && canAddValue && tab.state === 'Open' && <form className="ux-panel" onSubmit={async event => { event.preventDefault(); if (removalBlocked || query.isFetching) return; const amount = parseAmount(chargeValue); if (!Number.isFinite(amount) || amount <= 0) { command.setError('Informe um valor maior que zero.'); return } const result = await command.run(() => postBar<Tab>(`/tabs/${tabId}/charges`, { operationId: intent('charge'), amount, description: chargeDescription.trim() || null })); if (result.ok) { intent('charge', true); setAddingValue(false); setChargeValue(''); setChargeDescription(''); command.setMessage('Valor adicionado à comanda.') } }}><h2>Adicionar valor</h2><label className="ux-field">Valor (R$)<FormattedInput format="money" required value={chargeValue} disabled={command.busy || removalBlocked} onValueChange={value => { setChargeValue(value); intent('charge', true) }} /></label><label className="ux-field">Descrição (opcional)<input maxLength={500} value={chargeDescription} disabled={command.busy || removalBlocked} onChange={event => { setChargeDescription(event.target.value); intent('charge', true) }} /></label><div className="ux-actions"><button className="ux-button primary" disabled={command.busy || removalBlocked || query.isFetching}>Adicionar à comanda</button><button type="button" className="ux-button secondary" onClick={() => setAddingValue(false)}>Cancelar</button></div></form>}      {(!tab.items.length || tab.items.some(item => !['Requested', 'Accepted'].includes(item.state))) && <section className="ux-panel"><h2>Consumo e pedidos</h2>{!tab.items.length && <p>{tab.state === 'Open' ? 'Adicione os primeiros produtos.' : 'Nenhum consumo registrado nesta comanda.'}</p>}{tab.items.filter(item => !['Requested', 'Accepted'].includes(item.state)).map(renderItem)}</section>}
       {tab.history?.some(row => row.kind === 'ChargeAdded') && <section className="ux-panel"><h2>Valores adicionados</h2>{tab.history.filter(row => row.kind === 'ChargeAdded').map(row => <article className="ux-list-row" key={row.id}><div><strong>{row.reason || 'Valor adicional'}</strong><small>{dateTime(row.createdAtUtc)}</small></div><strong>{money(row.amount)}</strong></article>)}</section>}
-{tab.state==='Open'&&canManageTabAccess&&<Disclosure title="Acesso do cliente"><div className="ux-actions"><button className="ux-button secondary" disabled={command.busy || removalBlocked} onClick={() => void access()}>Gerar QR Code</button><button className="ux-button secondary" disabled={command.busy || removalBlocked} onClick={() => void revokeAccess()}>Encerrar acesso do cliente</button></div></Disclosure>}
-      {qr && canManageTabAccess && <section className="ux-panel"><h2>Acesso do cliente</h2><AccessQr url={`${window.location.origin}/cliente#token=${encodeURIComponent(qr.token)}`} /><p>Válido até {dateTime(qr.expiresAtUtc)}. Compartilhe somente com esta pessoa.</p><Link className="ux-button primary" to={`/cliente#token=${encodeURIComponent(qr.token)}`} target="_blank" rel="noreferrer">Abrir catálogo do cliente</Link><button className="ux-button secondary" disabled={command.busy || removalBlocked} onClick={() => void revokeAccess()}>Encerrar acesso</button></section>}
 
       </div>
       <div className="lb-tab-section" role="tabpanel" id={`panel-${tabId}-pagamentos`} aria-labelledby={`tab-${tabId}-pagamentos`} hidden={section !== 'pagamentos'} tabIndex={0}>

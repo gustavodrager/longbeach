@@ -33,7 +33,6 @@ public sealed class ProfileAuthorizationTests
     [InlineData("Teacher", "/api/v1/operations/courts/schedule?date=2026-10-10")]
     [InlineData("Teacher", "/api/v1/operations/financeEntries")]
     [InlineData("Teacher", "/api/v1/teaching/access")]
-    [InlineData("Teacher", "/api/v1/portal/requests")]
     [InlineData("Student", "/api/v1/operations/students")]
     [InlineData("Student", "/api/v1/me/teaching")]
     [InlineData("Student", "/api/v1/bar/tabs")]
@@ -41,7 +40,7 @@ public sealed class ProfileAuthorizationTests
     [InlineData("Operations", "/api/v1/me/teaching")]
     [InlineData("Operations", "/api/v1/financial-history")]
     [InlineData("Operations", "/api/v1/bar/products")]
-    [InlineData("Operations", "/api/v1/billing/accounts")]
+    [InlineData("Operations", "/api/v1/expenses")]
     public async Task Old_broad_claims_cannot_escape_current_profile(string role, string path)
     {
         await using var factory = new LongBeachWebApplicationFactory(); using var client = factory.CreateClient();
@@ -92,7 +91,7 @@ public sealed class ProfileAuthorizationTests
         Assert.Equal(new[] { "Operations" }, attendant!.Roles);
         Assert.Contains("students:write", attendant.Permissions);
         Assert.DoesNotContain("finance:read", attendant.Permissions);
-        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/v1/billing/accounts")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/v1/expenses")).StatusCode);
         user.SetRole(new Role("Student"));
         Assert.Empty((await client.GetFromJsonAsync<UserSummary>("/api/v1/auth/me"))!.Permissions);
         user.Deactivate();

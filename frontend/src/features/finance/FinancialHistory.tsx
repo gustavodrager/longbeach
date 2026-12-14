@@ -2,7 +2,6 @@ import './finance-clean.css'
 import { IntegrationStatusPanel } from './IntegrationStatusPanel'
 import { isManagement } from '../auth/access'
 import { useState } from 'react'
-import { C6StatementPanel } from './C6StatementPanel'
 import { FinancialBalanceOverview } from './FinancialBalanceOverview'
 import { ArenaHistoryOverview } from './ArenaHistoryOverview'
 import { useQuery } from '@tanstack/react-query'
@@ -75,7 +74,6 @@ export function FinancialHistoryPage() {
       {!report.items.length && <p>Nenhum registro disponível neste filtro.</p>}<div className="arena-actions"><button type="button" disabled={page === 1} onClick={() => { const next = new URLSearchParams(params); next.set('page', String(page - 1)); setParams(next) }}>Anterior</button><span>Página {page}</span><button type="button" disabled={page * 50 >= report.total} onClick={() => { const next = new URLSearchParams(params); next.set('page', String(page + 1)); setParams(next) }}>Próxima</button></div></>}
     <Disclosure title="Saldos e contas" lazy><FinancialBalanceOverview compact /></Disclosure>
     <Disclosure title="Resumo dos controles importados" lazy><ArenaHistoryOverview /></Disclosure>
-    <div id="c6-extrato" /><Disclosure title="Histórico de consultas C6 anteriores" open={new URLSearchParams(window.location.search).has('c6')} lazy><C6StatementPanel /></Disclosure>
     <div id="pagbank-edi" /><Disclosure title="Documentos originais do PagBank" open={new URLSearchParams(window.location.search).has('ediDate')} lazy><PagBankDocuments /></Disclosure><IntegrationStatusPanel />
   </main>
 }

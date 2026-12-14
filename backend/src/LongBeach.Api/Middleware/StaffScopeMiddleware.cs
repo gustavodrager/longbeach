@@ -91,7 +91,6 @@ public static class StaffApiScope
             }
             return Area("customers");
         }
-        if (path.StartsWith("/api/v1/materials", StringComparison.Ordinal)) return Area("materials");
         if (path.StartsWith("/api/v1/rentals/", StringComparison.Ordinal)) return Area("recurring");
         if (path.StartsWith("/api/v1/portal/", StringComparison.Ordinal)) return Area("agenda.requests");
         if (path.StartsWith("/api/v1/imports", StringComparison.Ordinal)) return Area("administration");

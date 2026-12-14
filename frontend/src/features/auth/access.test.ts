@@ -4,7 +4,7 @@ import type { AuthUser } from './types'
 const identity = (roles: string[], permissions: string[] = []): AuthUser => ({ id: 'profile-test', name: 'Pessoa de teste', email: 'profile@example.invalid', roles: roles as AuthUser['roles'], permissions })
 
 it('apresenta os quatro perfis e suas entradas de trabalho', () => {
-  for (const [role, label, home] of [['Manager', 'Gestor', '/'], ['Teacher', 'Professor', '/professor'], ['Operations', 'Atendente', '/atendimento/vender'], ['Student', 'Cliente', '/minha-area']]) {
+  for (const [role, label, home] of [['Manager', 'Gestor', '/'], ['Teacher', 'Professor', '/professor'], ['Operations', 'Atendente', '/atendimento/vender'], ['Student', 'Cliente', '/conta']]) {
     const user = identity([role], ['bar:sales:operate'])
     expect(profileLabel(user)).toBe(label)
     expect(workHome(user)).toBe(home)

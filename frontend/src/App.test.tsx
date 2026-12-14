@@ -106,42 +106,6 @@ describe('autenticação e shell', () => {
     expect(await screen.findByText('Alterações salvas no PostgreSQL.')).toBeInTheDocument()
   })
 
-  it('cadastra material sem local e registra movimentos com motivo e destino na demonstração local', async () => {
-    vi.stubEnv('VITE_DEMO_MODE', 'true')
-    window.history.replaceState({}, '', '/estoque')
-    render(<App />)
-    const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: '+ Adicionar item' }))
-    await user.type(await screen.findByLabelText('Material ou equipamento'), 'Bola de teste')
-    expect(screen.getByLabelText('Onde fica guardado (opcional)')).not.toBeRequired()
-    expect(screen.queryByLabelText('Quantidade atual')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Salvar cadastro' }))
-    expect(await screen.findByRole('heading', { name: 'Bola de teste' })).toBeInTheDocument()
-    expect(document.querySelector('.stock-number')).toHaveTextContent('0 unidade')
-    await user.click(screen.getByRole('button', { name: 'Movimentar' }))
-    await user.type(screen.getByLabelText('Quantidade (unidade)'), '2')
-    await user.type(screen.getByLabelText('Motivo ou documento de referência'), 'Reposição de teste')
-    await user.type(screen.getByLabelText('Área ou responsável pelo destino'), 'Escola')
-    await user.click(screen.getByRole('button', { name: 'Confirmar movimentação' }))
-    await waitFor(() => expect(document.querySelector('.stock-number')).toHaveTextContent('2 unidade'))
-    await user.click(screen.getByRole('button', { name: 'Movimentar' }))
-    await user.selectOptions(screen.getByLabelText('Tipo de movimentação'), 'Loss')
-    await user.type(screen.getByLabelText('Quantidade (unidade)'), '1')
-    await user.type(screen.getByLabelText('Motivo ou documento de referência'), 'Dano de teste')
-    await user.type(screen.getByLabelText('Área ou responsável pelo destino'), 'Descarte')
-    await user.click(screen.getByRole('button', { name: 'Confirmar movimentação' }))
-    await waitFor(() => expect(document.querySelector('.stock-number')).toHaveTextContent('1 unidade'))
-    await user.click(screen.getByRole('button', { name: 'Editar' }))
-    await user.clear(screen.getByLabelText('Avisar quando chegar a'))
-    await user.type(screen.getByLabelText('Avisar quando chegar a'), '1')
-    await user.click(screen.getByRole('button', { name: 'Salvar cadastro' }))
-    expect(await screen.findByText(/Repor estoque/)).toBeInTheDocument()
-    const stored = JSON.parse(localStorage.getItem('longbeach-os-demo-v1') ?? '{}')
-    expect(Object.values(stored.__materialOperations)).toHaveLength(2)
-    expect(stored.inventory[0].location).toBe('')
-    expect(Object.values(stored.__materialOperations).every(row => (row as { movement: { location: string } }).movement.location === '')).toBe(true)
-  })
-
   it('cadastra uma pessoa da equipe com forma e frequência de pagamento', async () => {
     vi.stubEnv('VITE_DEMO_MODE', 'true')
     window.history.replaceState({}, '', '/equipe')
@@ -163,21 +127,6 @@ describe('autenticação e shell', () => {
     await user.click(screen.getByRole('button', { name: 'Salvar cadastro' }))
     expect(await screen.findByText('Professor revisado')).toBeInTheDocument()
     expect(JSON.parse(localStorage.getItem('longbeach-os-demo-v1') ?? '{}').team).toHaveLength(1)
-  })
-
-  it('cria um projeto e mostra prazo e acompanhamento de custos', async () => {
-    vi.stubEnv('VITE_DEMO_MODE', 'true')
-    window.history.replaceState({}, '', '/projetos')
-    render(<App />)
-    const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: '+ Novo projeto' }))
-    await user.type(await screen.findByLabelText('Nome do projeto'), 'Reforma da quadra')
-    await user.clear(screen.getByLabelText('Custo previsto (R$)'))
-    await user.type(screen.getByLabelText('Custo previsto (R$)'), '2500')
-    await user.click(screen.getByRole('button', { name: 'Salvar projeto' }))
-    await user.click(await screen.findByRole('button', { name: /Reforma da quadra/ }))
-    await waitFor(() => expect(document.querySelector('.project-detail')).toBeInTheDocument())
-    expect(JSON.parse(localStorage.getItem('longbeach-os-demo-v1') ?? '{}').projects[0].estimatedCost).toBe(2500)
   })
 
   it('abre a experiência de visitante na raiz sem oferecer acesso interno', async () => {
@@ -230,33 +179,6 @@ describe('autenticação e shell', () => {
     expect(getCsrfToken()).toBe('csrf-login-de-teste')
   })
 
-  it('visitante cadastra cliente pelo Google e chega à área pessoal sem privilégios internos', async () => {
-    const client = { id: 'new-client', name: 'Cliente de teste', email: 'client@example.invalid', roles: ['Student'], permissions: [] }
-    const requests = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
-      const path = String(input)
-      if (path.endsWith('/auth/refresh')) return jsonResponse({}, 401)
-      if (path.endsWith('/auth/options')) return jsonResponse({ googleClientId: 'test-client', clientRegistrationEnabled: true })
-      if (path.endsWith('/auth/google/register')) { expect(JSON.parse(String(init?.body))).toEqual({ name: client.name, phone: '11988887777' }); return new Response(null, { status: 204 }) }
-      if (path.endsWith('/auth/google')) return jsonResponse({ accessToken: 'client-token', csrfToken: 'client-csrf', user: client })
-      if (path.endsWith('/me/customer')) return jsonResponse({ incomplete: false, phone: '11988887777' })
-      if (path.endsWith('/me/portal/profile')) return jsonResponse({ name: client.name, email: client.email, phone: '', reminders: false, links: [] })
-      return jsonResponse([])
-    })
-    window.history.replaceState({}, '', '/')
-    render(<App />)
-    const user = userEvent.setup()
-    await user.click(await screen.findByRole('link', { name: 'Criar conta' }))
-    expect(await screen.findByRole('heading', { name: 'Criar conta' })).toBeInTheDocument()
-    await user.type(screen.getByLabelText('Nome'), client.name)
-    await user.type(screen.getByLabelText('Telefone com DDD'), '11988887777')
-    expect(screen.queryByRole('button', { name: 'Entrar com Google' })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Continuar' }))
-    await user.click(await screen.findByRole('button', { name: 'Entrar com Google' }))
-    expect(await screen.findByRole('heading', { name: 'Minha área' })).toBeInTheDocument()
-    expect(window.location.pathname).toBe('/minha-area')
-    expect(screen.queryByRole('link', { name: 'Área de trabalho' })).not.toBeInTheDocument()
-    expect(requests.mock.calls.every(([input]) => String(input).startsWith('/api/v1/auth/') || String(input).startsWith('/api/v1/me/'))).toBe(true)
-  })
 
   it('restaura a sessão com CSRF e substitui o token após a rotação', async () => {
     document.cookie = 'lb_csrf=csrf-anterior; Path=/'

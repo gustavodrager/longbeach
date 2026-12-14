@@ -6,7 +6,7 @@ import { canManageStaff, hasPermission, hasStaffAction, hasStaffMenu, hasStaffSc
 import { apiFetch } from '../../lib/http'
 import { Logo } from '../../components/Logo'
 import { ModalPanel } from '../../components/managementUi'
-import { today, dayLabel, messageOf } from '../portal/api'
+import { today, dayLabel, messageOf } from './dates'
 import './teaching.css'
 import '../../pages/administration-clean.css'
 
@@ -34,11 +34,11 @@ export function TeacherLayout() {
   const { user, signOut } = useAuth(); const location = useLocation(); const main = useRef<HTMLElement>(null)
   const [accountOpen, setAccountOpen] = useState(false)
   useEffect(() => { setAccountOpen(false); main.current?.focus({preventScroll:true}) },[location.pathname])
-  if (!allowed(user)) return <main className="operation-page"><h1>Acesso restrito</h1><p>Esta área é destinada aos professores.</p><Link to="/minha-area">Minha área</Link></main>
+  if (!allowed(user)) return <main className="operation-page"><h1>Acesso restrito</h1><p>Esta área é destinada aos professores.</p><Link to="/conta">Minha conta</Link></main>
   return <div className="teaching-shell">
     <a className="skip-link" href="#teaching-content">Ir para o conteúdo</a>
     <header className="teaching-header"><Link to={hasStaffScope(user)?workHome(user):'/professor'} aria-label="Início das minhas aulas"><Logo compact /></Link><button type="button" aria-haspopup="dialog" aria-expanded={accountOpen} onClick={() => setAccountOpen(true)}>Conta</button></header>
-    {accountOpen && <ModalPanel title="Conta" className="teaching-account-menu" onClose={() => setAccountOpen(false)}><p className="teaching-account-name">{user?.name}</p><nav aria-label="Minha conta">{hasStaffScope(user)?<Link to="/professor/conta">Segurança</Link>:<Link to="/minha-area">Minha área</Link>}{isManagement(user) && <Link to="/">Gestão</Link>}{hasPermission(user,'bar:sales:operate') && <Link to="/atendimento/vender">Atendimento</Link>}</nav><button type="button" onClick={() => void signOut()}>Sair</button></ModalPanel>}
+    {accountOpen && <ModalPanel title="Conta" className="teaching-account-menu" onClose={() => setAccountOpen(false)}><p className="teaching-account-name">{user?.name}</p><nav aria-label="Minha conta">{hasStaffScope(user)?<Link to="/professor/conta">Segurança</Link>:<Link to="/conta">Minha conta</Link>}{isManagement(user) && <Link to="/">Gestão</Link>}{hasPermission(user,'bar:sales:operate') && <Link to="/atendimento/vender">Atendimento</Link>}</nav><button type="button" onClick={() => void signOut()}>Sair</button></ModalPanel>}
     <main id="teaching-content" tabIndex={-1} ref={main} className="teaching-main"><Outlet /></main>
     <nav className="teaching-nav" aria-label="Área do professor">{hasStaffMenu(user,'teaching.today')&&<NavLink end to="/professor">Hoje</NavLink>}{hasStaffMenu(user,'teaching.classes')&&<NavLink to="/professor/turmas">Turmas</NavLink>}{hasStaffMenu(user,'teaching.attendance')&&<NavLink to="/professor/presencas">Presenças</NavLink>}</nav>
   </div>
