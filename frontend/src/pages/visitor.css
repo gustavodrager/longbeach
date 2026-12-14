@@ -4,13 +4,11 @@
 .visitor-entry .brand-logo { width: 220px; max-width: 100%; }
 .visitor-entry h1 { margin: 0; font-size: 32px; line-height: 1.2; letter-spacing: -.035em; text-wrap: balance; }
 .visitor-actions { display: grid; gap: .75rem; width: 100%; }
-.visitor-primary,.visitor-secondary,.visitor-menu { display: flex; justify-content: center; align-items: center; min-height: 48px; padding: .75rem 1rem; border: 1px solid transparent; border-radius: 10px; color: var(--ink); font-size: 1rem; font-weight: 700; line-height: 1.35; text-decoration: none; }
+.visitor-primary,.visitor-secondary { display: flex; justify-content: center; align-items: center; min-height: 48px; padding: .75rem 1rem; border: 1px solid transparent; border-radius: 10px; color: var(--ink); font-size: 1rem; font-weight: 700; line-height: 1.35; text-decoration: none; }
 .visitor-primary { background: var(--gold); border-color: var(--gold); }
 .visitor-primary:hover { background: #eeb42f; border-color: #eeb42f; }
 .visitor-secondary { border-color: var(--line); }
 .visitor-secondary:hover { background: var(--sand); border-color: var(--ink); }
-.visitor-menu { text-decoration: underline; text-underline-offset: 4px; }
-.visitor-menu:hover { background: var(--sand); }
 .visitor-status { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.5; }
 .visitor-status .text-button { min-height: 48px; padding: .25rem .5rem; border: 0; color: var(--ink); font-size: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .visitor-help { width: 100%; color: var(--muted); font-size: .875rem; }

@@ -86,7 +86,6 @@ public sealed class GoogleClientRegistrationTests
             var sessionsBefore = await visitorDb.RefreshTokens.CountAsync();
             var options = await client.GetFromJsonAsync<JsonElement>("/api/v1/auth/options");
             Assert.True(options.GetProperty("clientRegistrationEnabled").GetBoolean());
-            Assert.Contains((await client.GetAsync("/api/v1/menu/published")).StatusCode, new[] { HttpStatusCode.OK, HttpStatusCode.NotFound });
             Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/v1/me/portal/profile")).StatusCode);
             using var providerCredential = new HttpRequestMessage(HttpMethod.Get, "/api/v1/customers")
             { Headers = { Authorization = new AuthenticationHeaderValue("Bearer", Credential(subject, email)) } };

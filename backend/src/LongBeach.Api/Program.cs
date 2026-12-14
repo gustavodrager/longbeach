@@ -216,7 +216,6 @@ app.MapOwnerOverviewEndpoints();
 app.MapBillingEndpoints();
 app.MapC6PixEndpoints();
 app.MapBarEndpoints();
-app.MapBarMenuEndpoints();
 app.MapBarShoppingListEndpoints();
 app.MapBarChecklistEndpoints();
 app.MapReceivedInvoiceEndpoints();

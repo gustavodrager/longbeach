@@ -6,7 +6,6 @@ import { AuthContext, type AuthContextValue } from '../auth/authContext'
 import type { AuthUser } from '../auth/types'
 import { BarProductsPage, BarCountsPage, BarLossesPage, BarPurchasesPage } from './BarPages'
 import { BarRecipesPage } from './RecipePage'
-import { MenuEditorPage } from '../menu/MenuEditorPage'
 
 const actor: AuthUser = { id: 'stock-reader-fixture', name: 'Consulta teste', email: 'reader@example.invalid', roles: ['Manager'], permissions: ['bar:catalog:write', 'bar:purchases:manage', 'bar:stock:read', 'bar:stock:manage', 'bar:stock:output', 'bar:supervise'], staffAccess: { typeId: 'gestor', name: 'Consulta estoque', role: 'Manager', menus: ['stock'], actions: [], homePath: '/bar/produtos' } }
 const product = { product: { id: 'water-test', code: 'T01', name: 'Água teste', shortName: 'Água', categoryId: null, saleUnit: 'un', salePrice: 5, minimumStock: 1, controlsStock: true, prepared: true, favorite: false, active: true, displayOrder: 1, version: 1 }, averageCost: 2, conversionFactor: 1, purchaseUnit: 'un' }
@@ -70,10 +69,3 @@ it('consulta perdas e receitas sem oferecer saída ou criação de versão', asy
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
 
-it('consulta o cardápio e a prévia sem editar, salvar ou publicar', async () => {
-  server(); mount(<MenuEditorPage />, '/bar/cardapio')
-  await screen.findByText('Versão de edição: 1 · Ainda sem publicação')
-  expect(screen.getByRole('button', { name: 'Conferir prévia' })).toBeEnabled()
-  expect(screen.queryByRole('button', { name: /Salvar rascunho|Publicar versão|Adicionar página/ })).not.toBeInTheDocument()
-  expect(screen.queryByRole('textbox', { name: 'Título' })).not.toBeInTheDocument()
-})
