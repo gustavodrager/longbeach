@@ -137,7 +137,7 @@ it('abre o fluxo do Bar do gestor sem sidebar e conserva gestão e conta em Mais
  const router=mount(owner,'/bar/compras')
  expect(document.querySelector('.app-shell-attendance > .side-nav')).not.toBeInTheDocument()
  const header=document.querySelector('.bar-workspace-header')!
- expect(Array.from(header.querySelectorAll('nav a')).map(link=>link.textContent)).toEqual(['Vender','Comandas2','Receber','Caixa','Lista de compras'])
+ expect(Array.from(header.querySelectorAll('nav a')).map(link=>link.textContent)).toEqual(['Vender','Comandas2','Receber','Caixa','Checklist','Lista de compras'])
  expect(header.querySelector('button')).toHaveClass('is-active')
  await userEvent.click(screen.getByRole('button',{name:'Mais'}))
  const dialog=within(screen.getByRole('dialog'))
@@ -173,7 +173,7 @@ it('leva o atendente do Bar à lista de compras e à conta por Mais', async () =
  const mobile=within(screen.getByRole('navigation',{name:'Atendimento para celular'}))
  await userEvent.click(mobile.getByRole('button',{name:'Mais'}))
  const dialog=within(screen.getByRole('dialog',{name:'Mais opções do Bar'}))
- expect(within(dialog.getByRole('navigation',{name:'Gestão do Bar'})).getAllByRole('link').map(link=>link.textContent)).toEqual(['Lista de compras'])
+ expect(within(dialog.getByRole('navigation',{name:'Gestão do Bar'})).getAllByRole('link').map(link=>link.textContent)).toEqual(['Checklist','Lista de compras'])
  expect(dialog.getByRole('link',{name:'Segurança'})).toBeInTheDocument()
  expect(dialog.getByRole('button',{name:'Sair'})).toBeInTheDocument()
  router.dispose()

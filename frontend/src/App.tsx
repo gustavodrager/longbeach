@@ -31,6 +31,7 @@ const BarSalesPage = lazy(() => import('./features/bar/BarPages').then(module =>
 const BarLossesPage = lazy(() => import('./features/bar/BarPages').then(module => ({ default: module.BarLossesPage })))
 const ReceivedInvoicesPage = lazy(() => import('./features/fiscal/ReceivedInvoicesPage').then(module => ({ default: module.ReceivedInvoicesPage })))
 const BarPurchasesPage = lazy(() => import('./features/bar/BarPages').then(module => ({ default: module.BarPurchasesPage })))
+const ChecklistPage = lazy(() => import('./features/bar/ChecklistPage').then(module => ({ default: module.ChecklistPage })))
 const ShoppingListPage = lazy(() => import('./features/bar/ShoppingListPage').then(module => ({ default: module.ShoppingListPage })))
 const BarRecipesPage = lazy(() => import('./features/bar/RecipePage').then(module => ({ default: module.BarRecipesPage })))
 import { AccountPage } from './pages/AccountPage'
@@ -203,6 +204,7 @@ function OperationalRoutes() {
         <Route path="vendas" element={bar('bar:sales:read', <BarSalesPage />)} />
         <Route path="perdas" element={bar('bar:stock:output', <BarLossesPage />)} />
         <Route path="notas-recebidas" element={<Navigate to="/notas-recebidas" replace />} />
+        <Route path="checklist" element={bar('bar:sales:read', <ChecklistPage />)} />
         <Route path="lista-de-compras" element={bar('bar:sales:read', <ShoppingListPage />)} />
         <Route path="compras" element={bar('bar:purchases:manage', <BarPurchasesPage />)} />
         <Route path="indicadores" element={bar('bar:finance:read', <BarOverviewPage />)} />

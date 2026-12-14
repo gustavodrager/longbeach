@@ -24,6 +24,7 @@ import { TabItemHistory } from './TabItemHistory'
 
 import { BarFrame, LoadState, useCart, useConfirmationGate, useBarConnection, readCart } from './Core'
 import { barLocation } from './serviceLocation'
+import { ChecklistCard } from '../bar/ChecklistCard'
 import './sell-entry.css'
 import './service-clean.css'
 export { BarFrame, LoadState, useCart } from './Core'
@@ -85,7 +86,7 @@ function SellOrder({ tabId }: { tabId: string | null }) {
     if (result.ok) { setPendingOrder(''); setCustomerDraft(''); intent(`open:${fingerprint}`, true); intent(`add:${fingerprint}:${deliver}`, true); setCart([]); navigate(deliver && !tabId && hasStaffMenu(user,'bar.receive') && hasStaffAction(user,'bar.receive') ? `/atendimento/receber/${result.value.id}` : hasStaffMenu(user,'bar.tabs') ? `/atendimento/comandas/${result.value.id}` : workHome(user)); command.setMessage('Pedido registrado.') }
     else if (result.error instanceof ApiError && [400, 422].includes(result.error.status)) setPendingOrder('')
   }
-  return <BarFrame className="lb-sell"><Header title={targetKnown ? `Vender · ${tabTitle(target.data!)}` : !tabId && identifiedName ? `Vender - ${identifiedName}` : 'Vender'} back={tabId ? `/atendimento/comandas/${encodeURIComponent(tabId)}` : undefined} />
+  return <BarFrame className="lb-sell"><Header title={targetKnown ? `Vender · ${tabTitle(target.data!)}` : !tabId && identifiedName ? `Vender - ${identifiedName}` : 'Vender'} back={tabId ? `/atendimento/comandas/${encodeURIComponent(tabId)}` : undefined} />{!tabId && <ChecklistCard />}
     <LoadState query={locations} />{storageError && <p role="alert" className="ux-notice warning">Não foi possível guardar o rascunho neste dispositivo. Mantenha esta tela aberta e libere o armazenamento antes de registrar.</p>}<LoadState query={catalog} />{tabId && <LoadState query={target} />}<Feedback {...command} />{!connection.online && <p className="ux-notice warning" role="status">Sem conexão. Você pode preparar o rascunho; o registro aguarda reconexão.</p>}{pendingOrder && <p className="ux-notice warning" role="status">Este pedido precisa ser confirmado. Repita o mesmo registro antes de alterar os produtos.</p>}
     {(!tabId || targetKnown) && <SaleDestination tab={tabId ? target.data : undefined} locked={command.busy || Boolean(pendingOrder) || !connection.online || storageError} hasDraft={cart.length > 0} />}
     {!tabId && <CustomerPicker compact scope="bar" contextKey="bar-sale:immediate" label="Cliente da venda" value={identifiedCustomer} onChange={selectCustomer} disabled={command.busy || Boolean(pendingOrder) || !canOperate} />}
