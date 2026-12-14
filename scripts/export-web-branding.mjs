@@ -1,21 +1,24 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
-// Keep the original Canva pixels intact. SVG only sets the presentation viewport;
-// these wrappers are not vector artwork and must not be advertised as such.
+// The logo files are byte copies of the official brand kit (marketing/marca, option E3b).
+// This script only places the official symbol on the cream app-icon tile; it never redraws it.
 const publicDir = path.resolve(import.meta.dirname, '../frontend/public')
-const original = await fs.readFile(path.join(publicDir, 'brand/long-beach-canva.png'))
-const image = `<image width="860" height="376" href="data:image/png;base64,${original.toString('base64')}"/>`
-const title = '<title>Long Beach Arena</title>'
-const svg = (viewBox, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" role="img">${title}${body}</svg>\n`
-const symbolViewBox = '285 38 310 145'
-// Match the source's opaque background only inside the icon; do not redefine UI colors.
-const background = '#f0e8da'
+const symbol = await fs.readFile(path.join(publicDir, 'prototype-assets/logo-symbol.svg'), 'utf8')
+const small = await fs.readFile(path.join(publicDir, 'prototype-assets/logo-symbol-small.svg'), 'utf8')
+const parts = source => [source.match(/viewBox="([^"]+)"/)[1], source.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')]
+const cream = '#F5EBDF'
+const icon = (size, radius, source = symbol) => {
+  const [viewBox, body] = parts(source)
+  const offset = (512 - size) / 2
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img"><title>Long Beach Arena</title><rect width="512" height="512"${radius ? ` rx="${radius}"` : ''} fill="${cream}"/><svg x="${offset}" y="${offset}" width="${size}" height="${size}" viewBox="${viewBox}">${body}</svg></svg>\n`
+}
 const files = {
-  'prototype-assets/logo-horizontal.svg': svg('0 0 860 376', image),
-  'prototype-assets/logo-symbol.svg': svg(symbolViewBox, image),
-  'icons/icon.svg': svg('0 0 512 512', `<rect width="512" height="512" rx="112" fill="${background}"/><svg x="80" y="174" width="352" height="165" viewBox="${symbolViewBox}">${image}</svg>`),
-  'icons/icon-maskable.svg': svg('0 0 512 512', `<rect width="512" height="512" fill="${background}"/><svg x="112" y="189" width="288" height="135" viewBox="${symbolViewBox}">${image}</svg>`),
+  // On a tile so the dark ball stays visible on a dark browser tab.
+  'icons/favicon.svg': icon(448, 112, small),
+  'icons/icon.svg': icon(400, 112),
+  // Smaller, so the whole ball stays inside the maskable safe circle.
+  'icons/icon-maskable.svg': icon(360, 0),
 }
 await Promise.all(Object.entries(files).map(([name, content]) => fs.writeFile(path.join(publicDir, name), content)))
-console.log(`Generated ${Object.keys(files).length} presentation assets from the unchanged Canva PNG.`)
+console.log(`Generated ${Object.keys(files).length} app icons from the official symbol.`)
