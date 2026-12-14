@@ -1,0 +1,26 @@
+{
+  "published_date_sao_paulo": "2026-12-14",
+  "status": "published-and-verified",
+  "source_commit": "723825501ece04b1e30f920b483f5316e989ae12",
+  "pr": [
+    161
+  ],
+  "authorization": "Owner wrote 'Pública'",
+  "workflow_run": 49205322802,
+  "scope": "Site only. Month financial summary first on the overview; the duplicated month block was removed",
+  "firebase": {
+    "file_map_sha256": "368ebbcf3af2dd9a87c2e25d1de09cbee11a881b2543cad796ec48c98acdad0b",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1797219463512000",
+    "run": 49205322802,
+    "source": "723825501ece04b1e30f920b483f5316e989ae12",
+    "version": "sites/parsero-prod-20261022/versions/9359a804369c0200"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/7cac95b95f00d430",
+  "verification": {
+    "public_files_verified": 127,
+    "api_readiness": 200,
+    "authenticated_ui_verified": true,
+    "authenticated_ui_scope": "Read-only check with the owner's session: November and December figures on the card match the other blocks",
+    "business_writes": 0
+  }
+}
