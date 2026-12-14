@@ -1,0 +1,23 @@
+{
+  "published_date_sao_paulo": "2026-12-14",
+  "status": "published-and-verified",
+  "source_commit": "65a98878793e9861ff97ab466321b0b1e5a6d736",
+  "pr": [
+    174
+  ],
+  "authorization": "Owner wrote 'Publica'",
+  "workflow_run": 49327873584,
+  "scope": "API only, no migration. Retired areas removed from the access types; the site was not republished",
+  "api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:c592f0010e05243dd2eacf6a4999bd376f0b78b175c4f6a3ee6798810a2ce28a",
+  "api_previous_digest": "sha256:5df61e443380079f6e234537f9f78569fa6c173d295f14f15fc75a72c3798efd",
+  "rollback": "phase.py rollback in the evidence folder",
+  "verification": {
+    "api_readiness": 200,
+    "api_error_log_lines": 0,
+    "anonymous_access_types": 401,
+    "authenticated_ui_verified": true,
+    "authenticated_ui_scope": "Read-only check of the access types panel for Atendente and Gestor: no retired menu listed; nothing saved",
+    "business_writes": 0
+  },
+  "evidence_relative_to_checkout": "../evidencias/publicacao-tipos-de-acesso-2026-12-14"
+}
