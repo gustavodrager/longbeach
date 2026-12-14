@@ -33,6 +33,26 @@ public sealed class FinancialHistoryPostgresTests
         Assert.Equal(beforeEntries,await db.OperationalRecords.CountAsync(x=>x.Kind=="financeEntries"));
         await db.OperationalRecords.Where(x=>x.Kind==MonthlyControlRules.Kind && x.Name==month).ExecuteDeleteAsync();
     }
+    [PostgresFact] public async Task Monthly_control_delete_requires_the_current_version_and_keeps_the_content_in_the_audit()
+    {
+        await using var db = Database(); await db.Database.MigrateAsync();
+        const string month = "2089-08";
+        await db.OperationalRecords.Where(x => x.Kind == MonthlyControlRules.Kind && x.Name == month).ExecuteDeleteAsync();
+        var service = new FinancialHistoryService(db, new NullAuditContext(), new DashboardClock(), new ConfigurationBuilder().Build());
+        var income = new MonthlyControlLine(Guid.NewGuid().ToString(), "Receita apagada", "Receita", "Operação", "Arena", 10000, "Informado", "Conferência de teste", month);
+        var expense = income with { Id=Guid.NewGuid().ToString(), Label="Despesa apagada", Direction="Despesa", AmountCents=15000 };
+        await service.SaveMonthlyControl(month, new MonthlyControlInput(0, [income,expense], "Para excluir"), default);
+        var id = (await db.OperationalRecords.SingleAsync(x => x.Kind == MonthlyControlRules.Kind && x.Name == month)).Id.ToString();
+
+        await Assert.ThrowsAsync<MonthlyControlConflictException>(() => service.DeleteMonthlyControl(month, 2, default));
+        Assert.NotNull((await service.MonthlyControl(month, default)).Control);
+        Assert.True(await service.DeleteMonthlyControl(month, 1, default));
+        Assert.False(await service.DeleteMonthlyControl(month, 1, default));
+        Assert.Null((await service.MonthlyControl(month, default)).Control);
+        var audit = await db.AuditLogs.AsNoTracking().SingleAsync(x => x.Action == "MonthlyFinancialControlDeleted" && x.ResourceId == id);
+        Assert.Contains("Receita apagada", audit.MetadataJson);
+        Assert.Contains("Despesa apagada", audit.MetadataJson);
+    }
     [PostgresFact] public async Task Dashboard_balances_read_all_monthly_rows_and_latest_bank_date_independently()
     {
         await using var db = Database(); await db.Database.MigrateAsync();

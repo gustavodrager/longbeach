@@ -56,4 +56,24 @@ public sealed partial class FinancialHistoryService
         await tx.CommitAsync(ct);
         return saved;
     }
+
+    /// <summary>Removes one month. The audit entry keeps the whole document, so the month can be rebuilt.</summary>
+    public async Task<bool> DeleteMonthlyControl(string month, int version, CancellationToken ct)
+    {
+        MonthlyControlRules.Month(month);
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
+        await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(724031904)", ct);
+        var record = await db.OperationalRecords.SingleOrDefaultAsync(x => x.Kind == MonthlyControlRules.Kind && x.Name == month, ct);
+        if (record is null) return false;
+        var existing = JsonSerializer.Deserialize<MonthlyControlDocument>(record.Payload, MonthlyJson)!;
+        if (version != existing.Version)
+            throw new MonthlyControlConflictException("Este controle mudou. Atualize a página e confira os valores antes de excluir.");
+        db.OperationalRecords.Remove(record);
+        db.AuditLogs.Add(AuditLog.Create(audit.UserId, "MonthlyFinancialControlDeleted", "OperationalRecord", record.Id.ToString(),
+            JsonSerializer.Serialize(new { Month = month, Previous = existing }),
+            audit.IpAddress, audit.UserAgent, audit.CorrelationId, time.GetUtcNow()));
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return true;
+    }
 }
