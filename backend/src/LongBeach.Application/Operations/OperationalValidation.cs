@@ -39,6 +39,9 @@ public static class OperationalValidation
 
     public static bool ClassStartedOn(JsonElement body, DateOnly date) => string.IsNullOrEmpty(Text(body, "startDate")) || Date(body, "startDate", out var start) && start <= date;
 
+    /// <summary>A class may have a second teacher; reservations only ever carry one.</summary>
+    public static bool Teaches(JsonElement body, Guid teacher) => teacher != Guid.Empty && (Id(body, "teacherId") == teacher || Id(body, "secondTeacherId") == teacher);
+
     public static string? Validate(string kind, Guid id, JsonElement body, IReadOnlyDictionary<string, JsonElement[]> records, DateOnly today)
     {
         if (!Permissions.ContainsKey(kind)) return "Área não encontrada.";
@@ -118,7 +121,7 @@ public static class OperationalValidation
                     if (others.Any(row => Id(row, "courtId") == Id(body, "courtId") && Text(row, "date") == Text(body, "date") && Text(row, "status") != "Cancelada" && Overlaps(row, body)) || Rows("classes").Any(row => Id(row, "courtId") == Id(body, "courtId") && ClassDeletionRules.IsScheduledOn(row, date) && Number(row, "weekDay") == (int)date.DayOfWeek && Overlaps(row, body))) return "Este horário já está ocupado por uma reserva ou aula nesta quadra.";
                     if (activity == "SingleLesson" &&
                         (others.Any(row => Id(row, "teacherId") == Id(body, "teacherId") && Text(row, "date") == Text(body, "date") && Text(row, "status") != "Cancelada" && Overlaps(row, body)) ||
-                         Rows("classes").Any(row => Id(row, "teacherId") == Id(body, "teacherId") && ClassDeletionRules.IsScheduledOn(row, date) && Number(row, "weekDay") == (int)date.DayOfWeek && Overlaps(row, body))))
+                         Rows("classes").Any(row => Teaches(row, Id(body, "teacherId")) && ClassDeletionRules.IsScheduledOn(row, date) && Number(row, "weekDay") == (int)date.DayOfWeek && Overlaps(row, body))))
                         return "O professor já tem uma atividade neste horário.";
                 }
                 else
@@ -127,6 +130,17 @@ public static class OperationalValidation
                     var weekday = Number(body, "weekDay");
                     if (weekday < 0 || weekday > 6 || decimal.Truncate(weekday) != weekday || !Status(body, "Ativa", "Pausada", "Encerrada")) return "Confira o dia da semana e o estado da turma.";
                     if (!Exists("team", "teacherId")) return "Escolha um professor cadastrado na equipe.";
+                    if (Text(body, "secondTeacherId") != "" && (!Exists("team", "secondTeacherId") || Id(body, "secondTeacherId") == Id(body, "teacherId")))
+                        return "O segundo professor deve ser outra pessoa cadastrada na equipe.";
+                    // Classes have no limit unless one is set (for instance personal training). The legacy
+                    // "capacity" field stays informative and is deliberately not enforced.
+                    if (body.TryGetProperty("studentLimit", out var studentLimit) && studentLimit.ValueKind != JsonValueKind.Null)
+                    {
+                        var limit = Number(body, "studentLimit");
+                        if (limit < 1 || limit > 50 || decimal.Truncate(limit) != limit) return "Informe um limite de 1 a 50 alunos.";
+                        if (Rows("enrollments").Count(row => Id(row, "classId") == id && Text(row, "status") == "Ativa") > limit)
+                            return "O limite não pode ficar abaixo do número de alunos já matriculados.";
+                    }
                     if (!body.TryGetProperty("studentIds", out var studentIds) || studentIds.ValueKind != JsonValueKind.Array) return "Confira os alunos da turma.";
                     if (studentIds.GetArrayLength() > 0) return "Registre os alunos pelo cadastro de matrículas, para preservar vagas e histórico.";
                     var students = studentIds.EnumerateArray().Select(value => value.ValueKind == JsonValueKind.String && Guid.TryParse(value.GetString(), out var parsed) ? parsed : Guid.Empty).ToArray();
@@ -134,7 +148,7 @@ public static class OperationalValidation
                     if (Text(body, "status") != "Ativa") break;
                     if (Text(court, "status") != "Disponível") return "Esta quadra está em manutenção.";
                     if (others.Any(row => Id(row, "courtId") == Id(body, "courtId") && Number(row, "weekDay") == weekday && Text(row, "status") == "Ativa" && Overlaps(row, body)) || Rows("reservations").Any(row => Id(row, "courtId") == Id(body, "courtId") && Text(row, "status") != "Cancelada" && Date(row, "date", out var day) && day >= today && ClassStartedOn(body, day) && (int)day.DayOfWeek == weekday && Overlaps(row, body))) return "A aula conflita com uma reserva ou turma nesta quadra.";
-                    if (Rows("reservations").Any(row => Text(row, "activityKind") == "SingleLesson" && Id(row, "teacherId") == Id(body, "teacherId") &&
+                    if (Rows("reservations").Any(row => Text(row, "activityKind") == "SingleLesson" && Teaches(body, Id(row, "teacherId")) &&
                         Text(row, "status") != "Cancelada" && Date(row, "date", out var lessonDay) && lessonDay >= today && ClassStartedOn(body, lessonDay) && (int)lessonDay.DayOfWeek == weekday && Overlaps(row, body)))
                         return "O professor já tem uma aula avulsa neste horário.";
                 }
@@ -150,6 +164,11 @@ public static class OperationalValidation
                 var selectedClass = Rows("classes").Single(row => Id(row) == Id(body, "classId"));
                 if (Date(body, "startDate", out var enrolledOn) && !ClassStartedOn(selectedClass, enrolledOn)) return "A matrícula não pode começar antes da turma.";
                 if (others.Any(row => Id(row, "studentId") == Id(body, "studentId") && Id(row, "classId") == Id(body, "classId") && Text(row, "status") == "Ativa")) return "Este aluno já possui matrícula ativa nesta turma.";
+                // The limit only stops a new place being taken; editing someone already in the class always saves.
+                var alreadyIn = Rows("enrollments").Any(row => Id(row) == id && Text(row, "status") == "Ativa" && Id(row, "classId") == Id(body, "classId"));
+                var places = Number(selectedClass, "studentLimit");
+                if (!alreadyIn && places > 0 && others.Count(row => Id(row, "classId") == Id(body, "classId") && Text(row, "status") == "Ativa") >= places)
+                    return $"Esta turma já está completa, com o limite de {places:0} alunos.";
                 break;
             case "presences":
                 if (!Exists("students", "studentId") || !Exists("classes", "classId") || !Date(body, "date", out var attendedDate) || !Status(body, "Presente", "Ausente")) return "Confira o aluno, a turma, a data e a presença.";

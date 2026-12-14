@@ -1,3 +1,4 @@
+import { classTeacherNames } from '../features/arena/classTeachers'
 import { useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { Disclosure, useContextSearchParams } from '../components/managementUi'
@@ -57,7 +58,7 @@ export function WeeklyAgenda({ context = 'general', header }: AgendaPresentation
     const lesson = block.source === 'Aula' && data.canRead('classes') ? data.classes.find(row => row.id === block.sourceId) : undefined
     const reservation = block.source !== 'Aula' ? data.reservations.find(row => row.id === block.sourceId) : undefined
     const group = reservation?.rentalGroupId && data.canRead('rentalGroups') ? data.rentalGroups.find(row => row.id === reservation.rentalGroupId) : undefined
-    const teacher = (data.canLookup?.('team') ?? data.canRead('team')) ? data.team.find(row => row.id === (lesson?.teacherId ?? reservation?.teacherId))?.name : undefined
+    const teacher = (data.canLookup?.('team') ?? data.canRead('team')) ? lesson ? classTeacherNames(lesson, data.team) || undefined : data.team.find(row => row.id === reservation?.teacherId)?.name : undefined
     const kind = ['Aula','Aula experimental','Aula avulsa'].includes(block.source) ? 'aula' : block.source === 'Bloqueio' ? 'bloqueio' : reservation?.rentalGroupId ? 'mensalista' : 'locacao'
     return { key: `${day}-${courtId}-${index}`, date: day, courtId, startTime: block.startTime, endTime: block.endTime, isClass: block.source === 'Aula', lesson, reservation, kind,
       title: lesson?.name ?? group?.name ?? reservation?.name ?? labels[kind], subtitle: teacher ?? reservation?.customerName }

@@ -13,7 +13,10 @@ export function ClassStudents({ lesson }: { lesson: ArenaClass }) {
   const [editing, setEditing] = useState<Enrollment | null>(null)
   const attempt = useRef(crypto.randomUUID())
   const rows = data.enrollments.filter(row => row.classId === lesson.id)
-  const canAdd = !lesson.deletedAt && data.canWrite('enrollments') && data.canRead('students')
+  // Only classes with a limit set (for instance personal training) can be full.
+  const enrolled = rows.filter(row => row.status === 'Ativa').length
+  const full = Boolean(lesson.studentLimit && enrolled >= lesson.studentLimit)
+  const canAdd = !lesson.deletedAt && !full && data.canWrite('enrollments') && data.canRead('students')
   const canEditMonthlyAmount = (row: Enrollment) => !lesson.deletedAt && row.status === 'Ativa' && row.costsVisible !== false
     && !row.closedByClassDeletion && !row.cancelledBeforeStart
     && data.canWrite('enrollments') && data.canRead('financeEntries') && data.canWrite('financeEntries')
@@ -45,6 +48,7 @@ export function ClassStudents({ lesson }: { lesson: ArenaClass }) {
         <SaveRow label="Salvar mensalidade" busy={save.busy} onCancel={() => setEditing(null)} />
       </form>
     </EditorPanel>}
+    {full && !lesson.deletedAt && <p className="arena-hint">Turma completa: {enrolled} de {lesson.studentLimit} alunos.</p>}
     {canAdd && !adding && <button className="primary-link" onClick={() => { attempt.current = crypto.randomUUID(); setAdding(true) }}>Incluir aluno</button>}
     {adding && canAdd && <div role="group" aria-label="Incluir aluno na turma">
       {!studentId ? <>

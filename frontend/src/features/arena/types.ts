@@ -17,7 +17,7 @@ export type RecurringReservationInput = {
 export type RecurringReservationResponse = { groupId: string; groupTitle: string; reservations: Reservation[] }
 export type ArenaClass = {
   id: string; version?: number; costsVisible?: boolean; name: string; sport: string; courtId: string; weekDay: number; startTime: string; endTime: string
-  startDate?: string; teacherId: string; capacity: number; studentIds: string[]; status: 'Ativa' | 'Pausada' | 'Encerrada'; notes: string
+  startDate?: string; teacherId: string; secondTeacherId?: string; studentLimit?: number | null; capacity: number; studentIds: string[]; status: 'Ativa' | 'Pausada' | 'Encerrada'; notes: string
   deletedAt?: string; deletedBy?: string; deletedEffectiveDate?: string; deletedPreviousStatus?: 'Ativa' | 'Pausada' | 'Encerrada'
 }
 export type Enrollment = { id: string; version?: number; costsVisible?: boolean; name: string; studentId: string; classId: string; startDate: string; endDate?: string; status: 'Ativa' | 'Encerrada'; monthlyAmount: number | null; closedByClassDeletion?: boolean; cancelledBeforeStart?: boolean }

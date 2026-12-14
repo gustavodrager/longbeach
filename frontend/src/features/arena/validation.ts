@@ -67,6 +67,7 @@ export function validateArenaRecord(kind: OperationalKind, input: { id: string }
     if (kind === 'classes') {
       const arenaClass = record as ArenaClass
       if (!data.team.some(row => row.id === arenaClass.teacherId)) return 'Escolha um professor cadastrado na equipe.'
+      if (arenaClass.secondTeacherId && (arenaClass.secondTeacherId === arenaClass.teacherId || !data.team.some(row => row.id === arenaClass.secondTeacherId))) return 'O segundo professor deve ser outra pessoa cadastrada na equipe.'
       if (arenaClass.studentIds.length) return 'Registre os alunos pelo cadastro de matrículas, para preservar vagas e histórico.'
     }
   }
