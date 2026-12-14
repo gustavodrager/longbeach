@@ -37,10 +37,6 @@ import { DemoDataProvider } from './features/operations/DemoDataProvider'
 const StudentDetailsPage = lazy(() => import('./pages/OperationsPages').then(module => ({ default: module.StudentDetailsPage })))
 const TeamPage = lazy(() => import('./pages/OperationsPages').then(module => ({ default: module.TeamPage })))
 const TeamDetailsPage = lazy(() => import('./pages/OperationsPages').then(module => ({ default: module.TeamDetailsPage })))
-const InventoryPage = lazy(() => import('./pages/OperationsPages').then(module => ({ default: module.InventoryPage })))
-const InventoryDetailsPage = lazy(() => import('./pages/OperationsPages').then(module => ({ default: module.InventoryDetailsPage })))
-const ProjectsPage = lazy(() => import('./pages/OperationsPages').then(module => ({ default: module.ProjectsPage })))
-const ProjectDetailsPage = lazy(() => import('./pages/OperationsPages').then(module => ({ default: module.ProjectDetailsPage })))
 const ImportPage = lazy(() => import('./pages/ImportPage').then(module => ({ default: module.ImportPage })))
 import { useAuth } from './features/auth/authContext'
 import { operationalPermissions, type OperationalKind } from './features/operations/DemoDataProvider'
@@ -56,8 +52,6 @@ const SchoolPage = lazy(() => import('./pages/ArenaPages').then(module => ({ def
 const ClassDetailsPage = lazy(() => import('./pages/ArenaPages').then(module => ({ default: module.ClassDetailsPage })))
 const FinancePage = lazy(() => import('./pages/ArenaPages').then(module => ({ default: module.FinancePage })))
 const FinanceDetailsPage = lazy(() => import('./pages/ArenaPages').then(module => ({ default: module.FinanceDetailsPage })))
-const MaintenancePage = lazy(() => import('./pages/ArenaPages').then(module => ({ default: module.MaintenancePage })))
-const MaintenanceDetailsPage = lazy(() => import('./pages/ArenaPages').then(module => ({ default: module.MaintenanceDetailsPage })))
 const SellPage = lazy(() => import('./features/attendance/AttendancePages').then(module => ({ default: module.SellPage })))
 const TabsPage = lazy(() => import('./features/attendance/AttendancePages').then(module => ({ default: module.TabsPage })))
 const TabDetailsPage = lazy(() => import('./features/attendance/AttendancePages').then(module => ({ default: module.TabDetailsPage })))
@@ -152,12 +146,6 @@ function OperationalRoutes() {
     <Route path="alunos/:studentId" element={arena('students', <StudentDetailsPage />)} />
     <Route path="equipe" element={arena('team', <TeamPage />)} />
     <Route path="equipe/:memberId" element={arena('team', <TeamDetailsPage />)} />
-    <Route path="estoque" element={<LegacyDestination to="/administracao/materiais" />} />
-    <Route path="estoque/:itemId" element={<LegacyDestination to="/administracao/materiais" parameter="itemId" />} />
-    <Route path="administracao/materiais" element={arena('inventory', <InventoryPage />)} />
-    <Route path="administracao/materiais/:itemId" element={arena('inventory', <InventoryDetailsPage />)} />
-    <Route path="projetos" element={arena('projects', <ProjectsPage />)} />
-    <Route path="projetos/:projectId" element={arena('projects', <ProjectDetailsPage />)} />
     <Route path="mensalistas" element={arena('rentalGroups', <RentalGroupsPage />)} />
     <Route path="mensalistas/agenda" element={arena('rentalGroups', <RentalAgendaPage />)} />
     <Route path="mensalistas/:groupId" element={arena('rentalGroups', <RentalGroupPage />)} />
@@ -174,8 +162,6 @@ function OperationalRoutes() {
     <Route path="escola/presencas" element={<SchoolLegacyRedirect />} />
     <Route path="financeiro" element={arena('financeEntries', <FinancePage />)} />
     <Route path="financeiro/:entryId" element={arena('financeEntries', <FinanceDetailsPage />)} />
-    <Route path="manutencao" element={arena('maintenance', <MaintenancePage />)} />
-    <Route path="manutencao/:maintenanceId" element={arena('maintenance', <MaintenanceDetailsPage />)} />
     {!demoMode && <>
       <Route path="atendimento/vender" element={bar('bar:sales:operate', <SellPage />)} />
       <Route path="atendimento/comandas" element={bar('bar:sales:read', <TabsPage />)} />

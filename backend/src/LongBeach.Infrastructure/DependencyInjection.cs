@@ -87,7 +87,6 @@ public static class DependencyInjection
         services.AddScoped<LongBeach.Infrastructure.Customers.CustomerService>();
         services.AddScoped<LongBeach.Application.Customers.ICustomers>(provider => provider.GetRequiredService<LongBeach.Infrastructure.Customers.CustomerService>());
         services.AddScoped<LongBeach.Application.Customers.ICustomerRegistry>(provider => provider.GetRequiredService<LongBeach.Infrastructure.Customers.CustomerService>());
-        services.AddScoped<LongBeach.Application.Inventory.IMaterialStock, LongBeach.Infrastructure.Inventory.MaterialStockService>();
         services.AddScoped<LongBeach.Application.Operations.IRentalGroups, LongBeach.Infrastructure.Operations.RentalGroupsService>();
         services.AddScoped<LongBeach.Application.Operations.IRentalGroupImport, LongBeach.Infrastructure.Operations.RentalGroupImportService>();
         services.AddScoped<LongBeach.Application.Operations.IGradeImport, LongBeach.Infrastructure.Operations.GradeImportService>();

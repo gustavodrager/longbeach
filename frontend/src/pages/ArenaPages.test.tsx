@@ -5,9 +5,9 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthContext, type AuthContextValue } from '../features/auth/authContext'
 import { DemoDataProvider } from '../features/operations/DemoDataProvider'
 import type { AuthUser } from '../features/auth/types'
-import { ClassDetailsPage, CourtsPage, AgendaPage, FinanceDetailsPage, FinancePage, MaintenanceDetailsPage, ReservationDetailsPage, SchoolPage, EnrollmentsPage, PresencesPage } from './ArenaPages'
+import { ClassDetailsPage, CourtsPage, AgendaPage, FinanceDetailsPage, FinancePage, ReservationDetailsPage, SchoolPage, EnrollmentsPage, PresencesPage } from './ArenaPages'
 import { DashboardPage } from './DashboardPage'
-import { ProjectDetailsPage, TeamDetailsPage, StudentDetailsPage } from './OperationsPages'
+import { TeamDetailsPage, StudentDetailsPage } from './OperationsPages'
 import { today } from './arenaUi'
 
 const owner: AuthUser={id:'11111111-1111-1111-1111-111111111111',name:'Admin teste',email:'teste@example.com',roles:['Manager'],permissions:[]}
@@ -16,7 +16,7 @@ function RouteState(){const location=useLocation();return <output data-testid="r
 function start(path:string,demoMode=true,user:AuthUser=owner,staleTime=0){
   const auth:AuthContextValue={user,isBootstrapping:false,signIn:async()=>{},signInWithGoogle:async()=>{},signOut:async()=>{},changePassword:async()=>{}, completeFirstAccessWithGoogle: async () => {}}
   const query=new QueryClient({defaultOptions:{queries:{retry:false,staleTime}}})
-  return render(<QueryClientProvider client={query}><AuthContext.Provider value={auth}><DemoDataProvider enabled demoMode={demoMode}><MemoryRouter initialEntries={[path]}><RouteState /><Routes><Route path="/" element={<DashboardPage />} /><Route path="/quadras" element={<CourtsPage />} /><Route path="/agenda" element={<AgendaPage />} /><Route path="/agenda/:reservationId" element={<ReservationDetailsPage />} /><Route path="/escola" element={<SchoolPage />} /><Route path="/escola/matriculas" element={<EnrollmentsPage />} /><Route path="/escola/presencas" element={<PresencesPage />} /><Route path="/escola/:classId" element={<ClassDetailsPage />} /><Route path="/escola/turmas/:classId" element={<ClassDetailsPage />} /><Route path="/financeiro" element={<FinancePage />} /><Route path="/financeiro/:entryId" element={<FinanceDetailsPage />} /><Route path="/alunos/:studentId" element={<StudentDetailsPage />} /><Route path="/equipe/:memberId" element={<TeamDetailsPage />} /><Route path="/projetos/:projectId" element={<ProjectDetailsPage />} /><Route path="/manutencao/:maintenanceId" element={<MaintenanceDetailsPage />} /></Routes></MemoryRouter></DemoDataProvider></AuthContext.Provider></QueryClientProvider>)
+  return render(<QueryClientProvider client={query}><AuthContext.Provider value={auth}><DemoDataProvider enabled demoMode={demoMode}><MemoryRouter initialEntries={[path]}><RouteState /><Routes><Route path="/" element={<DashboardPage />} /><Route path="/quadras" element={<CourtsPage />} /><Route path="/agenda" element={<AgendaPage />} /><Route path="/agenda/:reservationId" element={<ReservationDetailsPage />} /><Route path="/escola" element={<SchoolPage />} /><Route path="/escola/matriculas" element={<EnrollmentsPage />} /><Route path="/escola/presencas" element={<PresencesPage />} /><Route path="/escola/:classId" element={<ClassDetailsPage />} /><Route path="/escola/turmas/:classId" element={<ClassDetailsPage />} /><Route path="/financeiro" element={<FinancePage />} /><Route path="/financeiro/:entryId" element={<FinanceDetailsPage />} /><Route path="/alunos/:studentId" element={<StudentDetailsPage />} /><Route path="/equipe/:memberId" element={<TeamDetailsPage />} /></Routes></MemoryRouter></DemoDataProvider></AuthContext.Provider></QueryClientProvider>)
 }
 const court={id:'22222222-2222-2222-2222-222222222222',name:'Quadra 1',sport:'Futevôlei',status:'Disponível',openingTime:'07:00',closingTime:'23:00'}
 beforeEach(()=>{localStorage.clear();sessionStorage.clear();vi.stubEnv('VITE_DEMO_MODE','true');vi.stubEnv('VITE_OPERATIONAL_STORAGE','local')})
@@ -74,31 +74,34 @@ it('exibe os próximos três horários em ordem, incluindo o atual e omitindo en
   } finally { vi.useRealTimers() }
 })
 
-it('omite alertas zerados quando o estoque cadastrado está acima do mínimo', () => {
-  localStorage.setItem('longbeach-os-demo-v1', JSON.stringify({ inventory: [{ id: 'material-test', name: 'Rede', quantity: 5, minimum: 2 }] }))
+// A person whose access type reaches only the overview and the finance records.
+const financeReader: AuthUser={...owner,permissions:['finance:read'],staffAccess:{typeId:'financeiro-teste',name:'Financeiro',role:'Manager',menus:['overview','finance'],actions:[],homePath:'/'}}
+const overdue={id:'entry-test',name:'Cobrança teste',direction:'Receber',status:'Pendente',dueDate:'2020-01-01',amount:10}
+
+it('omite alertas zerados quando não há cobrança vencida', () => {
+  localStorage.setItem('longbeach-os-demo-v1', JSON.stringify({ financeEntries: [{ ...overdue, dueDate: '2999-01-01' }] }))
   start('/')
-  expect(screen.queryByRole('link', { name: /Materiais para repor/ })).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /Cobranças vencidas/ })).not.toBeInTheDocument()
   expect(screen.getByText('Nenhuma pendência nos cadastros.')).toBeInTheDocument()
 })
 
 it('destaca apenas pendências existentes e abre sua composição sem filtro de período', () => {
-  localStorage.setItem('longbeach-os-demo-v1', JSON.stringify({ inventory: [{ id: 'material-test', name: 'Rede', quantity: 1, minimum: 2 }] }))
+  localStorage.setItem('longbeach-os-demo-v1', JSON.stringify({ financeEntries: [overdue] }))
   start('/?from=2020-01-01&to=2020-01-02')
-  expect(screen.getByRole('link', { name: /Materiais para repor/ })).toHaveAttribute('href', '/administracao/materiais?low=1')
-  expect(screen.queryByRole('link', { name: /Projetos com prazo vencido/ })).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /Cobranças vencidas/ })).toHaveAttribute('href', '/financeiro?direction=Receber&status=Pendente&overdue=1&range=all')
   expect(screen.queryByText('Nenhuma pendência nos cadastros.')).not.toBeInTheDocument()
 })
 
 it('não consulta nem apresenta áreas fora do acesso da pessoa na visão geral', async () => {
   vi.stubEnv('VITE_DEMO_MODE', 'false')
-  const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async input => json(String(input).endsWith('/inventory') ? [{ id: 'material-test', name: 'Rede', quantity: 1, minimum: 2 }] : []))
-  start('/', false, { ...owner, roles: ['Operations'], permissions: ['inventory:read'] })
-  expect(await screen.findByRole('link', { name: /Materiais para repor/ })).toBeInTheDocument()
+  const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async input => json(String(input).endsWith('/financeEntries') ? [overdue] : []))
+  start('/', false, financeReader)
+  expect(await screen.findByRole('link', { name: /Cobranças vencidas/ })).toBeInTheDocument()
   for (const name of [/^Reservas\b/, /^Horas livres\b/, /^Turmas\b/, /^Abrir agenda$/, /^Atendimento$/]) {
     expect(screen.queryByRole('link', { name })).not.toBeInTheDocument()
   }
   expect(screen.queryByRole('heading', { name: 'Hoje' })).not.toBeInTheDocument()
-  expect(fetch.mock.calls.every(([input]) => String(input) === '/api/v1/operations/inventory')).toBe(true)
+  expect(fetch.mock.calls.every(([input]) => String(input) === '/api/v1/operations/financeEntries')).toBe(true)
 })
 
 it('uma falha de consulta não é apresentada como ausência de pendências', async () => {
@@ -112,14 +115,14 @@ it('uma falha de consulta não é apresentada como ausência de pendências', as
 
 it('avisa quando a última leitura é preservada após falha de atualização', async () => {
   vi.stubEnv('VITE_DEMO_MODE', 'false')
-  const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(json([{ id: 'material-test', name: 'Rede', quantity: 1, minimum: 2 }]))
-  start('/', false, { ...owner, roles: ['Operations'], permissions: ['inventory:read'] })
-  expect(await screen.findByRole('link', { name: /Materiais para repor/ })).toBeInTheDocument()
+  const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(json([overdue]))
+  start('/', false, financeReader)
+  expect(await screen.findByRole('link', { name: /Cobranças vencidas/ })).toBeInTheDocument()
   expect(screen.queryByText(/Última leitura preservada/)).not.toBeInTheDocument()
   fetch.mockResolvedValue(json({ message: 'Atualização indisponível.' }, 503))
   act(() => { window.dispatchEvent(new Event('focus')) })
   expect(await screen.findByText(/Última leitura preservada/)).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: /Materiais para repor/ })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /Cobranças vencidas/ })).toBeInTheDocument()
   expect(screen.queryByText('Nenhuma pendência nos cadastros.')).not.toBeInTheDocument()
 })
 
@@ -221,46 +224,6 @@ it('filtro de reservas na agenda mostra apenas reservas, sem bloqueios, cancelad
   expect(screen.queryByText('Reserva cancelada')).not.toBeInTheDocument()
   expect(screen.queryByText('Turma do dia')).not.toBeInTheDocument()
 })
-
-it('despesa criada pela manutenção conserva vínculo, tipo e retorno ao serviço original',async()=>{
-  const maintenance={id:'cccccccc-cccc-cccc-cccc-cccccccccccc',name:'Trocar rede da quadra',area:'Quadra 1',owner:'Equipe teste',dueDate:today(),status:'Aberta',priority:'Normal',notes:''}
-  localStorage.setItem('longbeach-os-demo-v1',JSON.stringify({maintenance:[maintenance]}))
-  start(`/manutencao/${maintenance.id}`)
-  const user=userEvent.setup();await user.click(screen.getByRole('link',{name:'Ver despesas vinculadas →'}))
-  await user.click(screen.getByRole('link',{name:'Novo lançamento'}))
-  expect(screen.getByLabelText('Descrição do lançamento')).toHaveValue('Manutenção · Trocar rede da quadra')
-  expect(screen.getByLabelText('Tipo')).toHaveValue('Pagar')
-  expect(screen.getByLabelText('Origem')).toHaveValue('Arena')
-  fireEvent.change(screen.getByLabelText('Valor (R$)'),{target:{value:'R$ 1.234,56'}})
-  await user.click(screen.getByRole('button',{name:'Salvar lançamento'}))
-  expect(await screen.findByRole('heading',{name:'Manutenção · Trocar rede da quadra'})).toBeInTheDocument()
-  expect(JSON.parse(localStorage.getItem('longbeach-os-demo-v1')??'{}').financeEntries[0]).toMatchObject({sourceId:maintenance.id,sourceKind:'maintenance',origin:'Arena',direction:'Pagar',amount:1234.56})
-  expect(screen.getByRole('link',{name:'Ver registro de origem →'})).toHaveAttribute('href',`/manutencao/${maintenance.id}`)
-  await user.click(screen.getByRole('link',{name:/← (Financeiro|Lançamentos)/}))
-  expect(screen.getByRole('link',{name:/Manutenção · Trocar rede da quadra/})).toBeInTheDocument()
-  expect(screen.getByTestId('route')).toHaveTextContent('sourceKind=maintenance')
-})
-
-it('remover ou renomear uma tarefa não transfere identidade nem conclusão para outra tarefa',async()=>{
-  const project={id:'dddddddd-dddd-dddd-dddd-dddddddddddd',name:'Cuidar da arena',description:'',status:'Em andamento',startDate:'',dueDate:'',owner:'Equipe teste',estimatedCost:0,actualCost:0,notes:'',tasks:[{id:'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',title:'Comprar rede',done:true},{id:'ffffffff-ffff-ffff-ffff-ffffffffffff',title:'Instalar rede',done:false}]}
-  localStorage.setItem('longbeach-os-demo-v1',JSON.stringify({projects:[project]}))
-  start(`/projetos/${project.id}`)
-  const user=userEvent.setup();await user.click(screen.getByRole('button',{name:'Editar projeto'}))
-  await user.click(screen.getByRole('button',{name:'Remover tarefa 1'}))
-  expect(screen.getByLabelText('Tarefa 1')).toHaveValue('Instalar rede')
-  expect(screen.getByRole('checkbox',{name:'Concluir tarefa 1'})).not.toBeChecked()
-  fireEvent.change(screen.getByLabelText('Tarefa 1'),{target:{value:'Instalar e conferir rede'}})
-  await user.click(screen.getByRole('button',{name:'+ Adicionar tarefa'}))
-  fireEvent.change(screen.getByLabelText('Tarefa 2'),{target:{value:'Liberar quadra'}})
-  await user.click(screen.getByRole('button',{name:'Salvar projeto'}))
-  await waitFor(()=>expect(JSON.parse(localStorage.getItem('longbeach-os-demo-v1')??'{}').projects[0].tasks).toHaveLength(2))
-  const tasks=JSON.parse(localStorage.getItem('longbeach-os-demo-v1')??'{}').projects[0].tasks
-  expect(tasks[0]).toEqual({id:project.tasks[1].id,title:'Instalar e conferir rede',done:false})
-  expect(tasks[1]).toMatchObject({title:'Liberar quadra',done:false})
-  expect(tasks[1].id).not.toBe(project.tasks[0].id)
-  expect(tasks[1].id).not.toBe(project.tasks[1].id)
-})
-
 
 it('salva funcionamento todos os dias até meia-noite mantendo a conferência da agenda pendente', async () => {
   start('/quadras')

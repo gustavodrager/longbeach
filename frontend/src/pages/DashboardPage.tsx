@@ -43,9 +43,6 @@ function OperationalDashboardPage() {
     : []
   const attention = [
     { kind: 'financeEntries' as const, count: data.financeEntries.filter(item => item.status === 'Pendente' && item.direction === 'Receber' && item.dueDate < day).length, title: 'Cobranças vencidas', to: '/financeiro?direction=Receber&status=Pendente&overdue=1&range=all' },
-    { kind: 'inventory' as const, count: data.inventory.filter(item => item.quantity <= item.minimum).length, title: 'Materiais para repor', to: '/administracao/materiais?low=1' },
-    { kind: 'projects' as const, count: data.projects.filter(item => item.dueDate && item.dueDate < day && !['Concluído', 'Cancelado'].includes(item.status)).length, title: 'Projetos com prazo vencido', to: '/projetos?overdue=1' },
-    { kind: 'maintenance' as const, count: data.maintenance.filter(item => item.priority === 'Urgente' && !['Concluída', 'Cancelada'].includes(item.status)).length, title: 'Manutenções urgentes', to: '/manutencao?priority=Urgente&status=open' },
   ].filter(item => data.canRead(item.kind))
   const alerts = attention.filter(item => readable(item.kind) && item.count > 0)
   const hasMonitoredRecords = attention.some(item => readable(item.kind) && data[item.kind].length > 0)

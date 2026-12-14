@@ -7,7 +7,6 @@ import { validateArenaRecord } from '../arena/validation'
 import { expandRecurringReservations, validateRecurringInput } from '../arena/recurring'
 import { useAuth } from '../auth/authContext'
 import type { ArenaClass, ClassDeletionResponse, Court, Enrollment, FinanceEntry, Maintenance, Presence, RecurringReservationInput, RecurringReservationResponse, Reservation } from '../arena/types'
-import { canCompleteMaterialUnit, readDemoMaterialOperations, sameMaterialOperation, validMaterialQuantity, type DemoMaterialOperations, type MaterialAttempt, type MaterialHistory, type MaterialMovementInput, type MaterialMovementRow, type MaterialNature, type MaterialSnapshot } from './materialStock'
 
 export type Student = {
   customerId?: string | null
@@ -19,6 +18,7 @@ export type TeamMember = {
   id: string; version?: number; costsVisible?: boolean; name: string; phone: string; role: string; payAmount: number | null; payBasis: string
   paymentFrequency: string; paymentDay: string; status: string; notes: string
 }
+type MaterialNature = 'Consumable' | 'Unclassified' | 'Reusable' | 'Asset'
 export type InventoryItem = {
   id: string; version?: number; costsVisible?: boolean; name: string; category: string; unit: string; quantity: number; minimum: number
   unitCost: number; location: string; notes: string; paymentMethod: string; movements: InventoryMovement[]; nature?: MaterialNature
@@ -57,14 +57,6 @@ type Operations = OperationalData & {
   saveRentalAttendance: (value: New<RentalAttendance>, id?: string) => Promise<string>
   saveStudent: (value: New<Student>, id?: string) => Promise<string>
   saveTeamMember: (value: New<TeamMember>, id?: string) => Promise<string>
-  saveInventoryItem: (value: New<InventoryItem>, id?: string) => Promise<string>
-  materialSessionKey: string; canReadMaterialHistory: boolean; canMoveMaterials: boolean; canAdjustMaterials: boolean
-  materialAttempt: (id: string) => MaterialAttempt | undefined
-  acknowledgeMaterialMovement: (id: string) => void
-  moveMaterial: (id: string, input: MaterialMovementInput, snapshot: MaterialSnapshot) => Promise<void>
-  refreshMaterial: (id: string) => Promise<InventoryItem>
-  materialHistory: (id: string, page: number) => Promise<MaterialHistory>
-  saveProject: (value: New<ArenaProject>, id?: string) => Promise<string>
   saveCourt: (value: New<Court>, id?: string) => Promise<string>
   saveReservation: (value: New<Reservation>, id?: string) => Promise<string>
   saveRecurringReservations: (value: RecurringReservationInput) => Promise<RecurringReservationResponse>
@@ -74,7 +66,6 @@ type Operations = OperationalData & {
   saveEnrollment: (value: New<Enrollment>, id?: string) => Promise<string>
   savePresence: (value: New<Presence>, id?: string) => Promise<string>
   saveFinanceEntry: (value: New<FinanceEntry>, id?: string) => Promise<string>
-  saveMaintenance: (value: New<Maintenance>, id?: string) => Promise<string>
 }
 const Context = createContext<Operations | null>(null)
 const storageKey = 'longbeach-os-demo-v1'
@@ -112,9 +103,6 @@ export function DemoDataProvider({ enabled, demoMode = false, children }: { enab
   const pending = useRef(new Set<string>())
   const retryIds = useRef(new Map<string, string>())
   const demoRecurring = useRef<DemoRecurringOperations>(demoMode && !remote ? readDemoRecurring() : {})
-  const demoMaterials = useRef<DemoMaterialOperations>(demoMode && !remote ? readDemoMaterialOperations() : {})
-  const materialAttempts = useRef(new Map<string, MaterialAttempt & { owner: string; session: number }>())
-  const [materialRevision, setMaterialRevision] = useState(0)
   const [data, setData] = useState<OperationalData>(() => enabled && demoMode && !remote ? readDemo() : empty())
   const dataEpoch = useRef(sessionEpoch.current)
   const dataRef = useRef(data); dataRef.current = data
@@ -130,13 +118,10 @@ export function DemoDataProvider({ enabled, demoMode = false, children }: { enab
   const canRead = useCallback((kind: OperationalKind) => can(kind, 'read'), [can])
   const canWrite = useCallback((kind: OperationalKind) => can(kind, 'write'), [can])
   const canDeleteClass = enabled && !demoMode && remote && isManagement(user) && canWrite('classes')
-  const canReadMaterialHistory = enabled && (demoMode && !remote || Boolean(user) && hasPermission(user, 'inventory:read'))
-  const canMoveMaterials = canReadMaterialHistory && (demoMode && !remote || hasPermission(user, 'inventory:write'))
-  const canAdjustMaterials = canMoveMaterials && (demoMode && !remote || hasPermission(user, 'inventory:adjust'))
   const load = useCallback(async (background = false) => {
     if (!enabled) return
     if (pending.current.size > 0) { if (!background) setPersistenceMessage('Aguarde a confirmação do cadastro antes de atualizar.'); return }
-    if (!remote) { demoRecurring.current = readDemoRecurring(); demoMaterials.current = readDemoMaterialOperations(); setData(readDemo()); setPersistenceStatus('local'); setDataUpdatedAt(new Date().toISOString()); setRefreshFailed(false); return }
+    if (!remote) { demoRecurring.current = readDemoRecurring(); setData(readDemo()); setPersistenceStatus('local'); setDataUpdatedAt(new Date().toISOString()); setRefreshFailed(false); return }
     if (!demoMode && !user) { setData(empty()); setDataUpdatedAt(null); return }
     if (activeLoad.current?.owner === owner && activeLoad.current.session === sessionEpoch.current && activeLoad.current.load === loadEpoch.current) return
     const requestOwner = owner, requestEpoch = sessionEpoch.current, requestLoad = ++loadEpoch.current, requestMutation = mutationEpoch.current
@@ -168,7 +153,7 @@ export function DemoDataProvider({ enabled, demoMode = false, children }: { enab
     const next = remote ? empty() : enabled && demoMode ? readDemo() : empty()
     dataEpoch.current = sessionEpoch.current; dataRef.current = next; setData(next); setDataUpdatedAt(null); setRefreshFailed(false)
     hasRemoteSnapshot.current = false; loadEpoch.current += 1; activeLoad.current = null
-    pending.current.clear(); retryIds.current.clear(); materialAttempts.current.clear(); setMaterialRevision(current => current + 1); setSaving(false)
+    pending.current.clear(); retryIds.current.clear(); setSaving(false)
     void reload()
     return () => { loadEpoch.current += 1 }
   }, [reload, remote, enabled, demoMode])
@@ -190,7 +175,7 @@ export function DemoDataProvider({ enabled, demoMode = false, children }: { enab
   }, [enabled, remote, demoMode, user, load])
   useEffect(() => {
     if (!enabled || !demoMode || remote) return
-    try { localStorage.setItem(storageKey, JSON.stringify({ ...data, __recurringOperations: demoRecurring.current, __materialOperations: demoMaterials.current })) } catch { setPersistenceMessage('O navegador não conseguiu guardar os dados de teste.'); setPersistenceStatus('error') }
+    try { localStorage.setItem(storageKey, JSON.stringify({ ...data, __recurringOperations: demoRecurring.current })) } catch { setPersistenceMessage('O navegador não conseguiu guardar os dados de teste.'); setPersistenceStatus('error') }
   }, [data, enabled, demoMode, remote])
   const save = useCallback(async <K extends OperationalKind>(kind: K, input: Omit<OperationalData[K][number], 'id'>, existingId?: string) => {
     if (!enabled || (!demoMode && !user) || !canWrite(kind)) throw new Error('Você não tem permissão para alterar este cadastro.')
@@ -201,20 +186,7 @@ export function DemoDataProvider({ enabled, demoMode = false, children }: { enab
     if (pending.current.has(key)) throw new Error('Este cadastro já está sendo salvo. Aguarde a confirmação.')
     pending.current.add(key); mutationEpoch.current += 1; activeLoad.current = null; setSaving(true)
     const record = { ...input, id }
-    if (kind === 'inventory') {
-      const material = record as InventoryItem
-      if (!canRead('financeEntries') || !canWrite('financeEntries') || material.costsVisible === false) {
-        delete (material as Partial<InventoryItem>).unitCost; delete (material as Partial<InventoryItem>).paymentMethod
-      }
-    }
     if (!remote) {
-      if (kind === 'inventory') {
-        const material = record as InventoryItem, previous = dataRef.current.inventory.find(row => row.id === id)
-        if (!(material.unit ?? '').trim() || (material.location ?? '').trim().length > 160 || !validMaterialQuantity(material.quantity) || !validMaterialQuantity(material.minimum) || (previous ? material.quantity !== previous.quantity || (material.unit ?? '').trim() !== (previous.unit ?? '').trim() && !canCompleteMaterialUnit(previous) || JSON.stringify(material.movements ?? []) !== JSON.stringify(previous.movements ?? []) : material.quantity !== 0 || (material.movements ?? []).length > 0)) {
-          pending.current.delete(key); setSaving(pending.current.size > 0); throw new Error('Registre alterações de saldo em Movimentar. Preserve a unidade e os registros anteriores.')
-        }
-        material.version = (previous?.version ?? 0) + 1
-      }
       const error = validateArenaRecord(kind, record, dataRef.current)
       if (error) { pending.current.delete(key); setSaving(pending.current.size > 0); throw new Error(error) }
     }
@@ -288,7 +260,7 @@ export function DemoDataProvider({ enabled, demoMode = false, children }: { enab
           }
           const operations = { ...demoRecurring.current, [normalized.operationId]: { fingerprint, ids: rows.map(row => row.id) } }
           // One browser write preserves the complete group; no partial local batch is acknowledged.
-          localStorage.setItem(storageKey, JSON.stringify({ ...snapshot, __recurringOperations: operations, __materialOperations: demoMaterials.current }))
+          localStorage.setItem(storageKey, JSON.stringify({ ...snapshot, __recurringOperations: operations }))
           demoRecurring.current = operations
           saved = { groupId: normalized.operationId, groupTitle: normalized.groupTitle, reservations: rows }
         }
@@ -304,110 +276,16 @@ export function DemoDataProvider({ enabled, demoMode = false, children }: { enab
       throw error
     } finally { if (ownerRef.current === requestOwner && sessionEpoch.current === requestEpoch) { pending.current.delete(key); setSaving(pending.current.size > 0) } }
   }, [enabled, demoMode, user, canWrite, remote, owner])
-  const materialAttempt = useCallback((id: string) => {
-    const attempt = materialAttempts.current.get(id)
-    return attempt?.owner === owner && attempt.session === sessionEpoch.current ? attempt : undefined
-  }, [owner])
-  const acknowledgeMaterialMovement = useCallback((id: string) => {
-    if (materialAttempt(id)?.status !== 'confirmed') return
-    materialAttempts.current.delete(id); setMaterialRevision(current => current + 1)
-  }, [materialAttempt])
-  const moveMaterial = useCallback(async (id: string, input: MaterialMovementInput, snapshot: MaterialSnapshot) => {
-    if (!canMoveMaterials || input.kind === 'Count' && !canAdjustMaterials) throw new ApiError(403, 'Você não tem permissão para esta movimentação.')
-    const previous = materialAttempt(id), key = `inventory:${id}`, requestOwner = owner, requestEpoch = sessionEpoch.current
-    if (previous?.status === 'conflict') throw new ApiError(409, 'Atualize e confira o saldo antes de iniciar outra solicitação.')
-    if (previous && !sameMaterialOperation(previous.input, input)) throw new ApiError(425, 'Confira a solicitação pendente antes de iniciar outra movimentação.')
-    if (previous?.status === 'confirmed') return
-    if (pending.current.has(key)) throw new ApiError(425, 'Aguarde a confirmação desta movimentação.')
-    if (remote && persistenceRef.current !== 'connected') throw new ApiError(503, 'Atualize os dados antes de movimentar.')
-    const current = () => ownerRef.current === requestOwner && sessionEpoch.current === requestEpoch
-    const checkpoint = (status: MaterialAttempt['status']) => {
-      materialAttempts.current.set(id, { input: { ...input }, snapshot: { ...snapshot }, status, owner: requestOwner, session: requestEpoch })
-      setMaterialRevision(revision => revision + 1)
-    }
-    pending.current.add(key); mutationEpoch.current += 1; activeLoad.current = null; setSaving(true); checkpoint('sending')
-    try {
-      let material: InventoryItem
-      if (remote) {
-        if (navigator.onLine === false) throw new ApiError(0, 'Sem conexão. Confira a mesma solicitação quando estiver online.')
-        const saved = await apiFetch<{ material: InventoryItem; movement: MaterialMovementRow }>(`/api/v1/materials/${id}/movements`, { method: 'POST', body: JSON.stringify(input) })
-        material = saved.material
-      } else {
-        // The local demonstration has its own ledger; production never reads these browser receipts.
-        if (!demoMode) throw new ApiError(403, 'Movimentação local disponível apenas na demonstração.')
-        const existing = dataRef.current.inventory.find(row => row.id === id)
-        if (!existing) throw new ApiError(404, 'Material não encontrado.')
-        const receipt = demoMaterials.current[input.operationId]
-        if (receipt) {
-          if (receipt.materialId !== id || receipt.actorId !== 'demo' || !sameMaterialOperation(receipt.input, input)) throw new ApiError(409, 'Solicitação já utilizada. Confira o histórico.')
-          material = existing
-        } else {
-          if (input.expectedVersion !== (existing.version ?? 0)) throw new ApiError(409, 'O saldo mudou. Atualize e confira a quantidade.')
-          if (!validMaterialQuantity(input.quantity) || input.kind !== 'Count' && input.quantity <= 0 || !input.reason.trim() || input.reason.trim().length > 500 || !input.destination.trim() || input.destination.trim().length > 160 || (existing.location ?? '').trim().length > 160 || !(existing.unit ?? '').trim()) throw new ApiError(400, 'Confira quantidade, motivo, destino, unidade e local do material.')
-          if (input.kind === 'Consumption' && existing.nature !== 'Consumable') throw new ApiError(400, 'Consumo exige um material classificado como material de consumo.')
-          const after = Math.round((input.kind === 'Count' ? input.quantity : existing.quantity + (input.kind === 'Receipt' ? input.quantity : -input.quantity)) * 1000) / 1000
-          if (!validMaterialQuantity(after) || after === existing.quantity) throw new ApiError(400, 'O saldo deve mudar e não pode ficar negativo.')
-          material = { ...existing, quantity: after, version: (existing.version ?? 0) + 1 }
-          const movement: MaterialMovementRow = { id: makeId(), materialId: id, kind: input.kind, before: existing.quantity, quantity: Math.round((after - existing.quantity) * 1000) / 1000, after, unit: existing.unit, location: (existing.location ?? '').trim(), reason: input.reason, destination: input.destination, actorId: 'demo', actorName: 'Demonstração local', occurredAt: new Date().toISOString() }
-          const receipts = { ...demoMaterials.current, [input.operationId]: { input: { ...input }, materialId: id, actorId: 'demo', movement } }
-          const next = { ...dataRef.current, inventory: dataRef.current.inventory.map(row => row.id === id ? material : row) }
-          localStorage.setItem(storageKey, JSON.stringify({ ...next, __recurringOperations: demoRecurring.current, __materialOperations: receipts }))
-          demoMaterials.current = receipts
-        }
-      }
-      if (!current()) throw new Error('A sessão mudou. Atualize os dados antes de continuar.')
-      const next = { ...dataRef.current, inventory: dataRef.current.inventory.map(row => row.id === id ? material : row) }
-      dataRef.current = next; setData(next); checkpoint('confirmed')
-      if (!remote) setDataUpdatedAt(new Date().toISOString())
-      setPersistenceMessage('Movimentação confirmada. O saldo do material foi atualizado.')
-    } catch (error) {
-      if (current()) {
-        if (error instanceof ApiError && error.status === 409) checkpoint('conflict')
-        else if (!(error instanceof ApiError) || error.status === 0 || error.status >= 500 || [408, 425, 429].includes(error.status)) checkpoint('uncertain')
-        else { materialAttempts.current.delete(id); setMaterialRevision(revision => revision + 1) }
-      }
-      throw error
-    } finally { if (current()) { pending.current.delete(key); setSaving(pending.current.size > 0) } }
-  }, [canMoveMaterials, canAdjustMaterials, materialAttempt, owner, remote, demoMode])
-  const refreshMaterial = useCallback(async (id: string): Promise<InventoryItem> => {
-    if (!enabled || !canRead('inventory') || remote && !user) throw new ApiError(403, 'Você não tem permissão para consultar o estoque.')
-    const attempt = materialAttempt(id), key = `inventory:${id}`, requestOwner = owner, requestEpoch = sessionEpoch.current
-    if (attempt?.status === 'sending' || attempt?.status === 'uncertain') throw new ApiError(425, 'Confira a mesma solicitação antes de atualizar o saldo.')
-    if (pending.current.has(key)) throw new ApiError(425, 'Aguarde a confirmação desta movimentação.')
-    pending.current.add(key); mutationEpoch.current += 1; activeLoad.current = null; setSaving(true)
-    try {
-      const rows = remote ? await apiFetch<InventoryItem[]>('/api/v1/operations/inventory') : dataRef.current.inventory
-      if (ownerRef.current !== requestOwner || sessionEpoch.current !== requestEpoch) throw new Error('A sessão mudou. Atualize os dados antes de continuar.')
-      const fresh = rows.find(row => row.id === id)
-      if (!fresh) throw new ApiError(404, 'Material não encontrado na leitura atual.')
-      const next = { ...dataRef.current, inventory: dataRef.current.inventory.map(row => row.id === id ? fresh : row) }
-      dataRef.current = next; setData(next)
-      materialAttempts.current.delete(id); setMaterialRevision(revision => revision + 1)
-      return fresh
-    } finally { if (ownerRef.current === requestOwner && sessionEpoch.current === requestEpoch) { pending.current.delete(key); setSaving(pending.current.size > 0) } }
-  }, [enabled, canRead, remote, user, materialAttempt, owner])
-  const materialHistory = useCallback(async (id: string, page: number): Promise<MaterialHistory> => {
-    if (!enabled || !canRead('inventory') || remote && !user) throw new ApiError(403, 'Entre com uma sessão individual para consultar as movimentações.')
-    const requestOwner = owner, requestEpoch = sessionEpoch.current
-    const history = remote ? await apiFetch<MaterialHistory>(`/api/v1/materials/${id}/movements?page=${page}`) : (() => {
-      const items = Object.values(demoMaterials.current).filter(row => row.materialId === id).map(row => row.movement).sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
-      return { items: items.slice((page - 1) * 50, page * 50), page, total: items.length }
-    })()
-    if (ownerRef.current !== requestOwner || sessionEpoch.current !== requestEpoch) throw new Error('A sessão mudou. Consulte o histórico novamente.')
-    return history
-  }, [enabled, canRead, remote, user, owner])
   const value = useMemo<Operations>(() => ({
     ...(dataEpoch.current === sessionEpoch.current ? data : empty()), persistenceStatus, persistenceMessage, saving, scheduleRevision, dataUpdatedAt, refreshFailed, canRead, canLookup: canLoad, canWrite, reload,
     customerRegistryEnabled: remote && !demoMode,
     saveRentalGroup: (v,id) => save('rentalGroups',v,id), saveRentalAttendance: (v,id) => save('rentalAttendances',v,id),
     saveStudent: (v,id) => save('students',v,id), saveTeamMember: (v,id) => save('team',v,id),
-    saveInventoryItem: (v,id) => save('inventory',v,id), saveProject: (v,id) => save('projects',v,id),
     saveCourt: (v,id) => save('courts',v,id), saveReservation: (v,id) => save('reservations',v,id),
     saveRecurringReservations,
-    materialSessionKey: `${owner}:${sessionEpoch.current}`, canReadMaterialHistory, canMoveMaterials, canAdjustMaterials, materialAttempt, acknowledgeMaterialMovement, moveMaterial, refreshMaterial, materialHistory,
     saveClass: (v,id) => save('classes',v,id), canDeleteClass, deleteClass, saveEnrollment: (v,id) => save('enrollments',v,id),
-    savePresence: (v,id) => save('presences',v,id), saveFinanceEntry: (v,id) => save('financeEntries',v,id), saveMaintenance: (v,id) => save('maintenance',v,id),
-  }), [data, remote, demoMode, persistenceStatus, persistenceMessage, saving, scheduleRevision, dataUpdatedAt, refreshFailed, canRead, canLoad, canWrite, reload, save, canDeleteClass, deleteClass, saveRecurringReservations, owner, canReadMaterialHistory, canMoveMaterials, canAdjustMaterials, materialAttempt, acknowledgeMaterialMovement, moveMaterial, refreshMaterial, materialHistory, materialRevision])
+    savePresence: (v,id) => save('presences',v,id), saveFinanceEntry: (v,id) => save('financeEntries',v,id),
+  }), [data, remote, demoMode, persistenceStatus, persistenceMessage, saving, scheduleRevision, dataUpdatedAt, refreshFailed, canRead, canLoad, canWrite, reload, save, canDeleteClass, deleteClass, saveRecurringReservations, owner])
   return <Context.Provider value={value}>{children}</Context.Provider>
 }
 export function useOptionalOperations() { return useContext(Context) }

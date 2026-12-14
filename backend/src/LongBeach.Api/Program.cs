@@ -231,7 +231,6 @@ app.MapClientAccessEndpoints(builder.Configuration.GetValue<bool>("Authenticatio
 var publicOperationalDemo = !app.Environment.IsProduction() && app.Configuration.GetValue("DemoMode:PublicOperationalData", false);
 app.MapRentalGroupsEndpoints();
 app.MapOperationalEndpoints(publicOperationalDemo);
-app.MapMaterialEndpoints();
 app.MapCustomerEndpoints();
 app.MapMessagingEndpoints();
 app.MapMessagingContextEndpoints();
