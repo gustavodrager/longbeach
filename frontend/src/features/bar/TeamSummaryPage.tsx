@@ -35,7 +35,7 @@ export function TeamSummaryPage() {
         <h2>{data.lowStock === null ? 'Estoque para repor' : `Estoque para repor (${data.lowStock})`}</h2>
         {data.lowStock === null ? <p>Não foi possível conferir o estoque do Bar.</p>
           : !data.stock.length ? <p>Nenhum produto no mínimo ou abaixo.</p>
-          : <ul className="lb-team-stock">{data.stock.map(row => <li key={row.productId}><strong>{row.name}</strong><small>{row.detail}</small></li>)}</ul>}
+          : <ul className="lb-team-stock">{data.stock.map(row => <li key={row.productId}><strong>{row.name}</strong><small>{row.detail.replace(/^(-?\d+)\.0+(?= )/, '$1').replace('.', ',')}</small></li>)}</ul>}
       </section>
     </>}
   </BarFrame>
