@@ -11,6 +11,7 @@ export const barNavigation: NavigationGroup[] = [
   { label: 'Receber', icon: 'wallet', href: '/atendimento/receber', permission: 'bar:sales:operate' },
   { label: 'A receber', icon: 'orders', href: deskReceivablesHref, permission: 'finance:receive', hideWith: 'finance:write' },
   { label: 'Caixa', icon: 'wallet', href: '/bar/caixa', anyPermission: ['bar:cash:operate', 'bar:supervise'] },
+  { label: 'Checklist', icon: 'check', href: '/bar/checklist', permission: 'bar:sales:read' },
   { label: 'Lista de compras', icon: 'orders', href: '/bar/lista-de-compras', permission: 'bar:sales:read' },
   { label: 'Produtos e estoque', icon: 'bar', href: '/bar/produtos', anyPermission: ['bar:catalog:write', 'bar:stock:read'] },
   { label: 'Cardápio', icon: 'bar', href: '/bar/cardapio', permission: 'bar:catalog:write' },

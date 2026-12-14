@@ -218,6 +218,7 @@ app.MapC6PixEndpoints();
 app.MapBarEndpoints();
 app.MapBarMenuEndpoints();
 app.MapBarShoppingListEndpoints();
+app.MapBarChecklistEndpoints();
 app.MapReceivedInvoiceEndpoints();
 app.MapBarTabsEndpoints();
 app.MapImportEndpoints();

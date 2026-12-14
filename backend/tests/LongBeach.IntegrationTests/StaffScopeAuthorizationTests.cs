@@ -84,6 +84,8 @@ public sealed class StaffScopeAuthorizationTests
         Assert.True(StaffApiScope.Allowed(user, "GET", "/api/v1/bar/shopping-list"));
         Assert.True(StaffApiScope.Allowed(user, "POST", "/api/v1/bar/shopping-list"));
         Assert.True(StaffApiScope.Allowed(user, "POST", "/api/v1/bar/shopping-list/11111111-1111-1111-1111-111111111111/done"));
+        Assert.True(StaffApiScope.Allowed(user, "GET", "/api/v1/bar/checklist"));
+        Assert.True(StaffApiScope.Allowed(user, "PUT", "/api/v1/bar/checklist/items/11111111-1111-1111-1111-111111111111/check"));
         Assert.False(StaffApiScope.Allowed(user, "GET", "/api/v1/bar/purchases"));
     }
 

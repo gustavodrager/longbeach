@@ -30,8 +30,8 @@ export function AppShell({ demoMode = false }: { demoMode?: boolean }) {
   const pendingOrders = useBarData<PageResult<Tab>>('/tabs?state=Orders&page=1&pageSize=1',attendance && has('bar:sales:read') && has('bar:sales:operate'))
   const orderBadge = pendingOrders.data && pendingOrders.data.total > 0 ? <span className="bar-menu-badge" aria-label={`${pendingOrders.data.total} ${pendingOrders.data.total === 1 ? 'comanda com pendências' : 'comandas com pendências'}`}>{pendingOrders.data.total}</span> : null
   const secondary = barItems.filter(item => !attendants.includes(item))
-  // The wide header also shows the shopping list; the phone bar has no room and keeps it under Mais.
-  const header = barItems.filter(item => attendantNavigation.includes(item) || item.href === '/bar/lista-de-compras')
+  // The wide header also shows the checklist and the shopping list; the phone bar has no room and keeps them under Mais.
+  const header = barItems.filter(item => attendantNavigation.includes(item) || item.href === '/bar/checklist' || item.href === '/bar/lista-de-compras')
   const current = destinationFor(location.pathname, management)
   const modeAvailable = attendance && canManage
   // Without Bar management options or another area, the extra button only holds the account.
