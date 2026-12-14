@@ -63,16 +63,6 @@ public sealed class C6StatementRulesTests
     }
 
     [Fact]
-    public void Negative_balance_remains_negative_and_missing_balance_is_not_zero()
-    {
-        using var balance = JsonDocument.Parse("{\"available\":-42.05,\"currency_code\":\"BRL\",\"date\":\"2026-10-19\",\"limit\":10000,\"total_available\":9957.95}");
-        Assert.Equal(-4205, C6BankingWorker.ParseBalance(balance.RootElement, Day).AmountCents);
-        Assert.Equal(Day, C6BankingWorker.ParseBalance(balance.RootElement, Day).SourceDate);
-        using var missing = JsonDocument.Parse("{}");
-        Assert.Throws<FinancialRuleException>(() => C6BankingWorker.ParseBalance(missing.RootElement, Day));
-    }
-
-    [Fact]
     public void Missing_provider_references_use_stable_fallback_but_indistinguishable_rows_are_rejected()
     {
         using var first = JsonDocument.Parse("""{"entries":[{"created_at":"2026-10-19T12:00:00","entry_date":"2026-10-19","amount":"1.00","title":"Teste","description":"Teste","operation_type":"INCOMING","transaction_type":"TEST"}]}""");
@@ -93,12 +83,5 @@ public sealed class C6StatementRulesTests
         Assert.Empty(entry.Title); Assert.Empty(entry.Description);
         using var missing = JsonDocument.Parse("""{"entries":[{"reference":"test","created_at":"2026-10-19T12:00:00","entry_date":"2026-10-19","amount":"1.00","title":"","operation_type":"INCOMING","transaction_type":"OTHER"}]}""");
         Assert.Throws<FinancialRuleException>(() => C6StatementRules.Parse(missing.RootElement, Day, Day));
-    }
-
-    [Fact]
-    public void Null_balance_date_is_a_safe_schema_error()
-    {
-        using var missing = JsonDocument.Parse("""{"available":0,"currency_code":"BRL","date":null}""");
-        Assert.Equal("C6_BALANCE_SCHEMA", Assert.Throws<FinancialRuleException>(() => C6BankingWorker.ParseBalance(missing.RootElement, Day)).Message);
     }
 }

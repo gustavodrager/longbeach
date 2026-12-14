@@ -31,7 +31,7 @@ public sealed class CurrentSessionPostgresTests
         var current = await client.GetFromJsonAsync<UserSummary>("/api/v1/auth/me");
         Assert.Equal(new[] { "Teacher" }, current!.Roles);
         Assert.Empty(current.Permissions);
-        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/v1/billing/accounts")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/v1/expenses")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/v1/operations/students")).StatusCode);
 
         user.Deactivate(); await db.SaveChangesAsync();

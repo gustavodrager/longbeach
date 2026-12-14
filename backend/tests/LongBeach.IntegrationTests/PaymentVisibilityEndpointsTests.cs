@@ -42,10 +42,6 @@ public sealed class PaymentVisibilityEndpointsTests
         }
         foreach (var path in new[]
         {
-            "/api/v1/billing/accounts/{id:guid}/payments",
-            "/api/v1/billing/accounts/{id:guid}/payments/{paymentId:guid}/refresh",
-            "/api/v1/billing/accounts/{id:guid}/payments/{paymentId:guid}/refund",
-            "/api/v1/me/billing/accounts/{id:guid}/subscriptions",
             "/api/v1/bar/tabs/{id:guid}/payments/{paymentId:guid}/refresh",
             "/api/v1/bar/tabs/{id:guid}/payments/{paymentId:guid}/refund"
         })

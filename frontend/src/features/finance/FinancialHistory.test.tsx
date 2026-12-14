@@ -94,7 +94,6 @@ it('oferece arquivos importados e preserva documentos sem formulário de consult
   wrap(<FinancialHistoryPage />)
   await screen.findByRole('table',{name:'Registros financeiros de origem'})
   expect(screen.getAllByRole('link',{name:'Importar extratos'}).every(link=>link.getAttribute('href')==='/importacoes')).toBe(true)
-  fireEvent.click(screen.getByText('Histórico de consultas C6 anteriores',{selector:'summary'}))
   fireEvent.click(screen.getByText('Documentos originais do PagBank',{selector:'summary'}))
   expect(await screen.findByText('Nenhum documento EDI preservado. Importe os extratos para consultar movimentos e saldos.')).toBeVisible()
   expect(screen.queryByText('Consultar novamente um período do PagBank')).not.toBeInTheDocument()

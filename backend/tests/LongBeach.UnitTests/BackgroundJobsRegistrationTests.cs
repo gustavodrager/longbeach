@@ -17,9 +17,6 @@ public sealed class BackgroundJobsRegistrationTests
 {
     private static readonly Type[] HostedServices =
     [
-        typeof(BillingWorker),
-        typeof(PagBankReconciliationWorker),
-        typeof(C6BankingWorker),
         typeof(PagBankEdiWorker),
         typeof(LongBeach.Infrastructure.Fiscal.SefazDfeCollector),
         typeof(AuthorizationCatalogBootstrapper),
@@ -39,7 +36,6 @@ public sealed class BackgroundJobsRegistrationTests
         var services = host.Services.GetServices<IHostedService>().ToArray();
 
         Assert.Equal(HostedServices, services.Select(service => service.GetType()));
-        Assert.Same(host.Services.GetRequiredService<IC6Collection>(), services.OfType<C6BankingWorker>().Single());
         Assert.Same(host.Services.GetRequiredService<IPagBankEdiCollection>(), services.OfType<PagBankEdiWorker>().Single());
         Assert.Same(host.Services.GetRequiredService<LongBeach.Application.Fiscal.ISefazDfeCollection>(), services.OfType<LongBeach.Infrastructure.Fiscal.SefazDfeCollector>().Single());
     }
@@ -71,7 +67,6 @@ public sealed class BackgroundJobsRegistrationTests
         using var host = builder.Build();
         using var scope = host.Services.CreateScope();
 
-        Assert.Same(host.Services.GetRequiredService<C6BankingWorker>(), host.Services.GetRequiredService<IC6Collection>());
         Assert.Same(host.Services.GetRequiredService<PagBankEdiWorker>(), host.Services.GetRequiredService<IPagBankEdiCollection>());
         var database = scope.ServiceProvider.GetRequiredService<LongBeachDbContext>();
         Assert.NotEmpty(database.Database.GetMigrations());

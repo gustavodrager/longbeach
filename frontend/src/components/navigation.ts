@@ -42,7 +42,7 @@ export const managementNavigation: NavigationGroup[] = [
 export const routeMatches = (path: string, href: string) => path === href || href !== '/' && path.startsWith(href + '/')
 export function barNavigationPath(path: string) {
   if(['/bar/estoque','/bar/inventario','/bar/perdas'].some(prefix=>routeMatches(path,prefix))) return '/bar/produtos'
-  if(['/atendimento/comprovante','/atendimento/pagamento-online'].some(prefix=>routeMatches(path,prefix))) return '/atendimento/receber'
+  if(['/atendimento/comprovante'].some(prefix=>routeMatches(path,prefix))) return '/atendimento/receber'
   if(routeMatches(path,'/atendimento/pedidos')) return '/atendimento/comandas'
   if(routeMatches(path,'/bar/registros')) return '/bar/indicadores'
   return path

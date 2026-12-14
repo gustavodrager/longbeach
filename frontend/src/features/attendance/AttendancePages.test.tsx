@@ -8,7 +8,6 @@ import { setAccessToken, setCsrfToken } from '../../lib/http'
 import { directSalesEventName, directSalesKey } from './directSalesStorage'
 import { SellPage, TabDetailsPage, TabsPage, OrdersPage } from './AttendancePages'
 import { MyCashPage } from './CashPage'
-import { OnlinePaymentRecoveryPage } from './OnlinePaymentRecoveryPage'
 import { ReceivePage, ReceiptPage } from './PaymentPages'
 import { ReceiveHomePage } from './ReceiveHomePage'
 import { BarReportPage } from './ReportPages'
@@ -51,7 +50,7 @@ const clients:QueryClient[]=[]
 function mount(path:string,user=actor,realReceipt=false,staleTime=0){
   const query=new QueryClient({defaultOptions:{queries:{retry:false,staleTime},mutations:{retry:false}}});clients.push(query)
   const auth:AuthContextValue={user,isBootstrapping:false,signIn:async()=>{},signInWithGoogle:async()=>{},signOut:async()=>{},changePassword:async()=>{}, completeFirstAccessWithGoogle: async () => {}}
-  render(<QueryClientProvider client={query}><AuthContext.Provider value={auth}><MemoryRouter initialEntries={[path]}><RouteState /><Routes><Route path="/" element={<BarArenaMetrics from="2026-10-01" to="2026-10-04" />} /><Route path="/bar/indicadores/:metric" element={<BarReportPage />} /><Route path="/atendimento/pedidos" element={<OrdersPage />} /><Route path="/atendimento/caixa" element={<MyCashPage />} /><Route path="/atendimento/vender" element={<SellPage />} /><Route path="/atendimento/comandas" element={<TabsPage />} /><Route path="/atendimento/comandas/:tabId" element={<TabDetailsPage />} /><Route path="/atendimento/receber" element={<ReceiveHomePage />} /><Route path="/atendimento/receber/:tabId" element={<ReceivePage />} /><Route path="/atendimento/pagamento-online/:tabId/:paymentId" element={<OnlinePaymentRecoveryPage />} /><Route path="/atendimento/comprovante/:tabId/:paymentId" element={realReceipt ? <ReceiptPage /> : <h1>Comprovante recebido</h1>} /></Routes></MemoryRouter></AuthContext.Provider></QueryClientProvider>)
+  render(<QueryClientProvider client={query}><AuthContext.Provider value={auth}><MemoryRouter initialEntries={[path]}><RouteState /><Routes><Route path="/" element={<BarArenaMetrics from="2026-10-01" to="2026-10-04" />} /><Route path="/bar/indicadores/:metric" element={<BarReportPage />} /><Route path="/atendimento/pedidos" element={<OrdersPage />} /><Route path="/atendimento/caixa" element={<MyCashPage />} /><Route path="/atendimento/vender" element={<SellPage />} /><Route path="/atendimento/comandas" element={<TabsPage />} /><Route path="/atendimento/comandas/:tabId" element={<TabDetailsPage />} /><Route path="/atendimento/receber" element={<ReceiveHomePage />} /><Route path="/atendimento/receber/:tabId" element={<ReceivePage />} /><Route path="/atendimento/comprovante/:tabId/:paymentId" element={realReceipt ? <ReceiptPage /> : <h1>Comprovante recebido</h1>} /></Routes></MemoryRouter></AuthContext.Provider></QueryClientProvider>)
   return query
 }
 beforeEach(()=>{Object.defineProperty(navigator,'locks',{configurable:true,value:testWebLocks()});Object.defineProperty(navigator,'onLine',{configurable:true,value:true});sessionStorage.clear();localStorage.clear();setAccessToken(null);setCsrfToken(null)})
@@ -724,12 +723,6 @@ it('armazenamento indisponível mantém edição visível mas impede enviar um p
  expect(screen.getByText('1 × Água')).toBeInTheDocument();expect(screen.getByRole('button',{name:'Salvar'})).toBeDisabled();
 });
 
-it('retomada online fica fora do balcão e mantém identificador, valor e modalidade originais',async()=>{
- const original={...payment({method:'Pix',amount:7.5,operationId:'old-online'},'Pending'),canResume:true};const state:Server={tab:{...makeTab(),payments:[original],pending:7.5,payable:5},pixEnabled:true,post:(_,body)=>json({...payment(body,'Pending'),canResume:false,pixText:'Pix fictício'})};const requests=server(state);mount('/atendimento/receber/tab-a?paymentId=payment-a');
- const link=await screen.findByRole('link',{name:'Consultar ou retomar pagamento online existente'});expect(screen.queryByLabelText('CPF / CNPJ')).not.toBeInTheDocument();fireEvent.click(link);
- await screen.findByRole('heading',{name:'Pagamento online existente'});await waitFor(()=>expect(screen.getByRole('button',{name:'Retomar sem cobrar novamente'})).toBeEnabled());fireEvent.change(screen.getByLabelText('Nome do pagador'),{target:{value:'Pessoa fictícia'}});fireEvent.change(screen.getByLabelText('E-mail'),{target:{value:'teste@example.invalid'}});fireEvent.change(screen.getByLabelText('CPF / CNPJ'),{target:{value:'12345678901'}});fireEvent.click(screen.getByRole('button',{name:'Retomar sem cobrar novamente'}));
- await waitFor(()=>expect(requests.mock.calls.filter(([,init])=>init?.method==='POST')).toHaveLength(1));const body=JSON.parse(String(requests.mock.calls.find(([,init])=>init?.method==='POST')![1]?.body));expect(body).toMatchObject({method:'Pix',amount:7.5,operationId:'old-online'});expect(JSON.stringify(localStorage)).not.toContain('teste@example.invalid');
-});
 
 const identified={id:'canonical-customer',name:'Pessoa de exemplo',phoneHint:'',incomplete:true}
 async function chooseIdentified(label:string){

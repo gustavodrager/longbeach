@@ -57,7 +57,6 @@ const OrdersPage = lazy(() => import('./features/attendance/AttendancePages').th
 const ReceivePage = lazy(() => import('./features/attendance/PaymentPages').then(module => ({ default: module.ReceivePage })))
 const ReceiveHomePage = lazy(() => import('./features/attendance/ReceiveHomePage').then(module => ({ default: module.ReceiveHomePage })))
 const DeskReceivablesPage = lazy(() => import('./features/finance/DeskReceivablesPage').then(module => ({ default: module.DeskReceivablesPage })))
-const OnlinePaymentRecoveryPage = lazy(() => import('./features/attendance/OnlinePaymentRecoveryPage').then(module => ({ default: module.OnlinePaymentRecoveryPage })))
 const ReceiptPage = lazy(() => import('./features/attendance/PaymentPages').then(module => ({ default: module.ReceiptPage })))
 const BarOverviewPage = lazy(() => import('./features/attendance/ReportPages').then(module => ({ default: module.BarOverviewPage })))
 const BarReportPage = lazy(() => import('./features/attendance/ReportPages').then(module => ({ default: module.BarReportPage })))
@@ -125,9 +124,6 @@ function OperationalRoutes() {
     <Route path="conta" element={<AccountPage />} />
     {!demoMode && <Route path="solicitacoes-clientes" element={<RequestManagement />} />}
     {!demoMode && <Route path="minhas-contas" element={<LegacyDestination to="/minha-area/pagamentos" />} />}
-    {!demoMode && <Route path="recebimentos" element={bar('finance:read', <BillingPage admin />)} />}
-    {!demoMode && <Route path="recebimentos/conciliacao" element={<LegacyDestination to="/recebimentos" />} />}
-    {!demoMode && <Route path="recebimentos/conciliacao-bar" element={<LegacyDestination to="/recebimentos" />} />}
     {!demoMode && <Route path="notas-recebidas" element={<Permission permission="fiscal:invoices:manage"><ReceivedInvoicesPage /></Permission>} />}
     <Route path="financeiro/historico" element={<FinancialHistoryPage />} />
     <Route path="financeiro/controle-mensal" element={<MonthlyControlPage />} />
@@ -166,7 +162,6 @@ function OperationalRoutes() {
       <Route path="atendimento/receber" element={bar('bar:sales:operate', <ReceiveHomePage />)} />
       <Route path="atendimento/receber/:tabId" element={bar('bar:sales:operate', <ReceivePage />)} />
       <Route path="atendimento/a-receber" element={bar('finance:receive', <DeskReceivablesPage />)} />
-      <Route path="atendimento/pagamento-online/:tabId/:paymentId" element={bar('bar:sales:operate', <OnlinePaymentRecoveryPage />)} />
       <Route path="atendimento/comprovante/:tabId/:paymentId" element={bar('bar:sales:read', <ReceiptPage />)} />
       <Route path="atendimento/caixa" element={<LegacyDestination to="/bar/caixa" />} />
       <Route path="bar" element={<BarLayout />}>
@@ -183,7 +178,6 @@ function OperationalRoutes() {
         <Route path="indicadores" element={bar('bar:finance:read', <BarOverviewPage />)} />
         <Route path="indicadores/:metric" element={bar('bar:finance:read', <BarReportPage />)} />
         <Route path="registros/:kind/:resourceId" element={bar('bar:finance:read', <BarSourcePage />)} />
-        <Route path="conciliacao" element={<LegacyDestination to="/recebimentos" />} />
       </Route>
       <Route path="importacoes" element={bar('users:manage', <ImportPage />)} />
     </>}

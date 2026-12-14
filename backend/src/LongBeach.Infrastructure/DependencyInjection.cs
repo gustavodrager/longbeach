@@ -58,9 +58,6 @@ public static class DependencyInjection
         services.AddScoped<LongBeach.Application.Finance.IOpenReceivables, LongBeach.Infrastructure.Finance.OpenReceivablesService>();
         services.AddScoped<LongBeach.Application.Finance.IPartnerInvestments, LongBeach.Infrastructure.Finance.PartnerInvestmentsService>();
         LongBeach.Infrastructure.Finance.ExpenseAttachmentRegistration.AddExpenseAttachments(services);
-        services.AddScoped<LongBeach.Infrastructure.C6.IC6BankingApi, LongBeach.Infrastructure.C6.C6BankingApi>();
-        services.AddSingleton<LongBeach.Infrastructure.Finance.C6BankingWorker>();
-        services.AddSingleton<LongBeach.Application.Finance.IC6Collection>(sp => sp.GetRequiredService<LongBeach.Infrastructure.Finance.C6BankingWorker>());
         services.AddHttpClient("PagBankEdi", client => client.Timeout = TimeSpan.FromSeconds(45))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         services.AddSingleton<LongBeach.Infrastructure.Finance.PagBankEdiWorker>();
@@ -108,9 +105,6 @@ public static class DependencyInjection
         {
             if (configuration.GetValue("Messaging:Enabled", false))
                 services.AddHostedService<LongBeach.Infrastructure.Messaging.MessagingWorker>();
-            services.AddHostedService<LongBeach.Infrastructure.Billing.BillingWorker>();
-            services.AddHostedService<LongBeach.Infrastructure.Payments.PagBankReconciliationWorker>();
-            services.AddHostedService(sp => sp.GetRequiredService<LongBeach.Infrastructure.Finance.C6BankingWorker>());
             services.AddHostedService(sp => sp.GetRequiredService<LongBeach.Infrastructure.Finance.PagBankEdiWorker>());
             services.AddHostedService(sp => sp.GetRequiredService<LongBeach.Infrastructure.Fiscal.SefazDfeCollector>());
             services.AddHostedService<AuthorizationCatalogBootstrapper>();

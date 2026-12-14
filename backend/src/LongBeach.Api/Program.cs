@@ -213,8 +213,6 @@ app.MapClientPortalEndpoints();
 app.MapTeachingEndpoints();
 app.MapStaffAccessEndpoints();
 app.MapOwnerOverviewEndpoints();
-app.MapBillingEndpoints();
-app.MapC6PixEndpoints();
 app.MapBarEndpoints();
 app.MapBarShoppingListEndpoints();
 app.MapBarChecklistEndpoints();
