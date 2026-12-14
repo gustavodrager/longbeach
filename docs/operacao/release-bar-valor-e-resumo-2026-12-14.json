@@ -1,0 +1,27 @@
+{
+  "published_date_sao_paulo": "2026-12-14",
+  "status": "published-and-verified",
+  "source_commit": "9ec2e7254cb6b89b50e946aaee791f45eea44a8f",
+  "pr": [
+    176
+  ],
+  "authorization": "Owner wrote 'publica'",
+  "workflow_run": 49352466800,
+  "scope": "API and site, no migration. Add a value from the comanda sale screen; no-money shift summary for the Bar profile",
+  "api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:8bc603f57703b3072e9b9bfa3c132ad4d70cfbcca89c5d2376fabbcc49e09c2f",
+  "api_previous_digest": "sha256:c592f0010e05243dd2eacf6a4999bd376f0b78b175c4f6a3ee6798810a2ce28a",
+  "web_digest": "sha256:50e58ba3e4e14257c7f99f85419a453e1de2b5e78f4e7a788a4074c3430de8df",
+  "hosting_version": "sites/parsero-prod-20261022/versions/cec257c0e912fd1f",
+  "hosting_previous_version": "sites/parsero-prod-20261022/versions/bef9e0054409e344",
+  "rollback": "phase.py rollback in the evidence folder; previous Hosting version above",
+  "verification": {
+    "public_files_verified": 91,
+    "api_readiness": 200,
+    "api_error_log_lines": 0,
+    "anonymous_team_summary": 401,
+    "authenticated_ui_verified": false,
+    "authenticated_ui_scope": "Not checked: the signed-in browser still offered the update; it was left for the owner to apply. The Bar profile view needs the Bar login",
+    "business_writes": 0
+  },
+  "evidence_relative_to_checkout": "../evidencias/publicacao-bar-valor-e-resumo-2026-12-14"
+}
