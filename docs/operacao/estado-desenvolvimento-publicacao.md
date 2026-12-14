@@ -26,7 +26,9 @@ A revisão #78 integrou a exclusão de turmas com histórico (`24ca888`). A revi
 
 ## Publicação concluída
 
-**Mais recente (14/12/2026):** API e site no commit `c6175f798c2353cf02b26849ad25115c79c8adf4` (PR #162: dois professores por turma e limite opcional de alunos; schema 40). Antes, no mesmo dia, o site recebeu o resumo financeiro da Visão geral (PR #161, `7238255`). Recibos: `release-turmas-dois-professores-2026-12-14.json` e `release-resumo-financeiro-2026-12-14.json`.
+**Mais recente (14/12/2026):** API e site no commit `a199687207163d4befa573ad46da8ff7586c4bb4` (PR #164: excluir um mês do controle mensal e começar um mês em branco; PR #165: checklist diário do Bar; schema 40). O controle de setembro de 2026 foi excluído a pedido do proprietário, com cópia nas evidências privadas. Recibo: `release-checklist-e-excluir-mes-2026-12-14.json`.
+
+Antes, no mesmo dia: API e site no commit `c6175f798c2353cf02b26849ad25115c79c8adf4` (PR #162: dois professores por turma e limite opcional de alunos; schema 40). Antes, no mesmo dia, o site recebeu o resumo financeiro da Visão geral (PR #161, `7238255`). Recibos: `release-turmas-dois-professores-2026-12-14.json` e `release-resumo-financeiro-2026-12-14.json`.
 
 **Anterior (13/12/2026):** somente o site, no commit `acb1ce82a7195e7f5126249e619168f54c6a2d85` (PR #159: primeiro lote de UX). A API segue no commit `43fe45b`. Release: https://github.com/gustavodrager/longbeach/actions/runs/49196920054 · Recibo: `release-ux-primeiro-lote-2026-12-13.json`.
 
