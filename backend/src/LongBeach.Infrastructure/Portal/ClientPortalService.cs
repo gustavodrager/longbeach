@@ -220,7 +220,7 @@ public sealed class ClientPortalService(LongBeachDbContext db, TimeProvider time
             var midnight=new DateTimeOffset(day.ToDateTime(TimeOnly.MinValue),TimeSpan.FromHours(-3));
             var started=CourtHours.TryMinute(Text(p,"startTime"),false,out var begins)&&midnight.AddMinutes(begins)<=time.GetUtcNow();
             var past=CourtHours.TryMinute(Text(p,"endTime"),true,out var end)&&midnight.AddMinutes(end)<time.GetUtcNow();
-            result.Add(new(key,source.Id,kind,title,date,Text(p,"startTime"),Text(p,"endTime"),Name("courts",Id(p,"courtId")),Id(p,"teacherId")==Guid.Empty?"":Name("team",Id(p,"teacherId")),status,
+            result.Add(new(key,source.Id,kind,title,date,Text(p,"startTime"),Text(p,"endTime"),Name("courts",Id(p,"courtId")),Id(p,"teacherId")==Guid.Empty?"":Name("team",Id(p,"teacherId"))+(Id(p,"secondTeacherId")==Guid.Empty?"":" e "+Name("team",Id(p,"secondTeacherId"))),status,
                 "Chegue alguns minutos antes. Para ajustes, envie uma solicitação à equipe.",!started&&status is not ("Cancelada" or "Concluída"),past&&status!="Cancelada"&&!ratings.ContainsKey(key),ratings.GetValueOrDefault(key,0) is var score&&score>0?score:null,Text(p,"activityKind")));
         }
         foreach(var r in rows.Where(r=>r.Kind=="reservations"))
@@ -372,7 +372,7 @@ public sealed class ClientPortalService(LongBeachDbContext db, TimeProvider time
         {
             var day=DateOnly.ParseExact(request.Date,"yyyy-MM-dd");
             bool Overlaps(JsonObject other)=>string.CompareOrdinal(Text(other,"startTime"),request.EndTime)<0&&string.CompareOrdinal(Text(other,"endTime"),request.StartTime)>0;
-            Require(!rows.Where(r=>r.Kind is "classes" or "reservations" && r.Id!=id).Select(Data).Any(other=>Id(other,"teacherId")==request.TeacherId&&Overlaps(other)&&
+            Require(!rows.Where(r=>r.Kind is "classes" or "reservations" && r.Id!=id).Select(Data).Any(other=>(Id(other,"teacherId")==request.TeacherId||Id(other,"secondTeacherId")==request.TeacherId)&&Overlaps(other)&&
                 (Text(other,"date")==request.Date&&Text(other,"status")!="Cancelada"||other["weekDay"] is not null&&other["weekDay"]!.GetValue<int>()==(int)day.DayOfWeek&&ClassDeletionRules.IsScheduledOn(JsonSerializer.SerializeToElement(other),day))),"O professor já tem uma atividade neste horário.");
         }
         var error=OperationalValidation.Validate("reservations",id,JsonSerializer.SerializeToElement(p),snapshot,Today);Require(error is null,error??"");

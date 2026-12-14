@@ -1,3 +1,4 @@
+import { classTeacherNames } from '../features/arena/classTeachers'
 import { ClassStudents } from '../features/arena/ClassStudents'
 import { formatMonth, formatPhone } from '../lib/inputFormatting'
 import { CustomerPicker } from '../features/customers/CustomerPicker'
@@ -123,7 +124,9 @@ export function ClassDetailsPage(){
         <Group title="Turma e professor">
           <Field label="Nível" required value={form.name} onChange={name=>setForm({...form,name})} options={[...(!classLevels.includes(form.name)?[{value:form.name,label:`${form.name} (cadastro anterior)`}]:[]),...classLevels]} />
           <Field label="Esporte" required value={form.sport} onChange={sport=>setForm({...form,sport})} />
-          <Field label="Professor" required disabled={!canChooseTeacher} value={form.teacherId} onChange={teacherId=>setForm({...form,teacherId})} options={[{value:'',label:'Escolha o professor'},...(canChooseTeacher?data.team.filter(item=>item.status==='Ativo'||item.id===form.teacherId).map(item=>({value:item.id,label:item.name})):form.teacherId?[{value:form.teacherId,label:'Professor atual'}]:[])]} />
+          <Field label="Professor" required disabled={!canChooseTeacher} value={form.teacherId} onChange={teacherId=>setForm({...form,teacherId,...(teacherId===form.secondTeacherId?{secondTeacherId:''}:{})})} options={[{value:'',label:'Escolha o professor'},...(canChooseTeacher?data.team.filter(item=>item.status==='Ativo'||item.id===form.teacherId).map(item=>({value:item.id,label:item.name})):form.teacherId?[{value:form.teacherId,label:'Professor atual'}]:[])]} />
+          <Field label="Segundo professor" disabled={!canChooseTeacher||!form.teacherId} value={form.secondTeacherId??''} onChange={secondTeacherId=>setForm({...form,secondTeacherId})} options={[{value:'',label:'Nenhum'},...(!form.teacherId?[]:canChooseTeacher?data.team.filter(item=>item.id!==form.teacherId&&(item.status==='Ativo'||item.id===form.secondTeacherId)).map(item=>({value:item.id,label:item.name})):form.secondTeacherId?[{value:form.secondTeacherId,label:'Professor atual'}]:[])]} />
+          <Field label="Limite de alunos" type="number" min={1} max={50} step="1" placeholder="Sem limite" value={form.studentLimit??''} onChange={v=>setForm({...form,studentLimit:v===''?null:Number(v)})} />
         </Group>
         <Group title="Dia e horário">
           <Field label="Dia da semana" value={form.weekDay} onChange={v=>setForm({...form,weekDay:Number(v)})} options={[1,2,3,4,5,6,0].map(day=>({value:String(day),label:weekdays[day]}))} />
@@ -138,7 +141,7 @@ export function ClassDetailsPage(){
       <section className="operation-card">
         {existing.deletedAt&&<p className="arena-message">Turma excluída em {deletionDateLabel(existing.deletedAt)}. Alunos, presenças e registros financeiros preservados para consulta.</p>}
         <h2>Dia e horário</h2>
-        <DetailList items={[["Nível",existing.name],["Esporte",existing.sport],["Professor",canChooseTeacher?data.team.find(item=>item.id===existing.teacherId)?.name:'Acesso restrito'],["Horário",`${weekdays[existing.weekDay]} · ${existing.startTime}–${existing.endTime}`]]} />
+        <DetailList items={[["Nível",existing.name],["Esporte",existing.sport],[existing.secondTeacherId?"Professores":"Professor",canChooseTeacher?classTeacherNames(existing,data.team):'Acesso restrito'],...(existing.studentLimit?[["Limite de alunos",String(existing.studentLimit)] as [string,string]]:[]),["Horário",`${weekdays[existing.weekDay]} · ${existing.startTime}–${existing.endTime}`]]} />
         {existing.notes&&<Disclosure title="Observações"><p className="detail-notes">{existing.notes}</p></Disclosure>}
         <ClassDeletionAction key={existing.id} lesson={existing} returnTo={returnTo} returnState={location.state?.returnState} />
       </section>

@@ -1,3 +1,4 @@
+import { classTeacherNames } from '../features/arena/classTeachers'
 import { formatMonth } from '../lib/inputFormatting'
 import { ModalPanel, ContextLink } from '../components/managementUi'
 import { useOperations } from '../features/operations/DemoDataProvider'
@@ -29,7 +30,7 @@ export function AgendaActivityDetails({ selected, onClose, returnLabel = 'Agenda
         <ContextLink className="primary-link" state={{ returnLabel }} to={filters.href(`/mensalistas/${group.id}`, { month: selected.date.slice(0, 7) })}>Ver grupo</ContextLink>
       </> : <p>Detalhes do grupo indisponíveis para seu acesso.</p> : selected.isClass ? lesson ? <>
         <h3>{lesson.deletedAt ? 'Histórico da turma' : 'Turma e matrículas atuais'}</h3>
-        <DetailList items={[["Professor", (data.canLookup?.('team') ?? data.canRead('team')) ? data.team.find(row => row.id === lesson.teacherId)?.name ?? 'Não informado' : 'Acesso restrito'], ["Situação", classStatus(lesson)], [lesson.deletedAt ? "Matrículas na data" : "Matrículas ativas", enrolled ? String(enrolled.length) : 'Acesso restrito']]} />
+        <DetailList items={[[lesson.secondTeacherId ? "Professores" : "Professor", (data.canLookup?.('team') ?? data.canRead('team')) ? classTeacherNames(lesson, data.team) || 'Não informado' : 'Acesso restrito'], ["Situação", classStatus(lesson)], [lesson.deletedAt ? "Matrículas na data" : "Matrículas ativas", enrolled ? String(enrolled.length) : 'Acesso restrito']]} />
         <h3>Alunos</h3>{!data.canRead('students') || !enrolled ? <p>Acesso restrito aos alunos.</p> : enrolled.length ? <ul>{enrolled.map(row => <li key={row.id}>{data.students.find(student => student.id === row.studentId)?.name ?? 'Aluno não disponível'}</li>)}</ul> : <p>{lesson.deletedAt ? 'Nenhuma matrícula elegível nesta data.' : 'Nenhuma matrícula ativa no cadastro atual.'}</p>}
         {lesson.notes && <><h3>Observações</h3><p className="detail-notes">{lesson.notes}</p></>}
         <ContextLink className="primary-link" state={{ returnLabel }} to={`/escola/turmas/${lesson.id}`}>Ver turma</ContextLink>

@@ -114,6 +114,11 @@ public static class OperationalEndpoints
             if (!prepared.Allowed) return Results.Forbid();
             var incoming = prepared.Body;
             if (kind == "rentalGroups") RentalMusicPreferences.PreserveOmitted(incoming, record?.Payload);
+            // An app opened before these fields existed saves classes without them: keep what is stored.
+            if (kind == "classes" && record is not null)
+                foreach (var field in new[] { "secondTeacherId", "studentLimit" })
+                    if (!incoming.ContainsKey(field) && ParsePayload(record.Payload).TryGetProperty(field, out var stored))
+                        incoming[field] = JsonNode.Parse(stored.GetRawText());
             if (kind == "inventory")
             {
                 // A movement may have advanced the material while its metadata form was open.
@@ -297,7 +302,7 @@ public static class OperationalEndpoints
         {
             "team" when !http.User.HasClaim("can_manage_staff", "true") => ["id", "version", "name", "role", "status"],
             "students" when !Menu("students") => ["id", "version", "name", "status", "customerId"],
-            "classes" when !Menu("classes") => ["id", "version", "name", "status", "teacherId", "courtId", "weekDay", "weekDays", "startTime", "endTime", "startDate", "endDate", "capacity", "studentIds", "deletedAt", "deletedEffectiveDate", "deletedPreviousStatus"],
+            "classes" when !Menu("classes") => ["id", "version", "name", "status", "teacherId", "secondTeacherId", "studentLimit", "courtId", "weekDay", "weekDays", "startTime", "endTime", "startDate", "endDate", "capacity", "studentIds", "deletedAt", "deletedEffectiveDate", "deletedPreviousStatus"],
             "courts" when !Menu("agenda.settings") => ["id", "version", "name", "status", "openingTime", "closingTime", "operatingDays", "scheduleConfirmed"],
             "reservations" when !Menu("agenda") => ["id", "version", "name", "courtId", "date", "startTime", "endTime", "status", "activityKind", "teacherId", "rentalGroupId"],
             _ => null
