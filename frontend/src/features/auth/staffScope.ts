@@ -19,7 +19,6 @@ const paths: [string, string][] = [
   ['/bar/indicadores', 'reports'], ['/bar/registros', 'reports'], ['/bar/conciliacao', 'finance'],
   ['/bar/notas-recebidas', 'stock'], ['/bar', 'stock'],
   ['/professor/presencas', 'teaching.attendance'], ['/professor/turmas', 'teaching.classes'], ['/professor', 'teaching.today'],
-  ['/whatsapp/automacao', 'messaging.automation'], ['/whatsapp/envios', 'messaging.sends'], ['/whatsapp', 'messaging'],
   ['/agenda/funcionamento', 'agenda.settings'], ['/quadras', 'agenda.settings'], ['/agenda', 'agenda'],
   ['/clientes', 'customers'], ['/mensalistas', 'recurring'], ['/escola/matriculas', 'enrollments'], ['/escola/presencas', 'presences'], ['/escola', 'classes'], ['/alunos', 'students'],
   ['/financeiro/historico', 'reports'], ['/financeiro', 'finance'], ['/notas-recebidas', 'stock'],
