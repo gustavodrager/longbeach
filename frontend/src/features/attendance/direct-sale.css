@@ -24,6 +24,8 @@
 .lb-direct-sale .lb-direct-identification>.lb-customer-identification { flex:1 0 100%; padding:12px; margin:0; border-radius:10px; }
 .lb-direct-sale .lb-direct-identification>.lb-customer-identification h2 { font-size:18px; }
 .lb-direct-sale .lb-direct-identification>.ux-notice { flex-basis:100%; margin:0; }
+.lb-direct-sale .lb-direct-identification>.lb-tab-charge { flex-basis:100%; display:grid; gap:10px; margin:0; padding:12px; }
+.lb-direct-sale .lb-direct-identification>.lb-tab-charge h2 { margin:0; font-size:18px; }
 .lb-direct-sale .lb-direct-consumption-title { margin:0 0 2px; font-size:14px; line-height:1.4; color:var(--ux-muted); }
 .lb-direct-sale .lb-direct-consumption-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--ux-line); }
 .lb-direct-sale .lb-direct-consumption-row:last-of-type { border-bottom:0; }

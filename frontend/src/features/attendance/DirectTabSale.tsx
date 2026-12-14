@@ -1,11 +1,13 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { apiFetch } from '../../lib/http'
 import { Link, useSearchParams } from 'react-router-dom'
 import { hasPermission, hasStaffAction, hasStaffMenu } from '../auth/access'
 import { useAuth } from '../auth/authContext'
 import { BarFrame, LoadState, useBarConnection } from './Core'
-import { Header, Icon, Products, Summary } from './components'
-import { money, useBarData, type CatalogItem, type Tab, type TabItem } from './api'
+import { Feedback, Header, Icon, Products, Summary } from './components'
+import { money, useBarCommand, useBarData, useIntent, type CatalogItem, type Tab, type TabItem } from './api'
+import { TabChargeForm, TabChargeRows, tabCharges } from './TabCharges'
 import { SaleDestination } from './SaleDestination'
 import { TabNameEditor } from './TabNameEditor'
 import { tabTitle } from './tabTitle'
@@ -16,6 +18,8 @@ import './direct-sale.css'
 
 export function DirectTabSale({ tabId }: { tabId: string }) {
   const { user } = useAuth(); const connection = useBarConnection()
+  const charge = useBarCommand(); const chargeIntent = useIntent(tabId); const [addingValue, setAddingValue] = useState(false)
+  const canAddValue = Boolean(hasPermission(user,'bar:sales:operate') && hasStaffMenu(user,'bar.tabs') && hasStaffAction(user,'bar.tabs'))
   const [search] = useSearchParams()
   const requestedReturn = search.get('retorno')
   const returnTo = requestedReturn && /^\/atendimento\/comandas(?:\?|$)/.test(requestedReturn) ? requestedReturn : ''
@@ -43,6 +47,8 @@ export function DirectTabSale({ tabId }: { tabId: string }) {
   const pendingProducts = new Set(allPending.productIds)
   const navigationLocked = sales.adding > 0 || removal.adding > 0
   const settled = removalSettled && !allPending.blocked && pending.length === 0 && sales.adding === 0 && !sales.saving && !sales.storageError
+  // A value waits for the products still being registered, so both reach the tab in order.
+  const chargeWaits = pending.length > 0 || sales.adding > 0 || sales.saving || removal.queue.entries.length > 0 || removal.saving || removal.adding > 0
   const quantities = new Map<string, number>()
   tab?.items.filter(item => ['Accepted','Fulfilled'].includes(item.state)).forEach(item => quantities.set(item.productId,(quantities.get(item.productId) ?? 0)+item.quantity))
   const registered = Array.from(quantities,([productId,quantity])=>({productId,quantity}))
@@ -73,9 +79,14 @@ export function DirectTabSale({ tabId }: { tabId: string }) {
             <h2>{tabTitle(tab!)}</h2>
           </header>
           <div className="lb-direct-account-body">
-            <div className="lb-direct-identification"><TabNameEditor tab={tab!} disabled={navigationLocked || !connection.online} /><SaleDestination tab={tab} locked={navigationLocked || !connection.online} hasDraft={false} /></div>
+            <div className="lb-direct-identification"><TabNameEditor tab={tab!} disabled={navigationLocked || !connection.online} /><SaleDestination tab={tab} locked={navigationLocked || !connection.online} hasDraft={false} />
+              {open && canAddValue && <button type="button" className="ux-button secondary" aria-expanded={addingValue} disabled={navigationLocked || !connection.online || charge.busy} onClick={() => setAddingValue(value => !value)}>Adicionar valor</button>}
+              {open && canAddValue && addingValue && <TabChargeForm tabId={tabId} command={charge} intent={chargeIntent} disabled={charge.busy} blocked={chargeWaits || navigationLocked || !connection.online} onClose={() => setAddingValue(false)} />}</div>
+            {open && addingValue && chargeWaits && <p className="ux-note">Aguarde os produtos em registro antes de adicionar o valor.</p>}
+            <Feedback error={charge.error} message={charge.message} />
             <div className="lb-direct-consumption-heading"><h3 className="lb-direct-consumption-title">Na comanda</h3><TabItemHistory tab={tab!} /></div>
-            {consumption.size === 0 && <p className="ux-note">Nenhum consumo confirmado.</p>}
+            {consumption.size === 0 && tabCharges(tab!).length === 0 && <p className="ux-note">Nenhum consumo confirmado.</p>}
+            <TabChargeRows tab={tab!} />
             {Array.from(consumption,([key,item])=>{
               // Repeating goes through the same direct sale as the catalog: today's price and no notes.
               const product = catalog.data?.find(row=>row.id===item.productId)
