@@ -43,6 +43,7 @@ public sealed class BarAuthorizationTests
     }
 
     [Theory]
+    [InlineData("/api/v1/bar/team-summary")]
     [InlineData("/api/v1/bar/catalog")]
     [InlineData("/api/v1/bar/products")]
     [InlineData("/api/v1/bar/stock/balances")]

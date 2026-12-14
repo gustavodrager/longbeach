@@ -1,4 +1,5 @@
 import { DirectTabSale } from './DirectTabSale'
+import { TabChargeForm, TabChargeRows, tabCharges } from './TabCharges'
 import { PaymentResultNotice } from './PaymentResultNotice'
 import { ITEM_REMOVAL_REASON, ItemRemovalConfirmation, readPendingItemRemoval, type ItemRemovalAction, type PendingItemRemoval } from './ItemRemovalConfirmation'
 import { tabTitle, tabCustomerName, personName } from './tabTitle'
@@ -172,7 +173,7 @@ export function TabDetailsPage() {
   const now = useAttentionClock()
   const command = useBarCommand(); const intent = useIntent(tabId); const { user } = useAuth()
   const directPending = useDirectSalesPending(tabId, user?.id)
-  const [addingValue, setAddingValue] = useState(false); const [chargeValue, setChargeValue] = useState(''); const [chargeDescription, setChargeDescription] = useState('')
+  const [addingValue, setAddingValue] = useState(false)
   const [adjusting, setAdjusting] = useState(false); const [adjustmentKind, setAdjustmentKind] = useState('Discount'); const [adjustmentValue, setAdjustmentValue] = useState(''); const [adjustmentReason, setAdjustmentReason] = useState('')
   const removalScope = `${user?.id}:${tabId}`
   const [selected, setSelected] = useState<{ scope: string; itemId: string; action: ItemRemovalAction } | null>(null)
@@ -251,8 +252,8 @@ export function TabDetailsPage() {
         }}>{label}</button>)}</div>
       <div className="lb-tab-section" role="tabpanel" id={`panel-${tabId}-consumo`} aria-labelledby={`tab-${tabId}-consumo`} hidden={section !== 'consumo'} tabIndex={0}>
         {pendingItems.length > 0 && <section className="ux-panel lb-tab-pending" aria-label="Pedidos pendentes da comanda"><h2>Pedidos pendentes ({pendingItems.length})</h2><p className="ux-note">Confira o aceite e a entrega aqui, sem sair da comanda.</p>{pendingItems.map(renderItem)}</section>}
-        {addingValue && canAddValue && tab.state === 'Open' && <form className="ux-panel" onSubmit={async event => { event.preventDefault(); if (removalBlocked || query.isFetching) return; const amount = parseAmount(chargeValue); if (!Number.isFinite(amount) || amount <= 0) { command.setError('Informe um valor maior que zero.'); return } const result = await command.run(() => postBar<Tab>(`/tabs/${tabId}/charges`, { operationId: intent('charge'), amount, description: chargeDescription.trim() || null })); if (result.ok) { intent('charge', true); setAddingValue(false); setChargeValue(''); setChargeDescription(''); command.setMessage('Valor adicionado à comanda.') } }}><h2>Adicionar valor</h2><label className="ux-field">Valor (R$)<FormattedInput format="money" required value={chargeValue} disabled={command.busy || removalBlocked} onValueChange={value => { setChargeValue(value); intent('charge', true) }} /></label><label className="ux-field">Descrição (opcional)<input maxLength={500} value={chargeDescription} disabled={command.busy || removalBlocked} onChange={event => { setChargeDescription(event.target.value); intent('charge', true) }} /></label><div className="ux-actions"><button className="ux-button primary" disabled={command.busy || removalBlocked || query.isFetching}>Adicionar à comanda</button><button type="button" className="ux-button secondary" onClick={() => setAddingValue(false)}>Cancelar</button></div></form>}      {(!tab.items.length || tab.items.some(item => !['Requested', 'Accepted'].includes(item.state))) && <section className="ux-panel"><h2>Consumo e pedidos</h2>{!tab.items.length && <p>{tab.state === 'Open' ? 'Adicione os primeiros produtos.' : 'Nenhum consumo registrado nesta comanda.'}</p>}{tab.items.filter(item => !['Requested', 'Accepted'].includes(item.state)).map(renderItem)}</section>}
-      {tab.history?.some(row => row.kind === 'ChargeAdded') && <section className="ux-panel"><h2>Valores adicionados</h2>{tab.history.filter(row => row.kind === 'ChargeAdded').map(row => <article className="ux-list-row" key={row.id}><div><strong>{row.reason || 'Valor adicional'}</strong><small>{dateTime(row.createdAtUtc)}</small></div><strong>{money(row.amount)}</strong></article>)}</section>}
+        {addingValue && canAddValue && tab.state === 'Open' && <TabChargeForm tabId={tabId!} command={command} intent={intent} disabled={command.busy || removalBlocked} blocked={removalBlocked || query.isFetching} onClose={() => setAddingValue(false)} />}      {(!tab.items.length || tab.items.some(item => !['Requested', 'Accepted'].includes(item.state))) && <section className="ux-panel"><h2>Consumo e pedidos</h2>{!tab.items.length && <p>{tab.state === 'Open' ? 'Adicione os primeiros produtos.' : 'Nenhum consumo registrado nesta comanda.'}</p>}{tab.items.filter(item => !['Requested', 'Accepted'].includes(item.state)).map(renderItem)}</section>}
+      {tabCharges(tab).length > 0 && <section className="ux-panel"><h2>Valores adicionados</h2><TabChargeRows tab={tab} /></section>}
 
       </div>
       <div className="lb-tab-section" role="tabpanel" id={`panel-${tabId}-pagamentos`} aria-labelledby={`tab-${tabId}-pagamentos`} hidden={section !== 'pagamentos'} tabIndex={0}>

@@ -1,0 +1,9 @@
+.lb-team-summary .ux-page { max-width:760px; }
+.lb-team-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-bottom:12px; }
+.lb-team-tile { display:grid; gap:4px; min-height:96px; padding:14px; border:1px solid var(--ux-line); border-radius:14px; color:inherit; text-decoration:none; }
+.lb-team-tile strong { font-size:28px; line-height:1.2; }
+.lb-team-tile small, .lb-team-stock small { color:var(--ux-muted); }
+.lb-team-tile.needs-attention { border-color:#b9851f; background:#fdf3da; }
+.lb-team-stock { list-style:none; margin:0; padding:0; }
+.lb-team-stock li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:10px 0; border-bottom:1px solid var(--ux-line); overflow-wrap:anywhere; }
+.lb-team-stock li:last-child { border-bottom:0; }

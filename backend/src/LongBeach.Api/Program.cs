@@ -215,6 +215,7 @@ app.MapOwnerOverviewEndpoints();
 app.MapBarEndpoints();
 app.MapBarShoppingListEndpoints();
 app.MapBarChecklistEndpoints();
+app.MapBarTeamSummaryEndpoints();
 app.MapReceivedInvoiceEndpoints();
 app.MapBarTabsEndpoints();
 app.MapImportEndpoints();
