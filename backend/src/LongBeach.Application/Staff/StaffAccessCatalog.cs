@@ -10,7 +10,13 @@ public static class StaffAccessCatalog
     private static readonly string[] Management = ["gestor"];
     private static readonly string[] Bar = ["bar", "atendente", "gestor"];
     private static readonly string[] Teaching = ["professor", "gestor"];
-    public static readonly StaffMenuDefinition[] Menus = [
+    // Áreas retiradas do produto (ADR-030). Tipos gravados e o seed do banco continuam citando estes ids, então eles
+    // ficam na lista completa e são ignorados na leitura. Tirá-los da lista mudaria o HasData e bloquearia contas.
+    private static readonly string[] Retired = [
+        "messaging","messaging.sends","messaging.automation","agenda.requests","materials","projects","maintenance",
+        "messaging.operate","messaging.sends.operate","messaging.automation.operate","agenda.requests.operate","materials.operate","materials.adjust","projects.operate","maintenance.operate"];
+    public static string[] Active(IEnumerable<string> ids) => ids.Where(id=>!Retired.Contains(id)).ToArray();
+    private static readonly StaffMenuDefinition[] AllMenus = [
         new("bar.sell","Vender","Bar","/atendimento/vender",Bar), new("bar.tabs","Comandas","Bar","/atendimento/comandas",Bar),
         new("bar.orders","Pedidos","Bar","/atendimento/pedidos",Bar), new("bar.receive","Receber","Bar","/atendimento/receber",Bar), new("bar.cash","Meu caixa","Bar","/bar/caixa",Bar),
         new("teaching.today","Aulas de hoje","Minhas aulas","/professor",Teaching),new("teaching.classes","Minhas turmas","Minhas aulas","/professor/turmas",Teaching),new("teaching.attendance","Presenças","Minhas aulas","/professor/presencas",Teaching),
@@ -21,12 +27,14 @@ public static class StaffAccessCatalog
         new("materials","Materiais","Arena","/administracao/materiais",Operations),new("receivables","A receber da arena","Arena","/atendimento/a-receber",Operations),new("projects","Projetos","Arena","/projetos",Operations),new("maintenance","Manutenção","Arena","/manutencao",Operations),
         new("finance","Financeiro","Gestão","/financeiro",Management),new("stock","Estoque e compras","Gestão","/bar/produtos",Management),new("reports","Relatórios","Gestão","/bar/indicadores",Management),new("administration","Administração","Gestão","/importacoes",Management)
     ];
-    public static readonly StaffActionDefinition[] Actions = Menus.Where(m=>!m.Id.StartsWith("teaching.",StringComparison.Ordinal)).SelectMany(m=>
+    private static readonly StaffActionDefinition[] AllActions = AllMenus.Where(m=>!m.Id.StartsWith("teaching.",StringComparison.Ordinal)).SelectMany(m=>
         m.Id.StartsWith("bar.",StringComparison.Ordinal) ? new[]{new StaffActionDefinition(m.Id,m.Label,m.Id,m.TypeIds)} :
         m.Id is "overview" or "reports" ? [] : new[]{new StaffActionDefinition(m.Id+".operate",m.Id=="receivables"?"Registrar recebimento":"Alterar",m.Id,m.TypeIds)})
         .Concat([new("teaching.presence","Registrar presença","teaching.attendance",Teaching),new("bar.supervise","Supervisionar comandas e caixas","bar.tabs",Management),new("bar.refund","Estornar recebimentos","bar.receive",Management),
             new("customers.merge","Unificar clientes","customers",Management,["customers.operate"]),new("materials.adjust","Corrigir saldo de materiais","materials",Management,["materials.operate"]),new("stock.fiscal","Importar notas fiscais","stock",Management,["stock.operate"])])
         .ToArray();
+    public static readonly StaffMenuDefinition[] Menus = AllMenus.Where(m=>!Retired.Contains(m.Id)).ToArray();
+    public static readonly StaffActionDefinition[] Actions = AllActions.Where(a=>!Retired.Contains(a.Id)).ToArray();
     public static StaffAccessCatalogResponse Response() => new(Menus, Actions);
     public static string Role(string type) => type switch { "professor"=>SystemRoles.Teacher,"gestor"=>SystemRoles.Manager,"bar" or "atendente"=>SystemRoles.Operations,_=>throw new StaffAccessException("Tipo de acesso inválido.") };
     public static Guid Id(string type) => type switch {"bar"=>Guid.Parse("671612c0-e086-4bc1-92ed-000000000001"),"professor"=>Guid.Parse("671612c0-e086-4bc1-92ed-000000000002"),"atendente"=>Guid.Parse("671612c0-e086-4bc1-92ed-000000000003"),"gestor"=>Guid.Parse("671612c0-e086-4bc1-92ed-000000000004"),_=>throw new StaffAccessException("Tipo de acesso inválido.")};
@@ -61,29 +69,29 @@ public static class StaffAccessCatalog
     private static readonly string[] AddedAfterSeed = ["receivables", "receivables.operate"];
     public static StaffAccessType SeedDefault(string type)
     {
+        // Built from the complete lists, in their original order, so the seeded arrays never move.
         var full = Default(type);
-        return new(full.Id, full.Code, full.Name, full.Role, full.Menus.Except(AddedAfterSeed).ToArray(), full.Actions.Except(AddedAfterSeed).ToArray());
+        var menus=AllMenus.Where(m=>m.TypeIds.Contains(type)).Select(m=>m.Id).Except(AddedAfterSeed).ToArray();
+        var actions=AllActions.Where(a=>a.TypeIds.Contains(type)).Select(a=>a.Id).Except(AddedAfterSeed).ToArray();
+        return new(full.Id, full.Code, full.Name, full.Role, menus, actions);
     }
     public static string[] Permissions(StaffAccessType type)
     {
-        Validate(type.Code,type.Menus,type.Actions);
+        var menus=Active(type.Menus);var actions=Active(type.Actions);
+        Validate(type.Code,menus,actions);
         if(type.Role!=Role(type.Code))throw new StaffAccessException("Perfil incompatível com o tipo de acesso.");
         var p=new HashSet<string>(StringComparer.Ordinal);
         void Add(params string[] values){foreach(var v in values)p.Add(v);}
-        foreach(var m in type.Menus)
+        foreach(var m in menus)
         {
-            bool write=type.Actions.Contains(m.StartsWith("bar.",StringComparison.Ordinal)?m:m+".operate");
+            bool write=actions.Contains(m.StartsWith("bar.",StringComparison.Ordinal)?m:m+".operate");
             switch(m)
             {
                 case "bar.sell":case "bar.tabs":case "bar.orders":case "bar.receive": Add(SystemPermissions.BarCatalogRead,SystemPermissions.BarSalesRead,SystemPermissions.BarCashOperate);if(write)Add(SystemPermissions.BarSalesOperate);break;
                 case "bar.cash":Add(SystemPermissions.BarSalesRead,SystemPermissions.BarCashOperate);break;
                 case "customers":Add(SystemPermissions.CustomersRead);if(write)Add(SystemPermissions.CustomersWrite);break;
-                case "messaging":case "messaging.sends":Add(SystemPermissions.MessagingRead);if(write)Add(SystemPermissions.MessagingOperate);break;
-                case "messaging.automation":Add(SystemPermissions.MessagingRead);if(write)Add(SystemPermissions.MessagingManage);break;
-                case "agenda":case "agenda.settings":case "agenda.requests":case "recurring":Add(SystemPermissions.ProjectsRead,SystemPermissions.StudentsRead,SystemPermissions.EmployeesRead);if(write)Add(SystemPermissions.ProjectsWrite);if(m=="agenda.requests"&&write)Add(SystemPermissions.StudentsWrite);break;
+                case "agenda":case "agenda.settings":case "recurring":Add(SystemPermissions.ProjectsRead,SystemPermissions.StudentsRead,SystemPermissions.EmployeesRead);if(write)Add(SystemPermissions.ProjectsWrite);break;
                 case "classes":case "students":case "enrollments":case "presences":Add(SystemPermissions.StudentsRead,SystemPermissions.EmployeesRead);if(m=="classes")Add(SystemPermissions.ProjectsRead);if(write)Add(SystemPermissions.StudentsWrite);break;
-                case "materials":Add(SystemPermissions.InventoryRead);if(write)Add(SystemPermissions.InventoryWrite);break;
-                case "projects":case "maintenance":Add(SystemPermissions.ProjectsRead);if(write)Add(SystemPermissions.ProjectsWrite);break;
                 // Só registra recebimento: não lê despesas nem o restante do financeiro e não estorna.
                 case "receivables":if(write)Add(SystemPermissions.FinanceReceive);break;
                 case "finance":Add(SystemPermissions.FinanceRead);if(write)Add(SystemPermissions.FinanceWrite);break;
@@ -92,11 +100,10 @@ public static class StaffAccessCatalog
                 case "administration":Add(SystemPermissions.EmployeesRead,SystemPermissions.AuditRead,SystemPermissions.UsersManage);break;
             }
         }
-        if(type.Actions.Contains("bar.supervise"))Add(SystemPermissions.BarSupervise);
-        if(type.Actions.Contains("bar.refund"))Add(SystemPermissions.BarRefundApprove);
-        if(type.Actions.Contains("customers.merge"))Add(SystemPermissions.CustomersMerge);
-        if(type.Actions.Contains("materials.adjust"))Add(SystemPermissions.InventoryAdjust);
-        if(type.Actions.Contains("stock.fiscal"))Add(SystemPermissions.ReceivedInvoicesManage);
+        if(actions.Contains("bar.supervise"))Add(SystemPermissions.BarSupervise);
+        if(actions.Contains("bar.refund"))Add(SystemPermissions.BarRefundApprove);
+        if(actions.Contains("customers.merge"))Add(SystemPermissions.CustomersMerge);
+        if(actions.Contains("stock.fiscal"))Add(SystemPermissions.ReceivedInvoicesManage);
         return p.Intersect(ProfileAccess.Grants[type.Role],StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
     }
 }

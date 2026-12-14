@@ -11,9 +11,9 @@ public sealed class StaffAccessRulesTests
 {
     private static readonly DateTimeOffset Now=new(2026,11,4,12,0,0,TimeSpan.Zero);
     private static StaffAuthorization Resolver(params Guid[] owners)=>new(Options.Create(new StaffAccessOptions{OwnerUserIds=owners}));
-    private static User Managed(string type)
+    private static User Managed(string type,StaffAccessType? saved=null)
     {
-        var user=User.Create("Pessoa de teste","staff@example.test","hash");var template=StaffAccessCatalog.Default(type);
+        var user=User.Create("Pessoa de teste","staff@example.test","hash");var template=saved??StaffAccessCatalog.Default(type);
         user.AssignRole(new Role(template.Role));user.AttachStaffMembership(new(user.Id,Guid.NewGuid(),template));return user;
     }
     [Theory]
@@ -146,11 +146,33 @@ public sealed class StaffAccessRulesTests
     public void Gestor_keeps_business_administration_without_obtaining_staff_owner_authority()
     {
         var type=StaffAccessCatalog.Default("gestor");var grants=StaffAccessCatalog.Permissions(type);
-        Assert.Equal(SystemPermissions.All.Where(p=>p!=SystemPermissions.EmployeesWrite).Order(StringComparer.Ordinal),grants.Order(StringComparer.Ordinal));
+        // Messages and materials left the product (ADR-030), so no access type grants them any more.
+        string[] retired=[SystemPermissions.EmployeesWrite,SystemPermissions.MessagingRead,SystemPermissions.MessagingOperate,SystemPermissions.MessagingManage,
+            SystemPermissions.InventoryRead,SystemPermissions.InventoryWrite,SystemPermissions.InventoryAdjust];
+        Assert.Equal(SystemPermissions.All.Where(p=>!retired.Contains(p)).Order(StringComparer.Ordinal),grants.Order(StringComparer.Ordinal));
         Assert.False(Resolver().Resolve(Managed("gestor")).CanManageStaff);
         Assert.Throws<StaffAccessException>(()=>StaffAccessCatalog.Validate("gestor",["customers"],["customers.merge"]));
         Assert.Throws<StaffAccessException>(()=>StaffAccessCatalog.Validate("gestor",["materials"],["materials.adjust"]));
         Assert.Throws<StaffAccessException>(()=>StaffAccessCatalog.Validate("gestor",["stock"],["stock.fiscal"]));
+    }
+    [Theory]
+    [InlineData("atendente")]
+    [InlineData("gestor")]
+    public void A_saved_type_that_still_lists_retired_areas_keeps_its_access_without_showing_them(string code)
+    {
+        // What production and the database seed hold today.
+        var saved=StaffAccessCatalog.SeedDefault(code);
+        Assert.Contains("messaging",saved.Menus);Assert.Contains("materials.operate",saved.Actions);
+        Assert.NotEmpty(StaffAccessCatalog.Permissions(saved));
+        var session=Resolver().Resolve(Managed(code,saved));
+        Assert.NotEmpty(session.Permissions);Assert.Equal("/",session.StaffAccess!.HomePath);
+        foreach(var id in new[]{"messaging","messaging.sends","agenda.requests","materials","projects","maintenance"})
+        {
+            Assert.DoesNotContain(id,session.StaffAccess.Menus);Assert.DoesNotContain(id+".operate",session.StaffAccess.Actions);
+            Assert.DoesNotContain(StaffAccessCatalog.Response().Menus,m=>m.Id==id);
+            Assert.DoesNotContain(StaffAccessCatalog.Response().Actions,a=>a.MenuId==id);
+        }
+        Assert.Contains("agenda",session.StaffAccess.Menus);
     }
     [Fact]
     public async Task New_staff_phone_login_has_a_restricted_first_access_and_google_cannot_skip_password()
