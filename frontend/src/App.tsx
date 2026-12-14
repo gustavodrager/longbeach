@@ -1,7 +1,6 @@
 const SchoolLegacyRedirect = lazy(() => import('./pages/ArenaPages').then(module => ({ default: module.SchoolLegacyRedirect })))
 import { LegacyDestination, BarDestination, MissingDestination } from './components/RouteDestinations'
 import { canManageStaff, hasPermission, workHome } from './features/auth/access'
-const BillingPage = lazy(() => import("./features/billing/BillingPages").then(m => ({ default: m.BillingPage })))
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createBrowserRouter, RouterProvider, Navigate, Route, Routes } from 'react-router-dom'
@@ -62,14 +61,6 @@ const BarOverviewPage = lazy(() => import('./features/attendance/ReportPages').t
 const BarReportPage = lazy(() => import('./features/attendance/ReportPages').then(module => ({ default: module.BarReportPage })))
 const BarSourcePage = lazy(() => import('./features/attendance/ReportPages').then(module => ({ default: module.BarSourcePage })))
 
-const ClientLayout = lazy(() => import('./features/portal/ClientLayout').then(m => ({ default: m.ClientLayout })))
-const RequestManagement = lazy(() => import('./features/portal/RequestManagement').then(m => ({ default: m.RequestManagement })))
-const PortalHome = lazy(() => import('./features/portal/ClientPages').then(m => ({ default: m.PortalHome })))
-const PortalAgenda = lazy(() => import('./features/portal/ClientPages').then(m => ({ default: m.PortalAgenda })))
-const PortalRequestForm = lazy(() => import('./features/portal/ClientPages').then(m => ({ default: m.PortalRequestForm })))
-const PortalBar = lazy(() => import('./features/portal/ClientPages').then(m => ({ default: m.PortalBar })))
-const PortalProfile = lazy(() => import('./features/portal/ClientPages').then(m => ({ default: m.PortalProfile })))
-const PortalPayments = lazy(() => import('./features/portal/ClientPayments').then(m => ({ default: m.PortalPayments })))
 
 const TeacherLayout = lazy(() => import('./features/teaching/TeachingPages').then(m => ({ default: m.TeacherLayout })))
 const TeacherHome = lazy(() => import('./features/teaching/TeachingPages').then(m => ({ default: m.TeacherHome })))
@@ -90,7 +81,6 @@ const queryClient = new QueryClient({
 
 const CustomersPage = lazy(() => import('./features/customers/CustomerPages').then(module => ({ default: module.CustomersPage })))
 const CustomerDetailsPage = lazy(() => import('./features/customers/CustomerPages').then(module => ({ default: module.CustomerDetailsPage })))
-const ActivateAccessPage = lazy(() => import('./pages/ActivateAccessPage').then(module => ({ default: module.ActivateAccessPage })))
 const MessagingPage = lazy(() => import('./features/messaging/MessagingPage').then(module => ({ default: module.MessagingPage })))
 
 export function App() {
@@ -122,8 +112,6 @@ function OperationalRoutes() {
     <Route index element={<HomePage demoMode={demoMode} />} />
     {!demoMode && <Route path="administracao/professores" element={<StaffOwnerOnly><TeacherAccess /></StaffOwnerOnly>} />}
     <Route path="conta" element={<AccountPage />} />
-    {!demoMode && <Route path="solicitacoes-clientes" element={<RequestManagement />} />}
-    {!demoMode && <Route path="minhas-contas" element={<LegacyDestination to="/minha-area/pagamentos" />} />}
     {!demoMode && <Route path="notas-recebidas" element={<Permission permission="fiscal:invoices:manage"><ReceivedInvoicesPage /></Permission>} />}
     <Route path="financeiro/historico" element={<FinancialHistoryPage />} />
     <Route path="financeiro/controle-mensal" element={<MonthlyControlPage />} />
@@ -186,9 +174,7 @@ function OperationalRoutes() {
     <Route path="login" element={demoMode ? <Navigate to="/" replace /> : <LoginPage />} />
     <Route path="visitante" element={<VisitorPage />} />
     <Route path="primeiro-acesso" element={demoMode ? <Navigate to="/" replace /> : <FirstAccessPage />} />
-    <Route path="ativar" element={demoMode ? <Navigate to="/" replace /> : <Suspense fallback={<main role="status">Conferindo acesso…</main>}><ActivateAccessPage key="activation" /></Suspense>} />
-    <Route path="recuperar-acesso" element={demoMode ? <Navigate to="/" replace /> : <Suspense fallback={<main role="status">Conferindo acesso…</main>}><ActivateAccessPage key="recovery" recovery /></Suspense>} />
-    {demoMode ? application : <Route element={<AuthGuard />}>{application}<Route path="professor" element={<Suspense fallback={<main role="status">Abrindo aulas…</main>}><TeacherLayout /></Suspense>}><Route index element={<TeacherHome />} /><Route path="turmas" element={<TeacherClasses />} /><Route path="presencas" element={<TeacherClasses attendance />} /><Route path="turmas/:classId" element={<TeacherRoster />} /><Route path="conta" element={<AccountPage />} /></Route><Route path="minha-area" element={<Suspense fallback={<main role="status">Abrindo sua área…</main>}><ClientLayout /></Suspense>}><Route index element={<PortalHome />} /><Route path="agenda" element={<PortalAgenda />} /><Route path="solicitar" element={<PortalRequestForm />} /><Route path="ajuda" element={<PortalRequestForm help />} /><Route path="bar" element={<PortalBar />} /><Route path="pagamentos" element={<PortalPayments />} /><Route path="perfil" element={<PortalProfile />} /><Route path="seguranca" element={<AccountPage />} /></Route></Route>}
+    {demoMode ? application : <Route element={<AuthGuard />}>{application}<Route path="professor" element={<Suspense fallback={<main role="status">Abrindo aulas…</main>}><TeacherLayout /></Suspense>}><Route index element={<TeacherHome />} /><Route path="turmas" element={<TeacherClasses />} /><Route path="presencas" element={<TeacherClasses attendance />} /><Route path="turmas/:classId" element={<TeacherRoster />} /><Route path="conta" element={<AccountPage />} /></Route><Route path="minha-area/*" element={<Navigate replace to="/conta" />} /></Route>}
     <Route path="*" element={<MissingDestination />} />
   </Routes></DemoDataProvider></AuthProvider>
 }

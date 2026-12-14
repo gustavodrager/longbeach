@@ -33,7 +33,6 @@ public sealed class ProfileAuthorizationTests
     [InlineData("Teacher", "/api/v1/operations/courts/schedule?date=2026-10-10")]
     [InlineData("Teacher", "/api/v1/operations/financeEntries")]
     [InlineData("Teacher", "/api/v1/teaching/access")]
-    [InlineData("Teacher", "/api/v1/portal/requests")]
     [InlineData("Student", "/api/v1/operations/students")]
     [InlineData("Student", "/api/v1/me/teaching")]
     [InlineData("Student", "/api/v1/bar/tabs")]

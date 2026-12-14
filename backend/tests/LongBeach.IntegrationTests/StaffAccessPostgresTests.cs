@@ -133,23 +133,6 @@ public sealed class StaffAccessPostgresTests
     }
 
     [PostgresFact]
-    public async Task Requests_consultation_uses_read_grants_without_obtaining_decision_or_academic_writes()
-    {
-        await using var f = await Fixture.Create(); using var owner = f.Client(true);
-        var type = (await owner.GetFromJsonAsync<StaffAccessTypeSummary[]>("/api/v1/staff-access/types"))!.Single(x => x.Id == "atendente");
-        Assert.Equal(HttpStatusCode.OK, (await owner.PutAsJsonAsync("/api/v1/staff-access/types/atendente", new StaffAccessTypeInput("Solicitações", ["agenda.requests"], [], type.Version))).StatusCode);
-        var team = Guid.NewGuid(); var created = await Save(owner, team, Member(team, "atendente", "11998880020"));
-        using var staff = f.Client(); var first = await Login(staff, "11998880020", created.InitialPassword!); staff.DefaultRequestHeaders.Authorization = new("Bearer", first.AccessToken);
-        Assert.Equal(HttpStatusCode.OK, (await staff.PostAsJsonAsync("/api/v1/auth/change-password", new ChangePasswordRequest(created.InitialPassword, PermanentPassword))).StatusCode);
-        var session = await Login(staff, "11998880020", PermanentPassword); staff.DefaultRequestHeaders.Authorization = new("Bearer", session.AccessToken);
-        Assert.DoesNotContain("students:write", session.User.Permissions); Assert.DoesNotContain("projects:write", session.User.Permissions);
-        Assert.Equal(HttpStatusCode.OK, (await staff.GetAsync("/api/v1/portal/options")).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await staff.GetAsync("/api/v1/portal/requests")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await staff.PostAsJsonAsync($"/api/v1/portal/requests/{Guid.NewGuid()}/decision", new { version = 0, action = "Reject", reply = "Sem alteração" })).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await staff.GetAsync("/api/v1/operations/students")).StatusCode);
-    }
-
-    [PostgresFact]
     public async Task A_phone_cannot_take_over_a_legacy_numeric_username()
     {
         await using var f = await Fixture.Create(); using var owner = f.Client(true);

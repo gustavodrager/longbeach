@@ -33,8 +33,8 @@ public sealed class ClientAccessMethodsPostgresTests
         await using var fixture = await Create(); using var client = fixture.Client();
         var subject = Guid.NewGuid().ToString("N"); var google = Google(subject, "google-method@example.invalid");
         client.DefaultRequestHeaders.Authorization = new("Bearer", google);
-        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync("/api/v1/auth/google/register",
-            new GoogleRegistrationInput("Cliente Google fictício", "11987654321"))).StatusCode);
+        // The public self-registration route was removed; existing Google-only accounts keep working.
+        await fixture.RegisterGoogle(new("Cliente Google fictício", "11987654321"), subject, "google-method@example.invalid");
         var signedIn = await client.PostAsync("/api/v1/auth/google", null);
         Assert.Equal(HttpStatusCode.OK, signedIn.StatusCode);
         var session = (await signedIn.Content.ReadFromJsonAsync<AuthResponse>())!;
@@ -76,71 +76,6 @@ public sealed class ClientAccessMethodsPostgresTests
         Assert.Equal(2, await after.Users.CountAsync());
     }
 
-    [PostgresTheory]
-    [InlineData("inactive")]
-    [InlineData("internal-profile")]
-    public async Task Recovery_issued_before_a_block_or_internal_profile_change_cannot_reset_the_account(string state)
-    {
-        await using var fixture = await Create(); using var client = fixture.Client(); using var manager = fixture.Client(true);
-        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync("/api/v1/auth/register",
-            new ClientRegistrationInput("Cliente recuperação", "11987654321", "recovery.original", InitialPassword))).StatusCode);
-        var session = await Login(client, "recovery.original", InitialPassword);
-        Customer customer;
-        string previousHash;
-        await using (var db = fixture.Database.NewContext())
-        {
-            customer = await db.Set<Customer>().SingleAsync();
-            previousHash = (await db.Users.SingleAsync(row => row.Id == session.User.Id)).PasswordHash;
-        }
-        var issued = await Recovery(manager, customer);
-        await using (var db = fixture.Database.NewContext())
-        {
-            var user = await db.Users.Include(row => row.UserRoles).ThenInclude(row => row.Role).SingleAsync(row => row.Id == session.User.Id);
-            if (state == "inactive") user.Deactivate();
-            else user.SetRole(await db.Roles.SingleAsync(row => row.Name == SystemRoles.Manager));
-            await db.SaveChangesAsync();
-        }
-        using var recovering = fixture.Client();
-
-        Assert.Equal(HttpStatusCode.Conflict, (await recovering.PostAsJsonAsync("/api/v1/auth/access/recover",
-            new AccessActivationInput(issued.Token, "recovery.changed", ChangedPassword))).StatusCode);
-
-        await using var after = fixture.Database.NewContext();
-        var unchanged = await after.Users.SingleAsync(row => row.Id == session.User.Id);
-        Assert.Equal(previousHash, unchanged.PasswordHash); Assert.Equal("recovery.original", unchanged.Username);
-        Assert.Equal(0, unchanged.CredentialVersion);
-        var challenge = await after.Set<ClientAccessChallenge>().SingleAsync();
-        Assert.Null(challenge.ConsumedAtUtc); Assert.Null(challenge.RevokedAtUtc);
-        Assert.Equal(session.User.Id, (await after.Set<Customer>().SingleAsync()).UserId);
-        Assert.Equal(2, await after.Users.CountAsync());
-    }
-
-    [PostgresFact]
-    public async Task An_existing_jwt_without_a_credential_claim_is_rejected_immediately_after_recovery()
-    {
-        await using var fixture = await Create(); using var client = fixture.Client(); using var manager = fixture.Client(true);
-        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync("/api/v1/auth/register",
-            new ClientRegistrationInput("Cliente legado", "11987654321", "legacy.client", InitialPassword))).StatusCode);
-        var session = await Login(client, "legacy.client", InitialPassword);
-        var legacyJwt = ProfileAuthorizationTests.Token(session.User.Id, [SystemRoles.Student], [], registerUser: false);
-        Assert.DoesNotContain(new JwtSecurityTokenHandler().ReadJwtToken(legacyJwt).Claims, claim => claim.Type == "credential_version");
-        client.DefaultRequestHeaders.Authorization = new("Bearer", legacyJwt);
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/v1/auth/me")).StatusCode);
-        Customer customer;
-        await using (var db = fixture.Database.NewContext()) customer = await db.Set<Customer>().SingleAsync();
-        var issued = await Recovery(manager, customer);
-        using var recovering = fixture.Client();
-
-        Assert.Equal(HttpStatusCode.NoContent, (await recovering.PostAsJsonAsync("/api/v1/auth/access/recover",
-            new AccessActivationInput(issued.Token, "legacy.client", ChangedPassword))).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/v1/auth/me")).StatusCode);
-
-        var next = await Login(recovering, "legacy.client", ChangedPassword);
-        Assert.Equal(session.User.Id, next.User.Id);
-        await using var after = fixture.Database.NewContext();
-        Assert.Equal(1, (await after.Users.SingleAsync(row => row.Id == session.User.Id)).CredentialVersion);
-    }
-
     private sealed class Fixture(IsolatedMaterialDatabase database, WebApplicationFactory<Program> factory, Guid manager) : IAsyncDisposable
     {
         public IsolatedMaterialDatabase Database => database;
@@ -149,6 +84,11 @@ public sealed class ClientAccessMethodsPostgresTests
             var client = factory.CreateClient();
             if (asManager) client.DefaultRequestHeaders.Authorization = new("Bearer", ProfileAuthorizationTests.Token(manager, [SystemRoles.Manager], registerUser: false));
             return client;
+        }
+        public async Task RegisterGoogle(GoogleRegistrationInput input, string subject, string email)
+        {
+            await using var scope = factory.Services.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<IClientAccess>().RegisterGoogle(input, new(subject, email, input.Name), default);
         }
         public async ValueTask DisposeAsync() { await factory.DisposeAsync(); await database.DisposeAsync(); }
     }

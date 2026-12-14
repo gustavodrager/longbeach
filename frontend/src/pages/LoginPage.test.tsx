@@ -325,7 +325,7 @@ it.each([
   { roles: ['Manager'], permissions: [], expected: '/' },
   { roles: ['Teacher'], permissions: [], expected: '/professor' },
   { roles: ['Operations'], permissions: ['bar:sales:operate'], expected: '/atendimento/vender' },
-  { roles: ['Student'], permissions: [], expected: '/minha-area' },
+  { roles: ['Student'], permissions: [], expected: '/conta' },
   { roles: ['Manager'], permissions: [], requiresFirstAccess: true, expected: '/primeiro-acesso' },
 ])('mantém o destino de $roles para quem já tem sessão', async ({ expected, ...profile }) => {
   vi.spyOn(globalThis, 'fetch').mockResolvedValue(options())

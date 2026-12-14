@@ -209,7 +209,6 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
     Predicate = registration => registration.Tags.Contains("ready") || registration.Tags.Contains("live")
 }).AllowAnonymous();
 
-app.MapClientPortalEndpoints();
 app.MapTeachingEndpoints();
 app.MapStaffAccessEndpoints();
 app.MapOwnerOverviewEndpoints();

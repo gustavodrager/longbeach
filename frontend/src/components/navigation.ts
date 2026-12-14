@@ -22,7 +22,7 @@ export const managementNavigation: NavigationGroup[] = [
   { label: 'Visão geral', icon: 'home', href: '/' },
   { label: 'Clientes', icon: 'people', href: '/clientes', permission: 'customers:read' },
   { label: 'Agenda', icon: 'calendar', href: '/agenda', kind: 'reservations', children: [
-    { label: 'Agenda', href: '/agenda', kind: 'reservations' }, { label: 'Solicitações', href: '/solicitacoes-clientes', permission: 'portal:manage' }, { label: 'Funcionamento e preços', href: '/agenda/funcionamento', kind: 'courts' },
+    { label: 'Agenda', href: '/agenda', kind: 'reservations' }, { label: 'Funcionamento e preços', href: '/agenda/funcionamento', kind: 'courts' },
   ] },
   { label: 'Mensalistas', icon: 'people', href: '/mensalistas', kind: 'rentalGroups' },
   { label: 'Aulas', icon: 'school', href: '/escola', kind: 'classes' },

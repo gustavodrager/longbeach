@@ -36,7 +36,7 @@ export function workHome(user: AuthUser | null | undefined) {
   if (role === 'Manager') return '/'
   if (role === 'Teacher') return '/professor'
   if (hasPermission(user, 'bar:sales:operate')) return '/atendimento/vender'
-  return role === 'Operations' ? '/' : '/minha-area'
+  return role === 'Operations' ? '/' : '/conta'
 }
 
 export function barHome(user: AuthUser | null | undefined): string | null {

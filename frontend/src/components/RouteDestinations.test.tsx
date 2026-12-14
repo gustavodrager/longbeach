@@ -15,7 +15,6 @@ it.each([
   ['/estoque', '/administracao/materiais', undefined],
   ['/estoque/:itemId', '/administracao/materiais', 'itemId'],
   ['/escola/:classId', '/escola/turmas', 'classId'],
-  ['/minhas-contas', '/minha-area/pagamentos', undefined],
 ])('redireciona %s preservando filtros, âncora e retorno sem adicionar histórico', async (path, to, parameter) => {
   function Destination() { const location = useLocation(); return <h1>{location.state?.returnLabel}</h1> }
   const url = path.replace(/:[a-zA-Z]+/, 'registro-1') + '?month=2026-10&acao=editar#detalhes'
@@ -45,5 +44,5 @@ it('endereço inexistente orienta o cliente sem abrir a gestão',async()=>{
  const user:AuthUser={id:'client',name:'Cliente',email:'client@example.invalid',roles:['Student'],permissions:[]}
  const auth={user,isBootstrapping:false} as AuthContextValue
  const router=createMemoryRouter([{path:'*',element:<AuthContext.Provider value={auth}><MissingDestination/></AuthContext.Provider>}],{initialEntries:['/nao-existe']})
- render(<RouterProvider router={router}/>);expect(screen.getByRole('heading',{name:'Página não encontrada'})).toBeInTheDocument();await waitFor(()=>expect(screen.getByRole('link',{name:'Voltar à minha área'})).toHaveAttribute('href','/minha-area'));expect(router.state.location.pathname).toBe('/nao-existe');router.dispose()
+ render(<RouterProvider router={router}/>);expect(screen.getByRole('heading',{name:'Página não encontrada'})).toBeInTheDocument();await waitFor(()=>expect(screen.getByRole('link',{name:'Voltar à minha área'})).toHaveAttribute('href','/conta'));expect(router.state.location.pathname).toBe('/nao-existe');router.dispose()
 })
