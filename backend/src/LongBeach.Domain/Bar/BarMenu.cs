@@ -2,6 +2,8 @@ using LongBeach.Domain.Common;
 
 namespace LongBeach.Domain.Bar;
 
+/// <summary>The digital menu was removed in December 2026. The class stays only to keep the existing
+/// bar_menu table and its data mapped, without a migration.</summary>
 public sealed class BarMenu : Entity
 {
     public static readonly Guid SingletonId = Guid.Parse("00000000-0000-0000-0000-000000000001");

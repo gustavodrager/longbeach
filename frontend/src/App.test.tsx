@@ -188,7 +188,6 @@ describe('autenticação e shell', () => {
 
     expect(await screen.findByRole('heading', { name: 'Bem-vindo à Long Beach' })).toBeInTheDocument()
     expect(window.location.pathname).toBe('/visitante')
-    expect(screen.getByRole('link', { name: 'Ver cardápio' })).toHaveAttribute('href', '/cardapio/apresentacao')
     expect(screen.queryByRole('heading', { name: 'Visão geral' })).not.toBeInTheDocument()
     expect(requests.mock.calls.every(([input]) => ['/api/v1/auth/refresh', '/api/v1/auth/options'].includes(String(input)))).toBe(true)
   })

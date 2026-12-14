@@ -31,7 +31,6 @@ export function VisitorPage() {
           {options.isError && <p className="visitor-status" role="status">Não foi possível consultar o cadastro. <button type="button" className="text-button" onClick={() => void options.refetch()}>Tentar novamente</button></p>}
           {options.isSuccess && !canRegister && <p className="visitor-status" role="status">Para criar sua conta, fale com a equipe.</p>}
         </>}
-        <Link className="visitor-menu" to="/cardapio/apresentacao">Ver cardápio</Link>
       </nav>
 
       <details className="visitor-help">

@@ -160,7 +160,7 @@ public static class StaffApiScope
         if (bar is "dashboard" || bar.StartsWith("payments", StringComparison.Ordinal)) return Area("reports");
         if (bar.StartsWith("products", StringComparison.Ordinal) || bar.StartsWith("stock", StringComparison.Ordinal) ||
             bar.StartsWith("counts", StringComparison.Ordinal) || bar.StartsWith("purchases", StringComparison.Ordinal) ||
-            bar.StartsWith("suppliers", StringComparison.Ordinal) || bar.StartsWith("recipes", StringComparison.Ordinal) || bar.StartsWith("menu", StringComparison.Ordinal)) return Area("stock");
+            bar.StartsWith("suppliers", StringComparison.Ordinal) || bar.StartsWith("recipes", StringComparison.Ordinal)) return Area("stock");
         return false;
     }
 }

@@ -141,7 +141,7 @@ it('abre o fluxo do Bar do gestor sem sidebar e conserva gestão e conta em Mais
  expect(header.querySelector('button')).toHaveClass('is-active')
  await userEvent.click(screen.getByRole('button',{name:'Mais'}))
  const dialog=within(screen.getByRole('dialog'))
- for(const name of ['Produtos e estoque','Cardápio','Compras','Resumo','Área de trabalho','Segurança'])expect(dialog.getByRole('link',{name})).toBeInTheDocument()
+ for(const name of ['Produtos e estoque','Compras','Resumo','Área de trabalho','Segurança'])expect(dialog.getByRole('link',{name})).toBeInTheDocument()
  expect(dialog.getByRole('link',{name:'Compras'})).toHaveAttribute('aria-current','page')
  router.dispose()
 })
