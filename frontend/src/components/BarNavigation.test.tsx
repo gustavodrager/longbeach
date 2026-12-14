@@ -168,7 +168,7 @@ it('leva o atendente do Bar à lista de compras e à conta por Mais', async () =
  const mobile=within(screen.getByRole('navigation',{name:'Atendimento para celular'}))
  await userEvent.click(mobile.getByRole('button',{name:'Mais'}))
  const dialog=within(screen.getByRole('dialog',{name:'Mais opções do Bar'}))
- expect(within(dialog.getByRole('navigation',{name:'Gestão do Bar'})).getAllByRole('link').map(link=>link.textContent)).toEqual(['Checklist','Lista de compras'])
+ expect(within(dialog.getByRole('navigation',{name:'Gestão do Bar'})).getAllByRole('link').map(link=>link.textContent)).toEqual(['Resumo','Checklist','Lista de compras'])
  expect(dialog.getByRole('link',{name:'Segurança'})).toBeInTheDocument()
  expect(dialog.getByRole('button',{name:'Sair'})).toBeInTheDocument()
  router.dispose()

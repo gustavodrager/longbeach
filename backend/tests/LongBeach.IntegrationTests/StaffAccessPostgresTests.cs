@@ -103,6 +103,25 @@ public sealed class StaffAccessPostgresTests
     }
 
     [PostgresFact]
+    public async Task Bar_team_summary_answers_a_bar_login_with_quantities_only()
+    {
+        await using var f = await Fixture.Create(); using var owner = f.Client(true);
+        var team = Guid.NewGuid(); var created = await Save(owner, team, Member(team, "bar", "11998880077"));
+        using var bar = f.Client(); var first = await Login(bar, "11998880077", created.InitialPassword!); bar.DefaultRequestHeaders.Authorization = new("Bearer", first.AccessToken);
+        Assert.Equal(HttpStatusCode.OK, (await bar.PostAsJsonAsync("/api/v1/auth/change-password", new ChangePasswordRequest(created.InitialPassword, PermanentPassword))).StatusCode);
+        var session = await Login(bar, "11998880077", PermanentPassword); bar.DefaultRequestHeaders.Authorization = new("Bearer", session.AccessToken);
+
+        var response = await bar.GetAsync("/api/v1/bar/team-summary");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var summary = await response.Content.ReadFromJsonAsync<JsonElement>();
+        // A new field here has to be checked: money values are for the owners only.
+        Assert.Equal(new[] { "cashOpen", "itemsToAccept", "itemsToDeliver", "lowStock", "openTabs", "openedToday", "shoppingOpen", "shoppingUrgent", "stock" },
+            summary.EnumerateObject().Select(x => x.Name).Order(StringComparer.Ordinal).ToArray());
+        Assert.False(summary.GetProperty("cashOpen").GetBoolean());
+        Assert.Equal(HttpStatusCode.Forbidden, (await bar.GetAsync("/api/v1/bar/stock/valuation")).StatusCode);
+    }
+
+    [PostgresFact]
     public async Task Retired_areas_are_neither_listed_nor_saved_even_when_an_old_screen_sends_them()
     {
         await using var f = await Fixture.Create(); using var owner = f.Client(true);

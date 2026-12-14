@@ -124,6 +124,8 @@ public static class StaffApiScope
         if (bar == "shopping-list" || bar.StartsWith("shopping-list/", StringComparison.Ordinal)) return true;
         // Same rule for the daily checklist; the endpoints keep the item list to the owners.
         if (bar == "checklist" || bar.StartsWith("checklist/", StringComparison.Ordinal)) return true;
+        // Quantities only, for whoever works at the Bar.
+        if (bar == "team-summary") return read && AnyBar();
         if (bar is "catalog" or "categories") return read ? AnyBar() || Menu("stock") : Area("stock");
         if (bar is "tabs/catalog" or "tabs/config" or "tabs/locations" or "tabs/customers" || bar == "payments/config")
             return read && AnyBar();
