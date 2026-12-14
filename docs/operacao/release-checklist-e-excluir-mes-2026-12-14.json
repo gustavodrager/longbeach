@@ -1,0 +1,37 @@
+{
+  "published_date_sao_paulo": "2026-12-14",
+  "status": "published-and-verified",
+  "source_commit": "a199687207163d4befa573ad46da8ff7586c4bb4",
+  "pr": [
+    164,
+    165
+  ],
+  "authorization": "Owner wrote 'sim, publica' (month removal) and 'publica' (Bar checklist)",
+  "workflow_run": 49285591911,
+  "scope": "API and site, no migration. Month removal and blank month on the monthly control; daily Bar checklist",
+  "api_image": "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/api@sha256:fb21cf100e94c58adfecb276d5bee8f44986e566c753e7920bbbda76b8869fe9",
+  "api_previous_digest": "sha256:3ab44e9635bc6e7b2fb3ed83cd3181cf49d2dec98d248492cbc7df2d1fcc4e54",
+  "web_image_digest": "sha256:cb891152c24597a9fdeff9b77ed42ddd829298121c3b63df9c7d56a67b329dcc",
+  "firebase": {
+    "file_map_sha256": "249ca251ab60d8fc7c7f96886fdafae0d6691b24619e67e660335ae188782f3a",
+    "release": "sites/parsero-prod-20261022/channels/live/releases/1797251888413000",
+    "run": 49285591911,
+    "source": "a199687207163d4befa573ad46da8ff7586c4bb4",
+    "version": "sites/parsero-prod-20261022/versions/be176a859dde4bd8"
+  },
+  "firebase_previous_version": "sites/parsero-prod-20261022/versions/9cdd4cacde300785",
+  "rollback": "phase.py rollback in the evidence folder; previous Hosting version above",
+  "verification": {
+    "public_files_verified": 130,
+    "api_readiness": 200,
+    "api_error_log_lines": 0,
+    "health_check": "failed once during the API restart, next run succeeded",
+    "authenticated_ui_verified": true,
+    "authenticated_ui_scope": "Owner's session: September monthly control removed; six checklist items added; card on the sell screen"
+  },
+  "production_data_changes": [
+    "Monthly control 2026-09 (28 lines) removed at the owner's request; copy kept in private evidence and in the audit log",
+    "Six Bar checklist items created"
+  ],
+  "evidence_relative_to_checkout": "../evidencias/publicacao-checklist-e-excluir-mes-2026-12-14"
+}
