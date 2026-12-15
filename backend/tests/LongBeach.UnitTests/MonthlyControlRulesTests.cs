@@ -28,6 +28,14 @@ public sealed class MonthlyControlRulesTests
         Assert.Equal(9000, result.EstimatedExpenseCents); Assert.True(result.Estimated); Assert.Equal("revisado", result.Basis);
         Assert.Equal(2, MonthlyControlRules.Totals(lines).EstimatedRecords);
     }
+    [Fact] public void Balance_reads_a_stored_control_even_if_it_no_longer_passes_today_s_validation()
+    {
+        var lines = new[] { Line("Receita", 10000), Line("Despesa", 4000) with { Category = "Categoria antiga" } };
+        Assert.Throws<FinancialRuleException>(() => MonthlyControlRules.Validate("2026-09", new(1, lines, "")));
+        var result = MonthlyControlRules.Balance(new("2026-09", 1, lines, "", DateTimeOffset.UtcNow));
+        Assert.Equal(6000, result.AmountCents);
+        Assert.Equal(new MonthlyExpenseBreakdown(0, 0, 0, 0, 4000), result.ExpensesByType);
+    }
     [Fact] public void Rejects_repeated_lines_invalid_month_negative_values_and_unknown_provenance()
     {
         var income = Line("Receita", 10000); var expense = Line("Despesa", 2000, "Estimado");
