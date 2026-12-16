@@ -1,16 +1,16 @@
 /**
- * Dados de contato do site público. Ficam vazios até o dono informar; nada aqui é inventado.
+ * Dados de contato do site público, informados pelo dono em 16/12/2026; nada aqui é inventado. O WhatsApp segue vazio por decisão dele.
  * Campo vazio some da página: sem WhatsApp não há botão "Reservar", sem endereço não há bloco de endereço.
  */
 export const siteContact = {
   /** Somente dígitos com país e DDD, por exemplo 5511999999999. */
   whatsapp: '',
   /** Usuário do Instagram, sem o @. */
-  instagram: '',
+  instagram: 'longbeach_arena',
   /** Endereço como deve aparecer na página. */
-  address: '',
+  address: 'Av. Ecológica Yolanda da Trentine Giuffrida, 295 - Canto do Forte, Praia Grande - SP, 11700-500',
   /** Link do mapa (Google Maps ou similar). */
-  mapsUrl: '',
+  mapsUrl: 'https://share.google/SyBFZFZD5spucszsv',
 }
 
 export type SiteContact = typeof siteContact

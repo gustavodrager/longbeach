@@ -93,6 +93,14 @@ it('sem contato cadastrado não oferece link de reserva, só orienta falar com a
   expect(screen.getAllByText(/fale com a equipe/i).length).toBeGreaterThan(0)
 })
 
+it('mostra endereço com link do mapa e Instagram no rodapé', async () => {
+  route(); mount()
+  await screen.findAllByText('16:45')
+  const address = screen.getByRole('link', { name: /Av\. Ecológica Yolanda da Trentine Giuffrida, 295/ })
+  expect(address).toHaveAttribute('href', 'https://share.google/SyBFZFZD5spucszsv')
+  expect(screen.getByRole('link', { name: '@longbeach_arena' })).toHaveAttribute('href', 'https://instagram.com/longbeach_arena')
+})
+
 it('visitante entra pelo cabeçalho e o retorno ao login é preservado', async () => {
   route()
   const state = { from: { pathname: '/agenda' } }
