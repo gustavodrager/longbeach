@@ -128,6 +128,7 @@ it('mostra os valores de locação do cadastro, a mensalidade das aulas e escond
   const prices = await screen.findByLabelText('Mensalidade das aulas')
   expect(within(prices).getByText('R$ 150')).toBeInTheDocument()
   expect(within(prices).getByText('R$ 250')).toBeInTheDocument()
+  expect(within(prices).getAllByText(/por mês, por aluno/)).toHaveLength(2)
   expect(within(prices).getByText('Uma aula por semana.')).toBeInTheDocument()
   expect(screen.queryByText('A confirmar', { selector: '.pub-court-head span' })).not.toBeInTheDocument()
 })

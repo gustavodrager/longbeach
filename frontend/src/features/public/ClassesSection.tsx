@@ -14,7 +14,7 @@ export function ClassesSection({ classes, todayWeekDay }: { classes: PublicClass
   if (days.length === 0) return <p className="pub-note">As turmas da semana serão publicadas em breve. Fale com a equipe para saber os horários.</p>
   return <>
     <dl className="pub-class-prices" aria-label="Mensalidade das aulas">
-      <div><dt>Turma</dt><dd><b>{price(classPrices.group)}</b> por mês</dd></div>
+      <div><dt>Turma</dt><dd><b>{price(classPrices.group)}</b> por mês, por aluno</dd></div>
       <div><dt>Personal</dt><dd><b>{price(classPrices.personal)}</b> por mês, por aluno</dd></div>
       <div className="pub-class-prices-note"><dt className="pub-sr">Frequência</dt><dd>Uma aula por semana.</dd></div>
     </dl>

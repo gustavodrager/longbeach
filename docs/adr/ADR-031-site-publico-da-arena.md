@@ -25,7 +25,7 @@ Data: 15/12/2026. Status: **aceito**. Relação com o [ADR-030](ADR-030-simplifi
 ## Valores publicados (16/12/2026, a pedido do dono)
 
 - **Locação:** valor por hora, pacote de fim de semana (valor, horas e limite de saída) lidos do cadastro da quadra, em `rental` na rota `agenda`. Só aparecem os campos preenchidos; o pacote só vale com valor e duração. Mudou no cadastro, muda no site.
-- **Aulas:** R$ 150 por mês (turma) e R$ 250 por mês por aluno (personal), uma aula por semana, em `siteContent.ts` (`classPrices`). É um texto do site, não vem do cadastro: mudou o preço, muda o arquivo.
+- **Aulas:** R$ 150 por mês (turma) e R$ 250 por mês (personal), os dois por aluno, uma aula por semana, em `siteContent.ts` (`classPrices`). É um texto do site, não vem do cadastro: mudou o preço, muda o arquivo.
 - O esporte "A confirmar" do cadastro da quadra não é mostrado.
 
 ## Fora desta entrega (decisões do dono)

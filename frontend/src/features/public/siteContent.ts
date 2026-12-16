@@ -22,6 +22,6 @@ export function whatsappLink(contact: SiteContact, message: string) {
 
 /**
  * Mensalidade das aulas, como informada pelo dono em 14 e 15/12/2026 e confirmada para publicação em 16/12/2026.
- * Cada valor é por mês, para uma aula por semana. O personal é por aluno.
+ * Cada valor é por mês, por aluno, para uma aula por semana (turma e personal).
  */
 export const classPrices = { group: 150, personal: 250 }
