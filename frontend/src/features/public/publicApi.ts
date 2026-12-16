@@ -1,0 +1,40 @@
+// Leitura anônima do site da arena. Não usa o cliente autenticado: uma falha aqui nunca
+// renova, expira nem altera a sessão da equipe.
+const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+
+export type SegmentState = 'free' | 'class' | 'reserved' | 'blocked'
+export type PublicSegment = { start: string; end: string; state: SegmentState }
+export type PublicCourtAgenda = { name: string; sport: string; status: 'open' | 'maintenance' | 'pending'; openingTime: string; closingTime: string; segments: PublicSegment[] }
+export type PublicAgendaDay = { date: string; courts: PublicCourtAgenda[] }
+export type PublicAgenda = { updatedAtUtc: string; today: string; days: PublicAgendaDay[] }
+
+export type PublicClass = { weekDay: number; startTime: string; endTime: string; sport: string; court: string; personal: boolean; openSpots: number | null; full: boolean }
+export type PublicClasses = { updatedAtUtc: string; classes: PublicClass[] }
+
+export type PublicMenuItem = { name: string; price: number; unit: string }
+export type PublicMenuCategory = { name: string; items: PublicMenuItem[] }
+export type PublicMenu = { updatedAtUtc: string; categories: PublicMenuCategory[] }
+
+export class PublicSiteError extends Error {}
+
+async function read<T>(path: string, signal?: AbortSignal): Promise<T> {
+  let response: Response
+  try { response = await fetch(`${API_URL}/api/v1/public/${path}`, { signal, credentials: 'omit', headers: { Accept: 'application/json' } }) }
+  catch { throw new PublicSiteError('Sem conexão no momento.') }
+  if (response.status === 429) throw new PublicSiteError('Muitas consultas seguidas. Tente de novo em instantes.')
+  if (!response.ok) throw new PublicSiteError('Não foi possível carregar agora.')
+  try { return await response.json() as T } catch { throw new PublicSiteError('Não foi possível carregar agora.') }
+}
+
+export const getPublicAgenda = (signal?: AbortSignal) => read<PublicAgenda>('agenda?days=7', signal).then(value => {
+  if (!Array.isArray(value?.days)) throw new PublicSiteError('Não foi possível carregar agora.')
+  return value
+})
+export const getPublicClasses = (signal?: AbortSignal) => read<PublicClasses>('classes', signal).then(value => {
+  if (!Array.isArray(value?.classes)) throw new PublicSiteError('Não foi possível carregar agora.')
+  return value
+})
+export const getPublicMenu = (signal?: AbortSignal) => read<PublicMenu>('bar-menu', signal).then(value => {
+  if (!Array.isArray(value?.categories)) throw new PublicSiteError('Não foi possível carregar agora.')
+  return value
+})

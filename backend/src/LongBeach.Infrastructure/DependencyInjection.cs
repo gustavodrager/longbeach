@@ -40,6 +40,7 @@ public static class DependencyInjection
                     npgsql.MigrationsAssembly(typeof(LongBeachDbContext).Assembly.GetName().Name!))
                 .AddInterceptors(serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>()));
 
+        services.AddScoped<LongBeach.Application.Public.IPublicSite, LongBeach.Infrastructure.Public.PublicSiteService>();
         services.AddScoped<LongBeach.Application.Teaching.ITeaching, LongBeach.Infrastructure.Teaching.TeachingService>();
         services.AddScoped<LongBeach.Application.Portal.IClientPortal, LongBeach.Infrastructure.Portal.ClientPortalService>();
         services.AddScoped<LongBeach.Application.Portal.IPortalTabs, LongBeach.Infrastructure.Portal.PortalTabsService>();
