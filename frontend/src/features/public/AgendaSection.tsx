@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { PublicAgenda } from './publicApi'
-import { CourtTimeline, Legend } from './CourtTimeline'
+import { CourtTimeline, Legend, RentalPrices } from './CourtTimeline'
 import { dayLabel, dayTitle } from './publicFormat'
 import { siteContact } from './siteContent'
 
@@ -9,6 +9,7 @@ export function AgendaSection({ agenda }: { agenda: PublicAgenda }) {
   const day = agenda.days.find(item => item.date === selected) ?? agenda.days[0]
   const title = day ? dayTitle(day.date, agenda.today) : ''
   return <>
+    <RentalPrices courts={agenda.days[0]?.courts ?? []} />
     <div className="pub-days" role="group" aria-label="Escolha o dia">
       {agenda.days.map(item => {
         const label = dayLabel(item.date, agenda.today)

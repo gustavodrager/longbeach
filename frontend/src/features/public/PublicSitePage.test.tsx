@@ -24,7 +24,7 @@ const account = (role: UserRole, extra: Partial<AuthUser> = {}): AuthUser => ({ 
 const agenda = {
   updatedAtUtc: '2026-12-15T19:00:00Z', today: '2026-12-15', days: [
     { date: '2026-12-15', courts: [
-      { name: 'Quadra 1', sport: 'Futevôlei', status: 'open', openingTime: '08:00', closingTime: '22:00', segments: [{ start: '16:45', end: '18:00', state: 'free' }, { start: '18:00', end: '20:00', state: 'class' }, { start: '20:00', end: '22:00', state: 'free' }] },
+      { name: 'Quadra 1', sport: 'A confirmar', status: 'open', openingTime: '08:00', closingTime: '22:00', rental: { hourlyAmount: 100, weekendPackageAmount: 800, weekendPackageHours: 8, weekendPackageLatestEndTime: '22:00' }, segments: [{ start: '16:45', end: '18:00', state: 'free' }, { start: '18:00', end: '20:00', state: 'class' }, { start: '20:00', end: '22:00', state: 'free' }] },
       { name: 'Quadra 2', sport: 'Futevôlei', status: 'pending', openingTime: '08:00', closingTime: '22:00', segments: [] }] },
     { date: '2026-12-16', courts: [{ name: 'Quadra 1', sport: 'Futevôlei', status: 'open', openingTime: '08:00', closingTime: '22:00', segments: [{ start: '08:00', end: '22:00', state: 'free' }] }] }] }
 const classes = { updatedAtUtc: '', classes: [
@@ -117,4 +117,24 @@ it.each([
   const links = screen.getAllByRole('link', { name: label })
   expect(links[0]).toHaveAttribute('href', to)
   expect(screen.queryByRole('link', { name: 'Entrar' })).not.toBeInTheDocument()
+})
+
+it('mostra os valores de locação do cadastro, a mensalidade das aulas e esconde o esporte "A confirmar"', async () => {
+  route(); mount()
+  const rental = await screen.findByLabelText('Valores da locação da quadra')
+  expect(within(rental).getByText('R$ 100 por hora')).toBeInTheDocument()
+  expect(within(rental).getByText('R$ 800 por 8 h')).toBeInTheDocument()
+  expect(within(rental).getByText('saída até 22h')).toBeInTheDocument()
+  const prices = await screen.findByLabelText('Mensalidade das aulas')
+  expect(within(prices).getByText('R$ 150')).toBeInTheDocument()
+  expect(within(prices).getByText('R$ 250')).toBeInTheDocument()
+  expect(within(prices).getByText('Uma aula por semana.')).toBeInTheDocument()
+  expect(screen.queryByText('A confirmar', { selector: '.pub-court-head span' })).not.toBeInTheDocument()
+})
+
+it('sem valor de locação no cadastro, não mostra bloco de preços da quadra', async () => {
+  const noRental = { ...agenda, days: agenda.days.map(day => ({ ...day, courts: day.courts.map(court => ({ ...court, rental: null })) })) }
+  route({ '/public/agenda': () => json(noRental) }); mount()
+  await screen.findAllByText('16:45')
+  expect(screen.queryByLabelText('Valores da locação da quadra')).not.toBeInTheDocument()
 })

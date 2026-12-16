@@ -22,9 +22,14 @@ Data: 15/12/2026. Status: **aceito**. Relação com o [ADR-030](ADR-030-simplifi
 - Hoje, só aparece o que ainda não passou (arredondado ao próximo quarto de hora, fuso de São Paulo).
 - O personal é reconhecido pela palavra "personal" no nome interno da turma; o nome em si não sai.
 
+## Valores publicados (16/12/2026, a pedido do dono)
+
+- **Locação:** valor por hora, pacote de fim de semana (valor, horas e limite de saída) lidos do cadastro da quadra, em `rental` na rota `agenda`. Só aparecem os campos preenchidos; o pacote só vale com valor e duração. Mudou no cadastro, muda no site.
+- **Aulas:** R$ 150 por mês (turma) e R$ 250 por mês por aluno (personal), uma aula por semana, em `siteContent.ts` (`classPrices`). É um texto do site, não vem do cadastro: mudou o preço, muda o arquivo.
+- O esporte "A confirmar" do cadastro da quadra não é mostrado.
+
 ## Fora desta entrega (decisões do dono)
 
-- Preços de aula e de locação da quadra (`hourlyRentalAmount` existe no cadastro, mas não é publicado).
 - Contato: `frontend/src/features/public/siteContent.ts` fica vazio (WhatsApp, Instagram, endereço, mapa). Preenchido, aparecem os botões "Reservar" por horário livre e "Pedir uma aula experimental".
 - Domínio próprio do site e indexação (o site é uma SPA; título e descrição são trocados ao abrir a página).
 - Não há reserva nem matrícula online: o contato continua com a equipe.

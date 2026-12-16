@@ -4,7 +4,8 @@ const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
 export type SegmentState = 'free' | 'class' | 'reserved' | 'blocked'
 export type PublicSegment = { start: string; end: string; state: SegmentState }
-export type PublicCourtAgenda = { name: string; sport: string; status: 'open' | 'maintenance' | 'pending'; openingTime: string; closingTime: string; segments: PublicSegment[] }
+export type PublicRental = { hourlyAmount: number | null; weekendPackageAmount: number | null; weekendPackageHours: number | null; weekendPackageLatestEndTime: string | null }
+export type PublicCourtAgenda = { name: string; sport: string; status: 'open' | 'maintenance' | 'pending'; openingTime: string; closingTime: string; segments: PublicSegment[]; rental?: PublicRental | null }
 export type PublicAgendaDay = { date: string; courts: PublicCourtAgenda[] }
 export type PublicAgenda = { updatedAtUtc: string; today: string; days: PublicAgendaDay[] }
 

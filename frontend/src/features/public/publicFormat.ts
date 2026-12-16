@@ -1,4 +1,4 @@
-import type { PublicSegment } from './publicApi'
+import type { PublicRental, PublicSegment } from './publicApi'
 
 export const weekdayNames = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 /** A semana da arena começa na segunda; o servidor usa 0 para domingo. */
@@ -44,4 +44,20 @@ export function spoken(time: string) {
 export function dayShort(date: string) {
   const { weekDay, day, month } = dayOf(date)
   return `${weekdayNames[weekDay].toLowerCase()}, ${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}`
+}
+
+/** "R$ 100" quando o valor é inteiro, "R$ 18,50" quando não. */
+export const price = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: Number.isInteger(value) ? 0 : 2 })
+
+/** O esporte "A confirmar" é marcador interno de cadastro e não deve aparecer ao público. */
+export const sportLabel = (sport: string) => /^a confirmar$/i.test(sport.trim()) ? '' : sport
+
+export type RentalLine = { label: string; value: string; detail?: string }
+export function rentalLines(rental: PublicRental | null | undefined): RentalLine[] {
+  if (!rental) return []
+  const lines: RentalLine[] = []
+  if (rental.hourlyAmount) lines.push({ label: 'Avulso', value: `${price(rental.hourlyAmount)} por hora` })
+  if (rental.weekendPackageAmount && rental.weekendPackageHours)
+    lines.push({ label: 'Sábado ou domingo', value: `${price(rental.weekendPackageAmount)} por ${rental.weekendPackageHours} h`, detail: rental.weekendPackageLatestEndTime ? `saída até ${spoken(rental.weekendPackageLatestEndTime)}` : undefined })
+  return lines
 }
