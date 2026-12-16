@@ -65,6 +65,20 @@
 .pub-retry { min-height: 44px; padding: 0 1.1rem; border: 2px solid currentColor; border-radius: 10px; background: transparent; color: inherit; font-weight: 800; }
 .pub-retry:hover { background: rgba(127, 127, 127, .16); }
 
+/* Valores */
+.pub-rental { margin-bottom: 2rem; padding: 1.1rem 0; border-block: 2px solid var(--ink); }
+.pub-rental h3 { margin-bottom: .5rem; font-size: 1.25rem; font-weight: 800; letter-spacing: -.015em; }
+.pub-rental dl, .pub-class-prices { display: flex; flex-wrap: wrap; gap: .5rem 2.5rem; margin: 0; }
+.pub-rental dl > div, .pub-class-prices > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .6rem; }
+.pub-rental dt, .pub-class-prices dt { color: var(--muted); font-size: .9375rem; font-weight: 700; }
+.pub-rental dd, .pub-class-prices dd { margin: 0; font-size: 1.0625rem; }
+.pub-rental dd b, .pub-class-prices dd b { font-size: 1.375rem; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.pub-rental dd span { margin-left: .6rem; color: var(--muted); font-size: .9375rem; font-weight: 600; }
+.pub-rental-court { flex-basis: 100%; color: var(--ink) !important; font-size: 1rem !important; }
+.pub-class-prices { margin: 0 0 .5rem; padding: 1rem 0; border-top: 1px solid var(--rule); }
+.pub-class-prices dt { color: var(--muted); }
+.pub-class-prices-note dd { color: var(--muted); font-size: .9375rem; }
+
 /* Agenda */
 .pub-days { display: flex; gap: .5rem; margin: 0 0 1.5rem; padding-bottom: .5rem; overflow-x: auto; scroll-snap-type: x proximity; }
 @media (max-width: 760px) { .pub-days { padding-right: 1.5rem; mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); } }

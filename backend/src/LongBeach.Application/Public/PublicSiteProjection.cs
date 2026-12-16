@@ -21,7 +21,7 @@ public static class PublicSiteProjection
         records = WithPendingRentalGroups(records, today, count);
         var minuteNow = MinuteOfDay(now);
         var courts = (records.TryGetValue("courts", out var rows) ? rows : [])
-            .Select(row => (Id: OperationalValidation.Text(row, "id"), Name: OperationalValidation.Text(row, "name"), Sport: OperationalValidation.Text(row, "sport"))).ToDictionary(c => c.Id);
+            .Select(row => (Id: OperationalValidation.Text(row, "id"), Name: OperationalValidation.Text(row, "name"), Sport: OperationalValidation.Text(row, "sport"), Rental: Rental(row))).ToDictionary(c => c.Id);
         var result = new List<PublicAgendaDay>();
         for (var offset = 0; offset < count; offset++)
         {
@@ -34,7 +34,7 @@ public static class PublicSiteProjection
                 var clip = offset == 0 ? RoundUpToQuarter(minuteNow) : 0;
                 var status = court.ClosedForMaintenance ? "maintenance" : court.SchedulePending ? "pending" : "open";
                 rowsOfDay.Add(new(identity.Name, identity.Sport, status, court.OpeningTime, court.ClosingTime,
-                    status == "open" ? Segments(court, clip) : []));
+                    status == "open" ? Segments(court, clip) : [], identity.Rental));
             }
             result.Add(new(date.ToString("yyyy-MM-dd"), rowsOfDay.OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase).ToArray()));
         }
@@ -72,6 +72,20 @@ public static class PublicSiteProjection
         if (added.Count == 0) return records;
         var merged = new Dictionary<string, JsonElement[]>(records) { ["reservations"] = (records.TryGetValue("reservations", out var current) ? current : []).Concat(added).ToArray() };
         return merged;
+    }
+
+    private static decimal? Amount(JsonElement row, string field) => row.TryGetProperty(field, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetDecimal(out var n) && n > 0 ? n : null;
+
+    /// <summary>Somente os quatro valores de locação do cadastro; o pacote só vale se vier com valor e duração.</summary>
+    internal static PublicRental? Rental(JsonElement court)
+    {
+        var hourly = Amount(court, "hourlyRentalAmount");
+        var package = Amount(court, "weekendPackageAmount");
+        var hours = Amount(court, "weekendPackageHours") is { } h && h == decimal.Truncate(h) && h <= 24 ? (int)h : (int?)null;
+        var checkout = OperationalValidation.Text(court, "weekendPackageLatestEndTime");
+        var validCheckout = CourtHours.TryMinute(checkout, true, out _) ? checkout : null;
+        if (package is null || hours is null) { package = null; hours = null; validCheckout = null; }
+        return hourly is null && package is null ? null : new(hourly, package, hours, validCheckout);
     }
 
     /// <summary>Cobre o expediente sem sobras: cada trecho é livre, aula, reservado ou bloqueado, sem nomes.</summary>

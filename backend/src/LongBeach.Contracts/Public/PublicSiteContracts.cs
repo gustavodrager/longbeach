@@ -6,8 +6,11 @@ namespace LongBeach.Contracts.Public;
 /// <summary>State: free | class | reserved | blocked. Somente "free" pode ser oferecido para locação.</summary>
 public sealed record PublicSegment(string Start, string End, string State);
 
+/// <summary>Valores de locação do cadastro da quadra. Ausente quando o dono não informou nenhum.</summary>
+public sealed record PublicRental(decimal? HourlyAmount, decimal? WeekendPackageAmount, int? WeekendPackageHours, string? WeekendPackageLatestEndTime);
+
 /// <summary>Status: open | maintenance | pending (agenda ainda não conferida pela equipe).</summary>
-public sealed record PublicCourtAgenda(string Name, string Sport, string Status, string OpeningTime, string ClosingTime, IReadOnlyList<PublicSegment> Segments);
+public sealed record PublicCourtAgenda(string Name, string Sport, string Status, string OpeningTime, string ClosingTime, IReadOnlyList<PublicSegment> Segments, PublicRental? Rental = null);
 public sealed record PublicAgendaDay(string Date, IReadOnlyList<PublicCourtAgenda> Courts);
 public sealed record PublicAgendaResponse(DateTimeOffset UpdatedAtUtc, string Today, IReadOnlyList<PublicAgendaDay> Days);
 

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using LongBeach.Application.Public;
+using LongBeach.Contracts.Public;
 
 namespace LongBeach.UnitTests;
 
@@ -38,7 +39,7 @@ public sealed class PublicSiteProjectionTests
         Assert.Equal(new[] { ("10:00", "14:00", "free"), ("14:00", "15:00", "reserved"), ("15:00", "18:00", "free"), ("18:00", "19:00", "blocked"), ("19:00", "20:00", "class"), ("20:00", "22:00", "free") },
             court.Segments.Select(s => (s.Start, s.End, s.State)).ToArray());
         var json = JsonSerializer.Serialize(response);
-        foreach (var secret in new[] { "Maria", "99999", "aniversário", "Torneio", "João", "Aluna", "120", "90", Court.ToString(), Lesson.ToString() }) Assert.DoesNotContain(secret, json);
+        foreach (var secret in new[] { "Maria", "99999", "aniversário", "Torneio", "João", "Aluna", "120", Court.ToString(), Lesson.ToString() }) Assert.DoesNotContain(secret, json);
     }
 
     [Fact]
@@ -136,5 +137,24 @@ public sealed class PublicSiteProjectionTests
             ("reservations", [new { id = Guid.NewGuid(), courtId = Court, date = "2026-12-17", startTime = "21:00", endTime = "22:00", status = "Cancelada", rentalGroupId = group }]));
         var thursday = Assert.Single(PublicSiteProjection.Agenda(Now, 2, records).Days[1].Courts);
         Assert.DoesNotContain(thursday.Segments, s => s.State == "reserved");   // encontro cancelado libera o horário
+    }
+
+    [Fact]
+    public void Court_rental_prices_come_from_the_court_registry_and_nothing_else_of_it()
+    {
+        var response = PublicSiteProjection.Agenda(Now, 1, Records());
+        var rental = Assert.Single(response.Days[0].Courts).Rental;
+        Assert.Equal(new PublicRental(90m, null, null, null), rental);
+    }
+
+    [Fact]
+    public void Weekend_package_needs_both_price_and_hours_and_a_valid_checkout()
+    {
+        var full = Records(("courts", [new { id = Court, name = "Q", sport = "Futevôlei", status = "Disponível", openingTime = "06:00", closingTime = "24:00", scheduleConfirmed = true, hourlyRentalAmount = 100m, weekendPackageAmount = 800m, weekendPackageHours = 8, weekendPackageLatestEndTime = "22:00" }]));
+        Assert.Equal(new PublicRental(100m, 800m, 8, "22:00"), PublicSiteProjection.Agenda(Now, 1, full).Days[0].Courts[0].Rental);
+        var noHours = Records(("courts", [new { id = Court, name = "Q", sport = "Futevôlei", status = "Disponível", openingTime = "06:00", closingTime = "24:00", scheduleConfirmed = true, hourlyRentalAmount = 100m, weekendPackageAmount = 800m, weekendPackageLatestEndTime = "22:00" }]));
+        Assert.Equal(new PublicRental(100m, null, null, null), PublicSiteProjection.Agenda(Now, 1, noHours).Days[0].Courts[0].Rental);
+        var none = Records(("courts", [new { id = Court, name = "Q", sport = "Futevôlei", status = "Disponível", openingTime = "06:00", closingTime = "24:00", scheduleConfirmed = true, hourlyRentalAmount = (decimal?)null, weekendPackageAmount = 0m }]));
+        Assert.Null(PublicSiteProjection.Agenda(Now, 1, none).Days[0].Courts[0].Rental);
     }
 }
