@@ -45,6 +45,23 @@ class FinancialConverterTests(unittest.TestCase):
             self.assertEqual(result['records'][1]['data']['series'],'pagbank-conta')
             s.append(list(s.values)[1]);wb.save(path)
             with self.assertRaises(ValueError):history.prepare(path)
+    def test_statement_sheet_named_by_period_and_account_yield_are_accepted(self):
+        import datetime
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'teste.xlsx';wb=openpyxl.Workbook();s=wb.active;s.title='2026-11-01_2026-11-30'
+            s.append(['CODIGO DA TRANSACAO','DATA','TIPO','DESCRICAO','VALOR','Dia da Semana','Comissão?','Tipo_01','Tipo_02','Tipo_03'])
+            s.append(['id-1',datetime.datetime(2026,11,1),'Vendas','Disponivel PIX',10.5,'Domingo','Não','Receita','Vendas do Bar','Vendas do Bar'])
+            s.append(['id-2',datetime.datetime(2026,11,8),'Rendimento da conta','Rendimento',0.25,'Domingo','Não','Rendimento da conta','Rendimento da conta','Rendimento da conta'])
+            s.append(['id-3',datetime.datetime(2026,11,9),'Pix enviado','Fornecedor',-3,'Segunda','Não','Despesa','Compras','Fornecedor'])
+            wb.save(path);result=history.prepare(path)
+            self.assertEqual([r['data']['amountCents'] for r in result['records']],[1050,25,-300])
+            self.assertEqual([r['data']['metric'] for r in result['records']],['entradas-extrato','entradas-extrato','saidas-extrato'])
+            self.assertEqual(result['records'][0]['data']['sourceCell'],'2026-11-01_2026-11-30!E2')
+            self.assertEqual(result['records'][1]['data']['periodStart'],'2026-11-08')
+            s['I3']='x';s['H3']='Receita';s['E3']=-0.25;wb.save(path)
+            with self.assertRaises(ValueError):history.prepare(path)
+            s['E3']=0.25;s['H3']='Rendimento da conta';s['E4']=3;wb.save(path)
+            with self.assertRaises(ValueError):history.prepare(path)
     def test_preserves_cents_and_rejects_invalid_precision(self):
         self.assertEqual(history.cents(12.34),1234)
         self.assertEqual(history.cents(-12.34),-1234)
