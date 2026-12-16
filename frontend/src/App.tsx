@@ -17,7 +17,7 @@ const ReceivablesPage = lazy(() => import('./features/finance/ReceivablesPage').
 const InvestmentsPage = lazy(() => import('./features/finance/InvestmentsPage').then(module => ({ default: module.InvestmentsPage })))
 const InvestmentMaintenancePage = lazy(() => import('./features/finance/InvestmentMaintenancePage').then(module => ({ default: module.InvestmentMaintenancePage })))
 import { LoginPage } from './pages/LoginPage'
-import { VisitorPage } from './pages/VisitorPage'
+import { PublicSitePage } from './features/public/PublicSitePage'
 import { FirstAccessPage } from './pages/FirstAccessPage'
 const BarLayout = lazy(() => import('./features/bar/BarPages').then(module => ({ default: module.BarLayout })))
 const BarProductsPage = lazy(() => import('./features/bar/BarPages').then(module => ({ default: module.BarProductsPage })))
@@ -172,7 +172,8 @@ function OperationalRoutes() {
   </Route>
   return <AuthProvider demoMode={demoMode}><DemoDataProvider enabled demoMode={demoMode}><PwaUpdatePrompt /><Routes>
     <Route path="login" element={demoMode ? <Navigate to="/" replace /> : <LoginPage />} />
-    <Route path="visitante" element={<VisitorPage />} />
+    <Route path="visitante" element={<PublicSitePage />} />
+    <Route path="arena" element={<PublicSitePage />} />
     <Route path="primeiro-acesso" element={demoMode ? <Navigate to="/" replace /> : <FirstAccessPage />} />
     {demoMode ? application : <Route element={<AuthGuard />}>{application}<Route path="professor" element={<Suspense fallback={<main role="status">Abrindo aulas…</main>}><TeacherLayout /></Suspense>}><Route index element={<TeacherHome />} /><Route path="turmas" element={<TeacherClasses />} /><Route path="presencas" element={<TeacherClasses attendance />} /><Route path="turmas/:classId" element={<TeacherRoster />} /><Route path="conta" element={<AccountPage />} /></Route><Route path="minha-area/*" element={<Navigate replace to="/conta" />} /></Route>}
     <Route path="*" element={<MissingDestination />} />

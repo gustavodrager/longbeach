@@ -19,3 +19,7 @@ Modo de todas as telas internas: **Operate** (uso diário). Português do Brasil
 ## Brand Commitments
 
 Marca oficial E3b (`marketing/marca/marca-long-beach.md`, fora deste repositório): usar os arquivos prontos, sem redesenhar.
+
+## Superfície pública (site da arena)
+
+`/visitante` é a exceção ao modo Operate: modo **Persuade**, para quem ainda não é cliente (celular, na areia ou no carro). A pessoa decide se aparece hoje: vê o que está livre agora, as aulas com vagas e os preços do Bar, sem criar conta. Só dados reduzidos pela API pública ([ADR-031](docs/adr/ADR-031-site-publico-da-arena.md)). Tom da marca: direto e de praia, frases curtas.

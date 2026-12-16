@@ -135,10 +135,10 @@ describe('autenticação e shell', () => {
 
     render(<App />)
 
-    expect(await screen.findByRole('heading', { name: 'Bem-vindo à Long Beach' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Bora jogar?' })).toBeInTheDocument()
     expect(window.location.pathname).toBe('/visitante')
     expect(screen.queryByRole('heading', { name: 'Visão geral' })).not.toBeInTheDocument()
-    expect(requests.mock.calls.every(([input]) => ['/api/v1/auth/refresh', '/api/v1/auth/options'].includes(String(input)))).toBe(true)
+    expect(requests.mock.calls.every(([input]) => ['/api/v1/auth/refresh', '/api/v1/auth/options'].includes(String(input)) || String(input).startsWith('/api/v1/public/'))).toBe(true)
   })
 
   it('entra com Google pela API e apresenta o shell autenticado', async () => {
