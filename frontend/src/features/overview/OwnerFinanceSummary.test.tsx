@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import { AuthContext, type AuthContextValue } from '../auth/authContext'
@@ -28,11 +28,14 @@ function report(month = '2026-12') {
     warnings: [],
   }
 }
-function routed({ month, paid = 300, failing = '' }: { month?: string; paid?: number; failing?: string } = {}) {
+const partialControl = { month: '2026-12', version: 1, notes: 'Dezembro só com o extrato do C6 de 01/12 a 14/12. Não inclui o Bar.', updatedAtUtc: '2026-12-16T17:00:00Z',
+  lines: [{ direction: 'Receita', amountCents: 987800 }, { direction: 'Despesa', amountCents: 615496 }] }
+function routed({ month, paid = 300, failing = '', open = { outstandingAmount: 4703.34, overdueAmount: 0, partnerAmount: 4703.34, outstandingCount: 20 }, control = null as unknown }: { month?: string; paid?: number; failing?: string; open?: object; control?: unknown } = {}) {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
     const url = String(input)
     if (url.includes('/api/v1/expenses/paid-summary')) return failing === 'paid' ? json({}, 500) : json({ amount: paid, records: 2 })
-    if (url.includes('/api/v1/expenses?')) return json({ summary: { outstandingAmount: 4703.34, overdueAmount: 0, partnerAmount: 4703.34, outstandingCount: 20 } })
+    if (url.includes('/api/v1/expenses?')) return json({ summary: open })
+    if (url.includes('/api/v1/financial-history/monthly-controls')) return failing === 'control' ? json({}, 500) : json({ month: '2026-12', months: ['2026-12'], control })
     return json({ message: 'unexpected' }, 404)
   })
 }
@@ -80,4 +83,34 @@ it('não inventa resultado quando as despesas falham e mantém o faturamento', a
   const summary = await section()
   expect(await screen.findAllByText('Falha ao carregar')).toHaveLength(2)
   expect(summary).toHaveTextContent('FaturamentoR$ 2.620,00')
+})
+
+it('destaca o valor vencido nas contas a pagar sem esconder o que é dos sócios', async () => {
+  routed({ open: { outstandingAmount: 12495.78, overdueAmount: 12495.78, partnerAmount: 5019.16, outstandingCount: 31 } }); mount()
+  const summary = await section()
+  expect(await screen.findByText('R$ 12.495,78 vencidas · ver quais')).toBeVisible()
+  expect(summary).toHaveTextContent('R$ 5.019,16 a devolver aos sócios')
+  expect(screen.getByText('Contas a pagar, hoje').closest('li')).toHaveClass('is-alert')
+})
+
+it('mostra o controle mensal parcial com a explicação e o resultado', async () => {
+  routed({ control: partialControl }); mount()
+  const summary = await section()
+  const heading = await screen.findByRole('heading', { name: /Controle mensal/ })
+  expect(heading).toHaveTextContent('Parcial')
+  expect(summary).toHaveTextContent('ReceitasR$ 9.878,00')
+  expect(summary).toHaveTextContent('DespesasR$ 6.154,96')
+  expect(summary).toHaveTextContent('ResultadoR$ 3.723,04')
+  expect(screen.getByText(/Não inclui o Bar/)).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /Abrir controle mensal/ })).toHaveAttribute('href', '/financeiro/controle-mensal?month=2026-12')
+})
+
+it('sem controle do mês ou com falha na consulta, o bloco do controle não aparece', async () => {
+  routed(); mount()
+  await section(); await screen.findByText('R$ 800,00')
+  expect(screen.queryByRole('heading', { name: /Controle mensal/ })).not.toBeInTheDocument()
+  cleanup(); vi.restoreAllMocks()
+  routed({ control: partialControl, failing: 'control' }); mount()
+  await section(); await screen.findByText('R$ 800,00')
+  expect(screen.queryByRole('heading', { name: /Controle mensal/ })).not.toBeInTheDocument()
 })

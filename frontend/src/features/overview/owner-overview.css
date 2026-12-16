@@ -180,6 +180,23 @@
 .owner-summary-open span { font-size:13px; font-weight:700; }
 .owner-summary-open strong { font-size:18px; letter-spacing:-.02em; text-align:right; }
 .owner-summary-open small { grid-column:1/-1; color:var(--muted); font-size:12px; }
+/* Overdue payables stand out; the monthly control (possibly partial) sits under the open figures. */
+.owner-summary-open li.is-alert a { background:#fbefe9; box-shadow:inset 4px 0 0 #b3412a; }
+.owner-summary-open small span,.owner-summary-open small b { display:block; }
+.owner-summary-open .owner-overdue { color:#8a2f1d; font-size:13px; font-weight:800; }
+.owner-control { display:grid; gap:10px; padding:16px 22px 18px; border-top:1px solid var(--line); }
+.owner-control h3 { display:flex; align-items:center; gap:10px; margin:0; font-size:15px; }
+.owner-badge { padding:2px 9px; border:1px solid #b3412a; border-radius:999px; color:#8a2f1d; font-size:11px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
+.owner-control-figures { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0; }
+.owner-control-figures dt { color:var(--muted); font-size:12px; font-weight:700; }
+.owner-control-figures dd { margin:2px 0 0; font-size:18px; font-weight:800; letter-spacing:-.02em; }
+.owner-control-figures .is-negative dd { color:#8a2f1d; }
+.owner-control details { color:var(--muted); font-size:12px; line-height:1.5; }
+.owner-control summary { cursor:pointer; font-weight:700; }
+@media (max-width:700px) {
+  .owner-control { padding:14px 12px; }
+  .owner-control-figures dd { font-size:16px; }
+}
 @media (max-width:700px) {
   .owner-summary-figures { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .owner-summary-figures > div { padding:14px 12px; }
