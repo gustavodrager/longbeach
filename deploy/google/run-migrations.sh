@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Executes an already provisioned job once; does not deploy or change its image.
 source "$(cd "$(dirname "$0")" && pwd)/common.sh"
+require_google_account
 parse_apply "$@"
 validate_environment
 require_value GCP_MIGRATION_JOB

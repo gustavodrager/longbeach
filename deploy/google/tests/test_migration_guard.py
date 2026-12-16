@@ -8,12 +8,13 @@ import unittest
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "run-migrations.sh"
+ACCOUNT = "admin@example.com"
 DIGEST = "southamerica-east1-docker.pkg.dev/parsero-test-project/longbeach/api@sha256:" + "a" * 64
 FAKE_GCLOUD = """#!/usr/bin/env python3
 import os, sys
 args = sys.argv[1:]
 if args[:2] == ['auth', 'list']:
-    print('parserotech@gmail.com')
+    print(os.environ['FAKE_ACCOUNT'])
 elif args[:3] == ['run', 'jobs', 'describe']:
     print(os.environ['FAKE_IMAGE'])
 elif args[:4] == ['run', 'jobs', 'executions', 'list']:
@@ -29,7 +30,7 @@ else:
 
 
 class MigrationGuardTests(unittest.TestCase):
-    def run_gate(self, executions, expected, image=DIGEST, list_failure=False):
+    def run_gate(self, executions, expected, image=DIGEST, list_failure=False, account=ACCOUNT, fake_account=ACCOUNT):
         with tempfile.TemporaryDirectory(prefix="longbeach-migration-test-") as temporary:
             directory = Path(temporary)
             fake = directory / "gcloud"
@@ -40,7 +41,11 @@ class MigrationGuardTests(unittest.TestCase):
                                GCP_ENVIRONMENT="staging", GCP_PROJECT_ID="parsero-test-project",
                                GCP_MIGRATION_JOB="longbeach-migrations", API_IMAGE_DIGEST=DIGEST,
                                FAKE_IMAGE=image, FAKE_EXECUTIONS=json.dumps(executions),
-                               FAKE_EXECUTED=str(marker), FAKE_LIST_FAILURE="1" if list_failure else "0")
+                               FAKE_EXECUTED=str(marker), FAKE_LIST_FAILURE="1" if list_failure else "0",
+                               FAKE_ACCOUNT=fake_account)
+            environment.pop("GOOGLE_ACCOUNT", None)
+            if account is not None:
+                environment["GOOGLE_ACCOUNT"] = account
             result = subprocess.run(["bash", str(SCRIPT), "--apply"], env=environment,
                                     capture_output=True, text=True, timeout=10)
             self.assertEqual(marker.exists(), expected, result.stdout + result.stderr)
@@ -75,6 +80,12 @@ class MigrationGuardTests(unittest.TestCase):
 
     def test_failed_query_never_executes(self):
         self.run_gate([], False, list_failure=True)
+
+    def test_missing_account_never_executes(self):
+        self.run_gate([], False, account=None)
+
+    def test_unauthenticated_expected_account_never_executes(self):
+        self.run_gate([], False, fake_account="other@example.com")
 
     def test_different_job_image_never_executes(self):
         self.run_gate([], False, image=DIGEST.replace("a" * 64, "b" * 64))

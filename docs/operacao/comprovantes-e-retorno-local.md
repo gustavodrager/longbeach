@@ -54,13 +54,13 @@ O alias preserva consultas e referências comuns, mas não a execução canônic
 Antes de considerar uma dessas ferramentas, coordenar o uso da pasta e encerrar todos os gravadores locais. Conferir que o recibo abaixo ainda é o recibo final aplicável. A partir da pasta principal LongBeach, planejar a reversão:
 
 ```sh
-python3 -B arquivo/consolidacao-2026-10-26/organizar-suportes.py --rollback /Users/gustavo-drager/Works/LongBeach/arquivo/consolidacao-2026-10-26/suportes-execucao-20261104T204349Z-22444e0202.json
+python3 -B arquivo/consolidacao-2026-10-26/organizar-suportes.py --rollback "$HOME/Works/LongBeach/arquivo/consolidacao-2026-10-26/suportes-execucao-20261104T204349Z-22444e0202.json"
 ```
 
 Depois de conferir o plano e a ausência de gravadores, executar a mesma reversão:
 
 ```sh
-python3 -B arquivo/consolidacao-2026-10-26/organizar-suportes.py --rollback /Users/gustavo-drager/Works/LongBeach/arquivo/consolidacao-2026-10-26/suportes-execucao-20261104T204349Z-22444e0202.json --apply --ack-quiescent
+python3 -B arquivo/consolidacao-2026-10-26/organizar-suportes.py --rollback "$HOME/Works/LongBeach/arquivo/consolidacao-2026-10-26/suportes-execucao-20261104T204349Z-22444e0202.json" --apply --ack-quiescent
 ```
 
 O procedimento confere todos os hashes/metadados, remove somente o alias esperado e devolve a árvore como `LongBeach/outputs`, diretório real. Não sobrescreve uma origem recriada. Se qualquer arquivo tiver mudado ou houver divergência, a reversão automática será recusada; preservar o estado e revisar as alterações antes de seguir. Não apagar arquivos, editar o inventário ou forçar a reversão para fazê-la passar.

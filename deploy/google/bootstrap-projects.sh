@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Creates only the explicitly supplied projects and their billing association.
 source "$(cd "$(dirname "$0")" && pwd)/common.sh"
+require_google_account
 parse_apply "$@"
 require_value GCP_PRODUCTION_PROJECT_ID
 require_value GCP_STAGING_PROJECT_ID

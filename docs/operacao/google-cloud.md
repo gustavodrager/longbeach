@@ -70,7 +70,7 @@ Na mesma data, o ensaio real no Cloud SQL de homologação passou em **58 verifi
 
 ## 1. Conta, projetos e orçamento
 
-Instalar SDK oficial Google Cloud, Terraform, Firebase CLI e clientes PostgreSQL do mesmo major da origem. Autenticar a conta escolhida pelo fluxo oficial, sem fornecer senha ao terminal. Conferir a conta antes de qualquer execução. Nenhum script abaixo instala ferramentas, escolhe outra conta ou roda comandos de nuvem por padrão.
+Instalar SDK oficial Google Cloud, Terraform, Firebase CLI e clientes PostgreSQL do mesmo major da origem. Autenticar a conta escolhida pelo fluxo oficial, sem fornecer senha ao terminal. Conferir a conta antes de qualquer execução. O e-mail da conta administradora da Parsero não é versionado: `bootstrap-projects.sh`, `deploy-web.sh`, `run-migrations.sh` e `upload-secret.sh` leem a variável de ambiente `GOOGLE_ACCOUNT` e param logo no início, antes de qualquer comando de nuvem, se ela faltar ou não for um e-mail. Nenhum script abaixo instala ferramentas, escolhe outra conta ou roda comandos de nuvem por padrão.
 
 Os projetos já criados correspondem a `GCP_PRODUCTION_PROJECT_ID=parsero-prod-20261022` e `GCP_STAGING_PROJECT_ID=parsero-staging-20261022`. Manter o ID de faturamento fora do repositório. O vínculo e a ativação estão confirmados; antes de nova aplicação, revalidar `open=true` e `billingEnabled=true`. O script `bash deploy/google/bootstrap-projects.sh` oferece prévia para revalidar/criar projetos e associar faturamento; repetir com `--apply` somente após revisar. O script não transfere projeto que já esteja ligado a outra conta de faturamento e não reabre uma conta fechada.
 

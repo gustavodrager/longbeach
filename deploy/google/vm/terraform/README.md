@@ -2,12 +2,13 @@
 
 Este root Terraform tem estado próprio, `longbeach-economy-vm/production`, e mantém a VM de produção. Não declara Cloud SQL, Cloud Run, Firebase, DNS ou recursos de outros clientes. Nunca reutilize os prefixos dos estados de [apoio à produção](../../support/terraform/README.md) ou [homologação encerrada](../../staging-retired/terraform/README.md). A raiz antiga `deploy/google/terraform` é histórica e não deve ser reaplicada aos estados atuais.
 
-O tamanho autorizado é `e2-medium`, São Paulo `southamerica-east1-a`, boot de 10 GiB e disco PostgreSQL separado de 20 GiB, ambos `pd-balanced`. O IP é regional reservado. A VM usa Debian 13 amd64 com versão de imagem explícita, Secure Boot, OS Login e SSH apenas pelo IAP. O módulo habilita a API IAP e concede à administradora já autorizada `parserotech@gmail.com` acesso IAP e OS Admin Login somente nesta VM, além de `serviceAccountUser` somente na identidade desta VM. Não cria novos administradores nem concede papéis de operação no projeto inteiro.
+O tamanho autorizado é `e2-medium`, São Paulo `southamerica-east1-a`, boot de 10 GiB e disco PostgreSQL separado de 20 GiB, ambos `pd-balanced`. O IP é regional reservado. A VM usa Debian 13 amd64 com versão de imagem explícita, Secure Boot, OS Login e SSH apenas pelo IAP. O módulo habilita a API IAP e concede à administradora Parsero já autorizada, cujo e-mail vem da variável `operator_email`, acesso IAP e OS Admin Login somente nesta VM, além de `serviceAccountUser` somente na identidade desta VM. Não cria novos administradores nem concede papéis de operação no projeto inteiro.
 
 Na primeira aplicação, `public_ingress_enabled=false`. Não existe regra pública de 80/443 e não há regra de 5432/8080. Uma prova candidata requer `public_ingress_enabled=true`, `public_ingress_approved=true` e o CIDR IPv4 do navegador em `public_source_ranges`; a exposição universal exige uma aprovação de corte e um plano separado. A abertura do firewall não altera DNS ou os gates de execução da aplicação.
 
 ## Entradas do helper de publicação
 
+- `operator_email`: e-mail Google, em minúsculas, da administradora Parsero já autorizada (somente o endereço, sem `user:`). Não tem valor padrão nem é versionado: informe por `TF_VAR_operator_email` ou por um `terraform.tfvars` ignorado pelo Git (há um modelo fictício em `terraform.tfvars.example`). Com o mesmo e-mail anterior, os três vínculos IAM e os endereços dos recursos permanecem idênticos; antes do próximo `apply`, rodar `terraform plan` e confirmar "No changes".
 - `boot_image`: nome/self-link exato `projects/debian-cloud/global/images/debian-13-trixie-v...`; resolver a versão somente por leitura antes da prévia.
 - `api_image`: digest da publicação atual, congelado no módulo para esta migração.
 - `postgres_backup_image` e `caddy_image`: imagens revisadas do PostgreSQL 18/pgBackRest no AR LongBeach e Caddy oficial, ambas por digest.
@@ -42,4 +43,4 @@ Antes de qualquer apply: confirmar APIs já habilitadas (Compute/IAM/AR/SM/Stora
 
 ## Validação local
 
-Com o provider Google 8.6.0 já instalado, executar `terraform init -backend=false`, `terraform fmt -check`, `terraform validate`, `terraform test` e `python3 -m unittest discover -s tests -p 'test_startup.py'`. Os testes usam provider/metadados/GCS simulados; não consultam nem modificam a nuvem. Este diretório não contém credenciais ou arquivos reais de variáveis de produção.
+Com o provider Google 8.6.0 já instalado, executar `terraform init -backend=false`, `terraform fmt -check`, `terraform validate`, `terraform test` e `python3 -m unittest discover -s tests -p 'test_startup.py'`. Os testes usam provider/metadados/GCS simulados e um `operator_email` fictício (`example.com`); não consultam nem modificam a nuvem. Este diretório não contém credenciais ou arquivos reais de variáveis de produção.

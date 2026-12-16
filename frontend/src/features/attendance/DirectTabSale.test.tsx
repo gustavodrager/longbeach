@@ -292,7 +292,7 @@ it('renames an anonymous tab from the selling panel with one character and no cu
 })
 
 it.each([
- ['/atendimento/comandas?state=Open&search=Gustavo&page=3',true],
+ ['/atendimento/comandas?state=Open&search=Maria&page=3',true],
  ['https://example.invalid/atendimento/comandas',false],
  ['/atendimento/comandas/tab-other',false],
 ])('preserves only a local comanda-list return path: %s',async(returnTo,allowed)=>{

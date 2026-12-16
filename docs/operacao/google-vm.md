@@ -30,7 +30,7 @@ O manifesto de bootstrap, seus metadados e o pin Terraform da imagem permanecem 
 
 ## Retirada definitiva e conferência às 18h42 de Brasília (21h42 UTC)
 
-O responsável autorizou remover a estrutura gerenciada antiga e a homologação, preservando a VM e os backups. A conferência posterior confirmou **zero instâncias Cloud SQL, serviços/jobs Cloud Run, forwarding rules, backends e IPs antigos** nos dois projetos. Produção mantém somente a VM `longbeach-economy`, seus dois discos e o IP `34.39.163.230`; homologação está sem VM, disco, IP ou repositório de imagens. O frontend de produção continua no Firebase. Segredos e imagens usados pela VM foram preservados.
+O responsável autorizou remover a estrutura gerenciada antiga e a homologação, preservando a VM e os backups. A conferência posterior confirmou **zero instâncias Cloud SQL, serviços/jobs Cloud Run, forwarding rules, backends e IPs antigos** nos dois projetos. Produção mantém somente a VM `longbeach-economy`, seus dois discos e o IP externo reservado (consultável com `gcloud compute instances describe`); homologação está sem VM, disco, IP ou repositório de imagens. O frontend de produção continua no Firebase. Segredos e imagens usados pela VM foram preservados.
 
 Antes da exclusão das instâncias, a retenção de backups foi gravada e conferida na API. Foi necessário iniciar os bancos antigos para configurar essa opção e pará-los novamente; APIs, workers e gravações da origem continuaram bloqueados. Após a exclusão, a listagem de backups no nível dos projetos confirmou **oito cópias de produção e seis de homologação**, todas `SUCCESSFUL`, incluindo cópias automáticas e sob demanda. Essas cópias preservam o período anterior à VM e seguem suas retenções próprias. **Não excluir os projetos ou buckets que sustentam os backups e a recuperação.**
 
@@ -46,7 +46,7 @@ Recibos privados: `retirement-deleted-state-20261026T214030Z.json`, `final-retir
 
 ## Histórico — suspensão às 17h24 de Brasília (20h24 UTC)
 
-O responsável aceitou a migração e autorizou a conclusão da economia em uma etapa de até 30 minutos. A conferência anterior à execução confirmou a VM saudável, os backups e WAL correntes aprovados, origem congelada, nenhum job de migration ativo e nenhum outro cliente identificado nessa instância. O plano salvo e revisado foi aplicado uma única vez entre 17h21m57s e 17h23m07s: um update no Cloud SQL (`activation_policy: ALWAYS→NEVER`) e exclusão somente das duas forwarding rules `longbeach-api-http` e `longbeach-api-https` do IP antigo `8.228.239.120`.
+O responsável aceitou a migração e autorizou a conclusão da economia em uma etapa de até 30 minutos. A conferência anterior à execução confirmou a VM saudável, os backups e WAL correntes aprovados, origem congelada, nenhum job de migration ativo e nenhum outro cliente identificado nessa instância. O plano salvo e revisado foi aplicado uma única vez entre 17h21m57s e 17h23m07s: um update no Cloud SQL (`activation_policy: ALWAYS→NEVER`) e exclusão somente das duas forwarding rules `longbeach-api-http` e `longbeach-api-https` do IP antigo do balanceador.
 
 A leitura posterior confirmou Cloud SQL `STOPPED/NEVER`, operação `UPDATE` concluída sem erro e zero forwarding rules no endereço antigo. Dados, disco SSD de 20 GB, configuração HA, backups/PITR e proteções contra exclusão foram preservados; cinco backups existentes retornaram `SUCCESSFUL`. O IP antigo, proxies, backend, certificados e a revisão congelada do Run continuam preservados. Workers do Run seguem desligados e minScale zero. Nenhum DNS, frontend, dado de negócio ou lançamento financeiro foi alterado nesta etapa.
 
@@ -58,7 +58,7 @@ A suspensão reduz o consumo da infraestrutura antiga; a economia ainda não foi
 
 ## Conferência em 26/10/2026
 
-O registro A de `api.longbeach.quebranunca.com.br` foi alterado para `34.39.163.230` às 17h12 UTC, com confirmação nos servidores autoritativos. Às 17h16 UTC, o HTTPS público da VM passou com certificado válido, health 200 e acesso privado sem autenticação negado com 401. A API e as rotinas previstas do destino foram ativadas; a conferência de workers concluiu às 17h18 UTC. As flags específicas dos provedores bancários continuam preservadas.
+O registro A de `api.longbeach.quebranunca.com.br` foi alterado para o IP externo da VM, que se lê com `gcloud compute instances describe`, às 17h12 UTC, com confirmação nos servidores autoritativos. Às 17h16 UTC, o HTTPS público da VM passou com certificado válido, health 200 e acesso privado sem autenticação negado com 401. A API e as rotinas previstas do destino foram ativadas; a conferência de workers concluiu às 17h18 UTC. As flags específicas dos provedores bancários continuam preservadas.
 
 A cópia **final** restaurada e reconciliada contém 60 tabelas, **13.609 linhas**, 99 totais numéricos e 27 migrations. O full final no GCS e o arquivamento de WAL passaram antes da ativação dos consumidores. A origem Cloud SQL permanece preservada, com CONNECT do runtime revogado e zero sessões desse usuário; os workers do Cloud Run estão desativados.
 
@@ -70,9 +70,9 @@ Pendências de encerramento: validar login Google, renovação/saída e os fluxo
 
 ### Retomada da validação às 16h04 de Brasília (19h04 UTC)
 
-O resolvedor local e o Google passaram a retornar `34.39.163.230`. O recibo privado `monitoring-policy-receipts/verify-20261026T190422Z-17a74a0d/result.json` confirmou o ponto operacional real `1` e as três localizações externas saudáveis. A observação de 503 durante a propagação acima é histórica, não o estado desta conferência.
+O resolvedor local e o Google passaram a retornar o IP externo da VM. O recibo privado `monitoring-policy-receipts/verify-20261026T190422Z-17a74a0d/result.json` confirmou o ponto operacional real `1` e as três localizações externas saudáveis. A observação de 503 durante a propagação acima é histórica, não o estado desta conferência.
 
-No Chrome normal, passaram acesso autenticado, leitura da agenda semanal, consulta do Caixa do Bar, Financeiro, saída da sessão e novo login Google com a conta autorizada. A recarga completa do Financeiro manteve o acesso e os dados, validando a renovação por cookie no fluxo real da aplicação. O reembolso de R$ 918,42 ao Gustavo está preservado como pendente; a conferência não registrou pagamento nem criou lançamentos financeiros. A captura de tela permanece em `outputs/google-vm-2026-10-26/financeiro-vm-validado.png`.
+No Chrome normal, passaram acesso autenticado, leitura da agenda semanal, consulta do Caixa do Bar, Financeiro, saída da sessão e novo login Google com a conta autorizada. A recarga completa do Financeiro manteve o acesso e os dados, validando a renovação por cookie no fluxo real da aplicação. Um reembolso de despesa já registrada segue pendente e está preservado; a conferência não registrou pagamento nem criou lançamentos financeiros. A captura de tela permanece em `outputs/google-vm-2026-10-26/financeiro-vm-validado.png`.
 
 Às 16h08 de Brasília, API, PostgreSQL e Caddy estavam saudáveis, sem OOM. O check de backup aprovou full externo e WAL corrente, com zero arquivos WAL aguardando envio. O histórico de sete dias ainda não foi acumulado. O recibo é `vm-ssh-20261026T190805Z.private.log`.
 
@@ -86,7 +86,7 @@ O responsável autorizou um ensaio identificado como `[TESTE DE ENTREGA] LongBea
 
 Com isso, login/sessão, consultas usuais, disponibilidade nas três localizações, sinal operacional e entrega ao destinatário foram comprovados nesta validação. Isso é uma observação do período, sem garantia de disponibilidade futura. A retirada dos recursos gerenciados antigos continua separada: preparar plano restrito, conferir consumidores e registrar o aceite antes de executar. Até essa execução, Cloud SQL e as duas entradas antigas do balanceador continuam gerando cobrança.
 
-Às 16h55, o plano salvo de suspensão passou com revisão independente: somente `activation_policy: ALWAYS→NEVER` no Cloud SQL e exclusão das duas forwarding rules de `8.228.239.120`. Run permaneceu integralmente sem alterações; dados, HA configurada, backups e proteções permaneceram idênticos. O estado remoto conferido é `longbeach/production`, separado do estado da VM. Passaram 46 testes Terraform e oito verificações offline do executor restrito ao plano. O inventário não identificou outros clientes nessa instância nem migrations ativas. Às 16h59, os três containers da VM estavam saudáveis, sem OOM, com backup externo e WAL corrente aprovados. Plano preparado não significa execução: o aceite final foi solicitado, e a suspensão ainda não foi aplicada.
+Às 16h55, o plano salvo de suspensão passou com revisão independente: somente `activation_policy: ALWAYS→NEVER` no Cloud SQL e exclusão das duas forwarding rules do IP antigo do balanceador. Run permaneceu integralmente sem alterações; dados, HA configurada, backups e proteções permaneceram idênticos. O estado remoto conferido é `longbeach/production`, separado do estado da VM. Passaram 46 testes Terraform e oito verificações offline do executor restrito ao plano. O inventário não identificou outros clientes nessa instância nem migrations ativas. Às 16h59, os três containers da VM estavam saudáveis, sem OOM, com backup externo e WAL corrente aprovados. Plano preparado não significa execução: o aceite final foi solicitado, e a suspensão ainda não foi aplicada.
 
 ### Ensaios anteriores ao corte
 

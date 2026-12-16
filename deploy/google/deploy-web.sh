@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Publishes static files only. No domain or API rewrite is configured here.
 source "$(cd "$(dirname "$0")" && pwd)/common.sh"
+require_google_account
 parse_apply "$@"
 validate_environment
 require_value GCP_FIREBASE_SITE_ID

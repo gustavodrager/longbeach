@@ -1,7 +1,7 @@
 # Auditoria do sistema atual e classificação do legado
 
 - **Data-base:** 2026-10-01
-- **Escopo:** arquivos em `/Users/gustavo-drager/longbeach`, histórico desta conversa, publicação Sites/D1 e publicação Railway descrita e validada durante o trabalho
+- **Escopo:** arquivos em `~/longbeach`, histórico desta conversa, publicação Sites/D1 e publicação Railway descrita e validada durante o trabalho
 - **Regra:** nenhum ativo listado aqui deve ser apagado até o aceite do substituto, reconciliação dos dados e encerramento formal da janela de rollback
 
 ## Diagnóstico executivo

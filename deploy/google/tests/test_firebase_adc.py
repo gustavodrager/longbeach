@@ -15,7 +15,7 @@ SCRIPTS = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("firebase_adc", SCRIPTS / "verify_firebase_adc.py")
 ADC = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(ADC)
-ACCOUNT = "parserotech@gmail.com"
+ACCOUNT = "admin@example.com"
 TOKEN = "synthetic-access-token"
 
 
@@ -121,7 +121,7 @@ class FirebaseAdcIdentityTests(unittest.TestCase):
 class FirebaseShellAuthTests(unittest.TestCase):
     """Isolate shell auth selection; provenance and identity have separate tests."""
 
-    def run_script(self, mode=None, allow_identity=True, token="", apply=True):
+    def run_script(self, mode=None, allow_identity=True, token="", apply=True, account=ACCOUNT):
         with tempfile.TemporaryDirectory(prefix="longbeach-firebase-shell-") as temporary:
             directory = Path(temporary)
             scripts = directory / "scripts"
@@ -154,6 +154,9 @@ class FirebaseShellAuthTests(unittest.TestCase):
                                FAKE_IDENTITY_ALLOWED="1" if allow_identity else "0", FIREBASE_TOKEN=token,
                                XDG_CONFIG_HOME=str(directory / "existing-cli-config"))
             environment.pop("GCP_FIREBASE_AUTH_MODE", None)
+            environment.pop("GOOGLE_ACCOUNT", None)
+            if account is not None:
+                environment["GOOGLE_ACCOUNT"] = account
             if mode is not None:
                 environment["GCP_FIREBASE_AUTH_MODE"] = mode
             result = subprocess.run(["bash", str(scripts / "deploy-web.sh")] + (["--apply"] if apply else []),
@@ -176,6 +179,17 @@ class FirebaseShellAuthTests(unittest.TestCase):
         self.assertTrue(called["xdg"].endswith("/adc-config"))
         self.assertEqual(called["mode"], 0o700)
         self.assertEqual(called["quota"], "parsero-test-project")
+
+    def test_missing_or_invalid_account_stops_before_any_command(self):
+        for account in (None, "", "not-an-email"):
+            for mode in (None, "adc"):
+                for apply in (True, False):
+                    with self.subTest(account=account, mode=mode, apply=apply):
+                        result, called, checked = self.run_script(mode, account=account, apply=apply)
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertIn("GOOGLE_ACCOUNT", result.stderr)
+                        self.assertFalse(checked)
+                        self.assertIsNone(called)
 
     def test_unconfirmed_adc_never_calls_firebase(self):
         result, called, checked = self.run_script("adc", allow_identity=False)

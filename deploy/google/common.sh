@@ -4,7 +4,6 @@ set -euo pipefail
 set +x
 umask 077
 
-readonly GOOGLE_ACCOUNT='parserotech@gmail.com'
 readonly GOOGLE_REGION='southamerica-east1'
 
 fail() { printf '%s\n' "$*" >&2; exit 1; }
@@ -26,6 +25,13 @@ show_command() { printf '  '; printf '%q ' "$@"; printf '\n'; }
 run_command() {
   show_command "$@"
   if [[ "$APPLY" == true ]]; then "$@"; fi
+}
+# A conta Google administradora não é versionada: vem do ambiente (GOOGLE_ACCOUNT).
+# Chame logo após o `source`, antes de qualquer comando na nuvem.
+require_google_account() {
+  [[ -n "${GOOGLE_ACCOUNT:-}" ]] || fail 'Defina GOOGLE_ACCOUNT com o e-mail da conta Google administradora (por exemplo, export GOOGLE_ACCOUNT=<e-mail>) antes de continuar.'
+  [[ "$GOOGLE_ACCOUNT" =~ ^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$ ]] || fail 'GOOGLE_ACCOUNT deve ser um e-mail válido.'
+  readonly GOOGLE_ACCOUNT
 }
 check_account() {
   require_tool gcloud

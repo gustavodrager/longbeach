@@ -1,6 +1,6 @@
 # Auditoria real e matriz Bar V1
 
-Data: 03/10/2026. Repositório: /Users/gustavo-drager/longbeach/longbeach-os. HEAD observado: b5289db. Escopo: arquivos versionados e alterações locais existentes; não é auditoria de produção nem de dados do banco. Há dezenas de alterações prévias e arquivos não versionados; não incluí-los em commits desta revisão.
+Data: 03/10/2026. Repositório: `~/longbeach/longbeach-os`. HEAD observado: b5289db. Escopo: arquivos versionados e alterações locais existentes; não é auditoria de produção nem de dados do banco. Há dezenas de alterações prévias e arquivos não versionados; não incluí-los em commits desta revisão.
 
 ## Fundação verificada por leitura de código
 LongBeach.sln separa Domain, Application, Infrastructure, Contracts e Api; global.json fixa SDK 10.0.401. app/package.json contém React 19, TypeScript, Vite, React Query, Router, PWA e Capacitor. LongBeachDbContext usa EF/Npgsql e mapeamentos por domínio. Identity contém User/Role/Permission, refresh rotativo, JWT, cookie/CSRF e políticas de permissão. Autenticação Google e PagBank existem na infraestrutura. DI registra os seis serviços Bar e IPaymentGateway.
