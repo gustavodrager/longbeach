@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
@@ -153,17 +153,59 @@ it('confirma uma estimativa sem alterar o valor nem as outras linhas',async()=>{
   expect(screen.queryByRole('button',{name:'Confirmar Energia teste'})).not.toBeInTheDocument()
 })
 
-it('exclui um valor do mês somente com confirmação',async()=>{
+it('exclui um valor do mês somente com confirmação na tela, sem diálogo do navegador',async()=>{
   const extra={...control.lines[1],id:'33333333-3333-3333-3333-333333333333',label:'Acerto teste',category:'Acerto' as const}
   const {puts}=server({'2026-09':{...control,lines:[...control.lines,extra]}});const user=userEvent.setup();wrap()
-  const ask=vi.spyOn(window,'confirm').mockReturnValue(false)
+  const ask=vi.spyOn(window,'confirm')
   await user.click(await screen.findByRole('button',{name:'Editar Acerto teste'}))
   await user.click(screen.getByRole('button',{name:'Excluir deste mês'}))
+  expect(await screen.findByText('Excluir valor?')).toBeInTheDocument()
   expect(puts()).toHaveLength(0)
-  ask.mockReturnValue(true)
+  await user.click(screen.getAllByRole('button',{name:'Cancelar'}).at(-1)!)
+  expect(screen.queryByText('Excluir valor?')).not.toBeInTheDocument()
+  expect(puts()).toHaveLength(0)
   await user.click(screen.getByRole('button',{name:'Excluir deste mês'}))
+  await user.click(await screen.findByRole('button',{name:'Excluir valor'}))
   await screen.findByText('Controle atualizado.')
+  expect(ask).not.toHaveBeenCalled()
   expect(puts()[0].body.lines.map((line:{label:string})=>line.label)).toEqual(['Receita teste','Energia teste'])
+})
+it('ao trocar o movimento para Receita, a categoria volta para Operação',async()=>{
+  vi.spyOn(globalThis,'fetch').mockResolvedValue(new Response(JSON.stringify({month:'2026-09',months:['2026-09'],control})))
+  const user=userEvent.setup();wrap()
+  await user.click(await screen.findByRole('button',{name:'Editar Energia teste'}))
+  expect(screen.getByLabelText('Tipo')).toHaveValue('Fixa')
+  await user.selectOptions(screen.getByLabelText('Movimento'),'Receita')
+  expect(screen.getByLabelText('Tipo')).toHaveValue('Operação')
+  await user.selectOptions(screen.getByLabelText('Movimento'),'Despesa')
+  expect(screen.getByLabelText('Tipo')).toHaveValue('Operação')
+})
+it('ignora competência inválida na URL, consulta o mês mais recente e avisa',async()=>{
+  const fetch=vi.spyOn(globalThis,'fetch').mockResolvedValue(new Response(JSON.stringify({month:'2026-09',months:['2026-09'],control})))
+  wrap('/financeiro/controle-mensal?month=setembro')
+  expect(await screen.findByText(/não é válida; use o formato AAAA-MM/)).toBeInTheDocument()
+  expect(await screen.findByRole('button',{name:'Editar Energia teste'})).toBeInTheDocument()
+  expect(fetch.mock.calls.every(([url])=>!String(url).includes('month='))).toBe(true)
+})
+it('não consulta a API enquanto a competência digitada está incompleta',async()=>{
+  const fetch=vi.spyOn(globalThis,'fetch').mockResolvedValue(new Response(JSON.stringify({month:'2026-09',months:['2026-09'],control})))
+  wrap()
+  const field=await screen.findByLabelText('Competência');await screen.findByRole('button',{name:'Editar Energia teste'})
+  const before=fetch.mock.calls.length
+  field.setAttribute('type','text') // Safari desktop has no month picker and falls back to free text
+  fireEvent.change(field,{target:{value:'2026-1'}})
+  expect(await screen.findByText(/Informe a competência como AAAA-MM/)).toBeInTheDocument()
+  expect(fetch.mock.calls.length).toBe(before)
+  fireEvent.change(field,{target:{value:'2026-10'}})
+  await waitFor(()=>expect(fetch.mock.calls.some(([url])=>String(url).includes('month=2026-10'))).toBe(true))
+  expect(screen.queryByText(/Informe a competência como AAAA-MM/)).not.toBeInTheDocument()
+})
+it('avisa quando o link de edição aponta para um valor que não existe mais',async()=>{
+  vi.spyOn(globalThis,'fetch').mockResolvedValue(new Response(JSON.stringify({month:'2026-09',months:['2026-09'],control})))
+  wrap('/financeiro/controle-mensal?month=2026-09&acao=editar&registro=99999999-9999-9999-9999-999999999999')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Este valor não existe mais em setembro de 2026')
+  expect(screen.queryByLabelText('Valor (R$)')).not.toBeInTheDocument()
+  expect(screen.getByRole('button',{name:'Editar Energia teste'})).toBeInTheDocument()
 })
 
 function removable(failure?: number){

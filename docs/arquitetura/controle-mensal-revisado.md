@@ -39,3 +39,13 @@ A publicação conjunta inclui migrations do módulo de pagamentos. Qualquer rol
 O dashboard revisado inclui `expensesByType` com somas independentes de `Fixa`, `Variável`, `Parcela` e `Acerto`; despesas com outra classificação permanecem em `otherCents`. Somente linhas de direção `Despesa` entram nesses totais. A soma dos cinco grupos reconcilia com `ExpenseCents`, sem mudar o resultado mensal, registros, origem ou valores. Consolidados históricos sem composição retornam `null`, sem classificação presumida.
 
 Na interface, os grupos são links compactos para o controle da mesma competência, filtrado por `grupo=fixas|variaveis|parcelas|acertos|outras`. Receitas e todos os valores continuam acessíveis. O grupo permanece ao editar, salvar e trocar a competência; o cadastro inicia com a classificação selecionada. Valores zero continuam visíveis. A indicação de estimativa aparece somente quando há linhas estimadas. Nenhuma migration ou reclassificação em lote é necessária.
+
+## Ajustes da revisão técnica — 2026-12-15
+
+- O painel de saldos não revalida o controle já gravado: `MonthlyControlRules.Balance` só resume os valores. A validação continua na gravação, então uma regra mais rígida no futuro não derruba os saldos por causa de um mês antigo.
+- Excluir um valor do mês usa um painel de confirmação na tela, como excluir o mês, em vez do diálogo do navegador.
+- Ao trocar o movimento para Receita, o tipo volta para "Operação / outras". Registros existentes não são reclassificados e a API continua aceitando as combinações já gravadas.
+- A competência na URL ou no campo só é consultada no formato AAAA-MM. Uma competência inválida na URL mostra o mês mais recente com aviso; texto incompleto no campo (navegadores sem seletor de mês) não consulta a API.
+- Um link de edição para um valor que não existe mais avisa e abre a lista do mês.
+
+Só interface e uma regra de leitura; sem migration, mudança de contrato ou de dados. Rollback: restaurar a versão anterior.

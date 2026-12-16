@@ -49,9 +49,9 @@ public static class MonthlyControlRules
             rows.Count(x => x.Basis == "Estimado"));
     }
 
+    /// <summary>Summarizes a stored control. It does not revalidate: a rule tightened after saving must not break the balances that read it.</summary>
     public static MonthlyControlBalance Balance(MonthlyControlDocument control)
     {
-        Validate(control.Month, new(control.Version, control.Lines, control.Notes));
         var totals = Totals(control.Lines);
         return new(control.Month, totals.ResultCents, totals.IncomeCents, totals.ExpenseCents,
             control.Lines.Length, ["Controle mensal revisado"],

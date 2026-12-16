@@ -16,6 +16,7 @@ import { expenseBreakdown, expenseGroups, matchesControlGroup } from './monthlyE
 export type ControlLine = BusinessAllocation & { id: string; label: string; direction: 'Receita' | 'Despesa'; category: 'Operação' | 'Fixa' | 'Variável' | 'Parcela' | 'Acerto'; costCenter: 'Arena' | 'Bar' | 'Escola' | 'Locações'; amountCents: number; basis: 'Informado' | 'Estimado'; source: string; sourceMonth: string | null }
 export type MonthlyControl = { month: string; version: number; lines: ControlLine[]; notes: string; updatedAtUtc?: string }
 type Report = { month: string; months: string[]; control: MonthlyControl | null }
+const validMonth = (value: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
 const monthLabel = (month: string) => new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(month + '-01T12:00:00Z'))
 export function controlTotals(lines: ControlLine[]) {
   const income = lines.filter(x => x.direction === 'Receita').reduce((s, x) => s + x.amountCents, 0)
@@ -48,12 +49,14 @@ function ValueCards({ control }: { control: MonthlyControl }) {
 export function MonthlyControlPage() {
   const { user } = useAuth(); const owner = Boolean(isManagement(user))
   const [params, setParams] = useSearchParams(); const cache = useQueryClient(); const guard = useUnsavedChanges()
-  const selected = params.get('month'); const query = useQuery({ queryKey: ['monthly-control', user?.id, selected], queryFn: () => apiFetch<Report>(`/api/v1/financial-history/monthly-controls${selected ? `?month=${encodeURIComponent(selected)}` : ''}`), enabled: owner })
+  const rawMonth = params.get('month'); const selected = rawMonth && validMonth(rawMonth) ? rawMonth : null; const invalidMonth = Boolean(rawMonth) && !selected
+  const [draftMonth, setDraftMonth] = useState<string | null>(null); const query = useQuery({ queryKey: ['monthly-control', user?.id, selected], queryFn: () => apiFetch<Report>(`/api/v1/financial-history/monthly-controls${selected ? `?month=${encodeURIComponent(selected)}` : ''}`), enabled: owner })
   const [edit, setEdit] = useState<{ base: MonthlyControl; line: ControlLine } | null>(null)
   const [staged, setStaged] = useState<MonthlyControl | null>(null); const [source, setSource] = useState<ControlLine | null>(null)
   const [copiedFrom, setCopiedFrom] = useState<string | null>(null)
   const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [notice, setNotice] = useState('')
   const [removing, setRemoving] = useState<MonthlyControl | null>(null)
+  const [removingLine, setRemovingLine] = useState<{ base: MonthlyControl; line: ControlLine } | null>(null)
   const control = query.isError ? undefined : query.data?.control; const month = query.data?.month ?? selected ?? today().slice(0, 7)
   const requestedGroup = params.get('grupo') ?? 'todos'
   const group = requestedGroup === 'receitas' || expenseGroups.some(item => item.key === requestedGroup) ? requestedGroup : 'todos'
@@ -63,16 +66,20 @@ export function MonthlyControlPage() {
   // The month on screen when it has no control; otherwise the current month, if nobody opened it yet.
   const target = !query.data || query.isError ? null : !control ? month : registered.includes(currentMonth) ? null : currentMonth
   const previousMonth = target ? registered.filter(value => value < target).sort().at(-1) : undefined
-  const changeMonth = (value: string) => { if (!value) return; const next = new URLSearchParams(params); next.set('month', value); next.delete('acao'); next.delete('registro'); setParams(next); setNotice('') }
+  const changeMonth = (value: string) => { if (!value) return; if (!validMonth(value)) return; setDraftMonth(null); const next = new URLSearchParams(params); next.set('month', value); next.delete('acao'); next.delete('registro'); setParams(next); setNotice('') }
   const action = params.get('acao'); const recordId = params.get('registro'); const hydrated = useRef('')
   useEffect(() => {
     if (action !== 'editar' && action !== 'novo') { hydrated.current = ''; setEdit(null); return }
     const key = `${month}:${action}:${recordId}`
     if (!control || hydrated.current === key) return
+    if (action === 'editar' && !control.lines.some(item => item.id === recordId)) {
+      hydrated.current = key; setEdit(null); setError('Este valor não existe mais em ' + monthLabel(month) + '. Confira a lista do mês.')
+      const next = new URLSearchParams(params); next.delete('acao'); next.delete('registro'); setParams(next, { replace: true, preventScrollReset: true }); return
+    }
     const line = action === 'editar' ? control.lines.find(item => item.id === recordId) : { id: recordId ?? crypto.randomUUID(), label: '', direction: group === 'receitas' ? 'Receita' : 'Despesa', category: group === 'receitas' ? 'Operação' : expenseGroups.find(item => item.key === group)?.category ?? 'Fixa', costCenter: 'Arena', amountCents: 0, basis: 'Informado', source: '', sourceMonth: month } as ControlLine
     if (line) { hydrated.current = key; setEdit({ base: structuredClone(control), line: { ...line } }) }
   }, [action, recordId, control, month, group])
-  const close = () => { setStaged(null); setCopiedFrom(null); setError(''); const next = new URLSearchParams(params); next.delete('acao'); next.delete('registro'); setParams(next, { replace: true, preventScrollReset: true }) }
+  const close = () => { setRemovingLine(null); setStaged(null); setCopiedFrom(null); setError(''); const next = new URLSearchParams(params); next.delete('acao'); next.delete('registro'); setParams(next, { replace: true, preventScrollReset: true }) }
   const open = (line?: ControlLine) => {
     if (!control) return
     setError(''); setNotice('')
@@ -124,9 +131,10 @@ export function MonthlyControlPage() {
   if (!owner) return <main className="operation-page arena-page finance-clean"><h1>Controle mensal</h1><p role="alert">Disponível para a gestão.</p></main>
   return <main className="operation-page arena-page finance-clean monthly-control">
     <header className="page-heading"><div><h1>Controle mensal</h1></div>{control && <button className="primary-button" onClick={() => open()}>Adicionar valor</button>}</header>
-    <div className="compact-filters"><Field label="Competência" type="month" value={selected ?? month} onChange={changeMonth} />{Boolean(query.data?.months.length) && <Field label="Meses registrados" value={month} onChange={changeMonth} options={[...new Set([month, ...query.data!.months])].sort().reverse().map(value => ({ value, label: monthLabel(value) }))} />}</div>
+    <div className="compact-filters"><Field label="Competência" type="month" value={draftMonth ?? selected ?? month} onChange={value => { setDraftMonth(value && !validMonth(value) ? value : null); changeMonth(value) }} />{Boolean(query.data?.months.length) && <Field label="Meses registrados" value={month} onChange={changeMonth} options={[...new Set([month, ...query.data!.months])].sort().reverse().map(value => ({ value, label: monthLabel(value) }))} />}</div>
+    {invalidMonth && <p role="status" className="arena-hint">A competência “{rawMonth}” não é válida; use o formato AAAA-MM. Mostrando o mês mais recente.</p>}{draftMonth && <p role="status" className="arena-hint">Informe a competência como AAAA-MM ou escolha em “Meses registrados”.</p>}
     {query.isPending && <p role="status">Carregando controle…</p>}{query.isError && <p role="alert">Não foi possível carregar. <button onClick={() => void query.refetch()}>Tentar novamente</button></p>}
-    {error && !edit && !staged && !removing && <p role="alert" className="arena-message arena-error">{error}</p>}{notice && <p role="status">{notice}</p>}
+    {error && !edit && !staged && !removing && !removingLine && <p role="alert" className="arena-message arena-error">{error}</p>}{notice && <p role="status">{notice}</p>}
     {target && previousMonth && <p className="monthly-open-month"><button type="button" className={control ? 'secondary-link' : 'primary-button'} disabled={busy} onClick={() => void openMonth(target, previousMonth)}>Abrir {monthLabel(target)}</button><span>Copia os valores de {monthLabel(previousMonth)} para você conferir.</span></p>}
     {target && !control && !previousMonth && <p className="monthly-open-month"><button type="button" className="primary-button" disabled={busy} onClick={() => void save(blankControl(target))}>Começar {monthLabel(target)}</button><span>Cria uma receita e uma despesa zeradas para você preencher.</span></p>}
     {control ? <><ValueCards control={control} />
@@ -151,7 +159,16 @@ export function MonthlyControlPage() {
       </div>
     </EditorPanel>}
     {source && <EditorPanel className="finance-clean" title="Origem do valor" onClose={() => setSource(null)}><h3>{source.label} · {centsMoney(source.amountCents)}</h3><p className="detail-notes">{source.source}</p></EditorPanel>}
-    {edit && <EditorPanel className="finance-clean" title="Editar valor do mês" busy={busy} onClose={close}><LineForm key={edit.line.id} initial={edit.line} month={edit.base.month} busy={busy} error={error} cancel={close} submit={line => void save({ ...edit.base, lines: edit.base.lines.some(x => x.id === line.id) ? edit.base.lines.map(x => x.id === line.id ? line : x) : [...edit.base.lines, line] })} remove={edit.base.lines.some(x => x.id === edit.line.id) ? () => { if (window.confirm(`Excluir “${edit.line.label}” de ${monthLabel(edit.base.month)}?`)) void save({ ...edit.base, lines: edit.base.lines.filter(x => x.id !== edit.line.id) }) } : undefined} /></EditorPanel>}
+    {edit && <EditorPanel className="finance-clean" title="Editar valor do mês" busy={busy} onClose={close}><LineForm key={edit.line.id} initial={edit.line} month={edit.base.month} busy={busy} error={removingLine ? '' : error} cancel={close} submit={line => void save({ ...edit.base, lines: edit.base.lines.some(x => x.id === line.id) ? edit.base.lines.map(x => x.id === line.id ? line : x) : [...edit.base.lines, line] })} remove={edit.base.lines.some(x => x.id === edit.line.id) ? () => { setError(''); setRemovingLine(edit) } : undefined} /></EditorPanel>}
+    {removingLine && <EditorPanel className="finance-clean" title="Excluir valor?" busy={busy} onClose={() => { setRemovingLine(null); setError('') }}>
+      <p><strong>{removingLine.line.label}</strong> · {centsMoney(removingLine.line.amountCents)} · {monthLabel(removingLine.base.month)}</p>
+      <p>O valor sai deste controle. A gravação fica na auditoria.</p>
+      {error && <p className="arena-message arena-error" role="alert">{error}</p>}
+      <div className="form-actions">
+        <button type="button" className="secondary-link" disabled={busy} onClick={() => { setRemovingLine(null); setError('') }}>Cancelar</button>
+        <button type="button" className="primary-button" disabled={busy} onClick={() => void save({ ...removingLine.base, lines: removingLine.base.lines.filter(x => x.id !== removingLine.line.id) })}>{busy ? 'Excluindo…' : 'Excluir valor'}</button>
+      </div>
+    </EditorPanel>}
     {staged && <EditorPanel className="finance-clean monthly-control" title={copiedFrom ? `Abrir ${monthLabel(staged.month)}` : 'Conferir revisão mensal'} busy={busy} onClose={close}><p>{monthLabel(staged.month)} · {staged.lines.length} valores</p>{copiedFrom && <p className="arena-hint">Copiados de {monthLabel(copiedFrom)} como estimativas. Depois de salvar, confirme, corrija ou exclua cada um.</p>}<ValueCards control={staged} />{error && <p role="alert">{error}</p>}<RecordTable label="Valores da revisão" columns={['Descrição','Unidade / destinação','Valor','Base']} rows={staged.lines.map(line => ({ key: line.id, cells: [line.label, allocationLabel(line.costCenter,line), centsMoney(line.amountCents), line.basis] }))} /><Disclosure title="Origem e observações"><p className="detail-notes">{staged.notes}</p>{staged.lines.map(line => <p key={line.id}><strong>{line.label}:</strong> {line.source}</p>)}</Disclosure><form onSubmit={event => { event.preventDefault(); void save(staged) }}><SaveRow busy={busy} onCancel={close} label="Salvar controle mensal" /></form></EditorPanel>}
   </main>
 }
@@ -162,7 +179,7 @@ function LineForm({ initial, month, busy, error, submit, cancel, remove }: { ini
   return <form onSubmit={send}>{error && <p role="alert">{error}</p>}<div className="field-grid">
     <Field label="Descrição" required value={line.label} onChange={v => update('label', v)} />
     <Field label="Valor (R$)" required type="money" min={0} value={amount} onChange={setAmount} />
-    <Field label="Movimento" value={line.direction} onChange={v => update('direction', v)} options={['Receita', 'Despesa']} />
+    <Field label="Movimento" value={line.direction} onChange={v => setLine(current => ({ ...current, direction: v as ControlLine['direction'], category: v === 'Receita' ? 'Operação' : current.category }))} options={['Receita', 'Despesa']} />
     <Field label="Tipo" value={line.category} onChange={v => update('category', v)} options={[{ value: 'Operação', label: 'Operação / outras' }, { value: 'Fixa', label: 'Despesa fixa' }, { value: 'Variável', label: 'Despesa variável' }, { value: 'Parcela', label: 'Parcela' }, { value: 'Acerto', label: 'Acerto / devolução' }]} />
     <Field label="Área" value={line.costCenter} onChange={v => setLine(current=>({...current,costCenter:v as ControlLine['costCenter'],...allocationFields(allocationChoice(v,{}))}))} options={['Arena', 'Bar', 'Escola', 'Locações']} />
     <BusinessAllocationField origin={line.costCenter} value={line} onChange={value=>setLine(current=>({...current,...value}))} />
