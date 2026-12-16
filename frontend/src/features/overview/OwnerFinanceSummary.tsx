@@ -12,6 +12,7 @@ const monthName = (value: string) => new Intl.DateTimeFormat('pt-BR', { month: '
 const capitalized = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
 
 type Paid = { amount: number; records: number }
+type MonthlyControl = { lines: { direction: 'Receita' | 'Despesa'; amountCents: number }[]; notes: string; updatedAtUtc?: string }
 
 // The month's dues follow the same rule as the students and monthly groups cards below, so the figures agree:
 // in the current month, active agreements not charged yet are still expected.
@@ -64,6 +65,16 @@ export function OwnerFinanceSummary({ report }: { report: OwnerOverview }) {
       return page.summary
     },
   })
+  // The monthly control is filled from bank statements and may cover only part of the month: it is shown as it is, flagged as partial.
+  const control = useQuery({
+    queryKey: ['monthly-control', 'overview', actor, report.month], enabled: finance, retry: false, refetchInterval: 60_000,
+    queryFn: async () => {
+      const result = await apiFetch<{ control: MonthlyControl | null }>(`/api/v1/financial-history/monthly-controls?month=${encodeURIComponent(report.month)}`)
+      const value = result?.control ?? null
+      if (value && (!Array.isArray(value.lines) || value.lines.some(line => !Number.isSafeInteger(line.amountCents)))) throw new Error('Controle mensal incompleto.')
+      return value
+    },
+  })
   if (!canManageStaff(user)) return null
 
   const totals = totalsOf(report)
@@ -73,6 +84,12 @@ export function OwnerFinanceSummary({ report }: { report: OwnerOverview }) {
   const openData = open.isError ? undefined : open.data
   const onlyPartners = Boolean(openData && openData.partnerAmount > 0 && openData.partnerAmount >= openData.outstandingAmount)
   const { bar, otherSchool } = report.finance
+  const controlData = control.isError ? null : control.data
+  const controlIncome = controlData?.lines.filter(line => line.direction === 'Receita').reduce((sum, line) => sum + line.amountCents, 0) ?? 0
+  const controlExpense = controlData?.lines.filter(line => line.direction === 'Despesa').reduce((sum, line) => sum + line.amountCents, 0) ?? 0
+  const controlPartial = Boolean(controlData && (totals.current || /parcial|não inclui|faltam/i.test(controlData.notes)))
+  const overdue = openData ? Math.round(openData.overdueAmount * 100) : 0
+  const partner = openData ? Math.round(openData.partnerAmount * 100) : 0
   // One source per line: it stays readable in the narrow columns of a phone.
   const parts = (dues: number, barValue: number, other: number) =>
     [['Mensalidades', dues], ['Bar', barValue], ['Avulsas', other] as const].filter(([name, value]) => name !== 'Avulsas' || Number(value) > 0)
@@ -95,9 +112,23 @@ export function OwnerFinanceSummary({ report }: { report: OwnerOverview }) {
       <ul className="owner-summary-open">
         <li><Link to="/financeiro/a-receber"><span>Falta receber de mensalidades</span><strong>{money(totals.duesPending)}</strong>
           <small>{totals.duesOverdue > 0 ? `${money(totals.duesOverdue)} vencidos` : 'Nada vencido'}</small></Link></li>
-        {finance && <li><Link to="/financeiro/despesas"><span>{onlyPartners ? 'A devolver aos sócios, hoje' : 'Contas a pagar, hoje'}</span><strong>{openData ? money(Math.round(openData.outstandingAmount * 100)) : waiting(open.isError)}</strong>
-          <small>{!openData || onlyPartners ? 'Todos os vencimentos' : openData.partnerAmount > 0 ? `${money(Math.round(openData.partnerAmount * 100))} a devolver aos sócios` : openData.overdueAmount > 0 ? `${money(Math.round(openData.overdueAmount * 100))} vencidas` : 'Todos os vencimentos'}</small></Link></li>}
+        {finance && <li className={overdue > 0 && !onlyPartners ? 'is-alert' : undefined}><Link to="/financeiro/despesas"><span>{onlyPartners ? 'A devolver aos sócios, hoje' : 'Contas a pagar, hoje'}</span><strong>{openData ? money(Math.round(openData.outstandingAmount * 100)) : waiting(open.isError)}</strong>
+          <small>{!openData || onlyPartners ? 'Todos os vencimentos' : <>
+            {overdue > 0 && <b className="owner-overdue">{money(overdue)} vencidas · ver quais</b>}
+            {partner > 0 && <span>{money(partner)} a devolver aos sócios</span>}
+            {overdue === 0 && partner === 0 && 'Todos os vencimentos'}
+          </>}</small></Link></li>}
       </ul>
+      {finance && controlData && <div className="owner-control" aria-labelledby="owner-control-heading">
+        <h3 id="owner-control-heading">Controle mensal{controlPartial && <span className="owner-badge">Parcial</span>}</h3>
+        <dl className="owner-control-figures">
+          <div><dt>Receitas</dt><dd>{money(controlIncome)}</dd></div>
+          <div><dt>Despesas</dt><dd>{money(controlExpense)}</dd></div>
+          <div className={controlIncome - controlExpense < 0 ? 'is-negative' : undefined}><dt>Resultado</dt><dd>{money(controlIncome - controlExpense)}</dd></div>
+        </dl>
+        <details><summary>Como ler estes valores</summary><p>{controlData.notes}</p>{controlData.updatedAtUtc && <p>Atualizado em {new Date(controlData.updatedAtUtc).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}.</p>}</details>
+        <Link className="owner-detail-link" to={`/financeiro/controle-mensal?month=${report.month}`}>Abrir controle mensal <span aria-hidden="true">→</span></Link>
+      </div>}
     </div>
     <p className="owner-note">Despesas: só o que está registrado no sistema. Investimentos dos sócios ficam fora deste resumo.</p>
   </section>
