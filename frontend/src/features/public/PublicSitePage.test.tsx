@@ -164,3 +164,21 @@ it('sem valor de locação no cadastro, não mostra bloco de preços da quadra',
   await screen.findAllByText('16:45')
   expect(screen.queryByLabelText('Valores da locação da quadra')).not.toBeInTheDocument()
 })
+
+it('com uma quadra só, escreve "Quadra" e não "Quadra 1" na agenda, nas aulas e na mensagem de reserva', async () => {
+  const one = { ...agenda, days: agenda.days.map(day => ({ ...day, courts: day.courts.slice(0, 1) })) }
+  route({ '/public/agenda': () => json(one) }); mount()
+  await screen.findAllByText('16:45')
+  expect(document.body).not.toHaveTextContent('Quadra 1')
+  expect(screen.getAllByRole('heading', { name: 'Quadra', level: 3 }).length).toBeGreaterThan(0)
+  const messages = screen.getAllByRole('link', { name: /Reservar/ }).map(link => decodeURIComponent(link.getAttribute('href')!))
+  expect(messages.some(message => /reservar a Quadra,/.test(message))).toBe(true)
+  expect(messages.some(message => /Quadra 1/.test(message))).toBe(false)
+})
+
+it('com duas quadras ou nome próprio, mantém os nomes como cadastrados', async () => {
+  route(); mount()
+  await screen.findAllByText('16:45')
+  expect(screen.getAllByText('Quadra 1').length).toBeGreaterThan(0)
+  expect(screen.getAllByText('Quadra 2').length).toBeGreaterThan(0)
+})

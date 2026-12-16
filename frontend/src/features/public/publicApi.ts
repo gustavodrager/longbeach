@@ -27,13 +27,23 @@ async function read<T>(path: string, signal?: AbortSignal): Promise<T> {
   try { return await response.json() as T } catch { throw new PublicSiteError('Não foi possível carregar agora.') }
 }
 
+// A arena tem uma quadra só: "Quadra 1" vira "Quadra". Só mexe quando todas as respostas trazem um único nome genérico;
+// com duas quadras, ou nomes próprios (por exemplo "Quadra Central"), os nomes ficam como cadastrados.
+const genericCourt = /^quadra(\s+\d+)?$/i
+const onlyCourt = (names: string[]) => {
+  const unique = new Set(names)
+  return unique.size === 1 && genericCourt.test([...unique][0].trim()) ? 'Quadra' : null
+}
+
 export const getPublicAgenda = (signal?: AbortSignal) => read<PublicAgenda>('agenda?days=7', signal).then(value => {
   if (!Array.isArray(value?.days)) throw new PublicSiteError('Não foi possível carregar agora.')
-  return value
+  const name = onlyCourt(value.days.flatMap(day => Array.isArray(day.courts) ? day.courts.map(court => court.name) : []))
+  return name ? { ...value, days: value.days.map(day => ({ ...day, courts: day.courts.map(court => ({ ...court, name })) })) } : value
 })
 export const getPublicClasses = (signal?: AbortSignal) => read<PublicClasses>('classes', signal).then(value => {
   if (!Array.isArray(value?.classes)) throw new PublicSiteError('Não foi possível carregar agora.')
-  return value
+  const name = onlyCourt(value.classes.map(lesson => lesson.court))
+  return name ? { ...value, classes: value.classes.map(lesson => ({ ...lesson, court: name })) } : value
 })
 export const getPublicMenu = (signal?: AbortSignal) => read<PublicMenu>('bar-menu', signal).then(value => {
   if (!Array.isArray(value?.categories)) throw new PublicSiteError('Não foi possível carregar agora.')
