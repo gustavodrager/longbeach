@@ -34,6 +34,7 @@ require_google_account() {
   readonly GOOGLE_ACCOUNT
 }
 check_account() {
+  require_google_account
   require_tool gcloud
   local credential
   credential="$(gcloud auth list --filter="account=$GOOGLE_ACCOUNT" --format='value(account)')"
