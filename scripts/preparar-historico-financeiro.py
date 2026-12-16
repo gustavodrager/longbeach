@@ -68,6 +68,16 @@ def prepare_statement_summary(source):
     return {'sourceName':source.name+'-consolidado-v1.json','sourceSha256':hashlib.sha256(source.read_bytes()).hexdigest(),'records':records}
 
 
+STATEMENT_HEADER=['CODIGO DA TRANSACAO','DATA','TIPO','DESCRICAO','VALOR','Dia da Semana','Comissão?','Tipo_01','Tipo_02','Tipo_03']
+INCOME_KINDS=('Receita','Rendimento da conta')
+
+
+def statement_sheet(wb):
+    """Extrato classificado pela contabilidade: a aba chama-se Planilha1 ou leva o período (ex.: 2026-11-01_2026-11-30)."""
+    found=[ws for ws in wb.worksheets if [ws.cell(1,c).value for c in range(1,11)]==STATEMENT_HEADER]
+    return found[0] if len(found)==1 else None
+
+
 def prepare(source):
     wb=openpyxl.load_workbook(source,read_only=True,data_only=True)
     records=[]
@@ -97,17 +107,17 @@ def prepare(source):
             if row==1 or not isinstance(values[0],dt.datetime):continue
             add(s.title,row,5,'aulas','valor-escalonavel',f'Aula {values[2]}',values[5] or 'Não informado',values[0].date(),values[4],grain='day',
                 notes=json.dumps({'quantidadeAlunos':values[3],'dia':values[1]},ensure_ascii=False))
-    elif 'Planilha1' in wb.sheetnames and [wb['Planilha1'].cell(1,c).value for c in range(1,11)] == ['CODIGO DA TRANSACAO','DATA','TIPO','DESCRICAO','VALOR','Dia da Semana','Comissão?','Tipo_01','Tipo_02','Tipo_03']:
-        seen=set()
-        for row,values in enumerate(wb['Planilha1'].values,1):
+    elif statement_sheet(wb) is not None:
+        detail=statement_sheet(wb);seen=set()
+        for row,values in enumerate(detail.values,1):
             if row==1 or not any(v is not None for v in values):continue
             code,date,kind,description,value=values[:5]
-            if not code or code in seen or not isinstance(date,dt.datetime) or value is None or values[7] not in ('Receita','Despesa'):
+            if not code or code in seen or not isinstance(date,dt.datetime) or value is None or values[7] not in ('Receita','Despesa','Rendimento da conta'):
                 raise ValueError('Movimento bancário sem identidade, data, valor, classificação ou com duplicidade.')
             amount=cents(value)
-            if amount==0 or (amount>0)!=(values[7]=='Receita'):raise ValueError('Sinal e classificação bancária divergentes.')
+            if amount==0 or (amount>0)!=(values[7] in INCOME_KINDS):raise ValueError('Sinal e classificação bancária divergentes.')
             seen.add(code)
-            add('Planilha1',row,5,'pagbank-conta','entradas-extrato' if amount>0 else 'saidas-extrato',description,'Informado no extrato',date.date(),value,grain='day',notes=json.dumps({'transactionCode':code,'tipo':kind,'categoria':values[8],'classificacao':values[9],'comissao':values[6]},ensure_ascii=False))
+            add(detail.title,row,5,'pagbank-conta','entradas-extrato' if amount>0 else 'saidas-extrato',description,'Informado no extrato',date.date(),value,grain='day',notes=json.dumps({'transactionCode':code,'tipo':kind,'categoria':values[8],'classificacao':values[9],'comissao':values[6]},ensure_ascii=False))
         # Pivot subtotals are intentionally excluded: they can include off-account expenses.
         # Such values require explicit reconciliation and an independently reviewed staging batch.
     elif '202608' in wb.sheetnames:
