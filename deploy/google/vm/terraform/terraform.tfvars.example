@@ -1,0 +1,3 @@
+# Copie para terraform.tfvars (ignorado pelo Git) ou exporte TF_VAR_operator_email.
+# Informe o e-mail Google em minúsculas da administradora Parsero já autorizada. O valor abaixo é fictício.
+operator_email = "operator@example.com"

@@ -1,6 +1,6 @@
 # Validação da auditoria Bar V1 — 03/10/2026
 
-Código real em /Users/gustavo-drager/longbeach/longbeach-os, HEAD b5289db mais alterações locais prévias. Nenhum código de aplicação alterado por esta revisão.
+Código real em `~/longbeach/longbeach-os`, HEAD b5289db mais alterações locais prévias. Nenhum código de aplicação alterado por esta revisão.
 
 | Verificação | Resultado observado |
 |---|---|

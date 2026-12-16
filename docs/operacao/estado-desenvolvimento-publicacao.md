@@ -5,7 +5,7 @@ Estado conferido em 10/12/2026 (Brasília). O estado Git e a implantação são 
 ## Fonte de trabalho
 
 - Repositório: https://github.com/gustavodrager/longbeach
-- Checkout principal: `/Users/gustavo-drager/Works/LongBeach/longbeach-os`.
+- Checkout principal: `~/Works/LongBeach/longbeach-os`.
 - Branch de integração: `main`. Criar branches de trabalho neste checkout.
 - Frontend: `frontend/`. Backend, solução e SDK: `backend/`.
 - `arquivo/` guarda bundles, patches e inventários históricos; não é destino de atualizações. O alias `work/` foi apagado em 03/12/2026 ([registro](consolidacao-2026-10-26.md#atualização--03122026)).

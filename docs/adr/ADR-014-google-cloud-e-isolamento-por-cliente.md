@@ -4,7 +4,7 @@ Data: 22/10/2026. Decisão de destino autorizada; implantação ainda em prepara
 
 ## Decisão
 
-Administrar a infraestrutura pelo Google Cloud da conta `parserotech@gmail.com`, com faturamento brasileiro em reais no CPF de Gustavo. Migrar primeiro o LongBeach para São Paulo (`southamerica-east1`), preservando o Railway até validação e janela de retorno. Cadastro, identidade, dados de cobrança e aceite dos termos dependem do responsável na interface oficial do Google.
+Administrar a infraestrutura pelo Google Cloud da conta administradora da Parsero, com faturamento brasileiro em reais no CPF do proprietário. Migrar primeiro o LongBeach para São Paulo (`southamerica-east1`), preservando o Railway até validação e janela de retorno. Cadastro, identidade, dados de cobrança e aceite dos termos dependem do responsável na interface oficial do Google.
 
 Produção e staging usam projetos, bancos, secrets, contas de serviço e estados Terraform separados. A conta administrativa não é credencial da aplicação. Cada aplicação e ambiente conservam autenticação, repositório, migrations, imagens, deploy, logs e permissões próprios.
 

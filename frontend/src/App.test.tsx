@@ -152,8 +152,8 @@ describe('autenticação e shell', () => {
           csrfToken: 'csrf-login-de-teste',
           user: {
             id: 'user-1',
-            name: 'Gustavo Drager',
-            email: 'gustavo@example.com',
+            name: 'Pessoa de Teste',
+            email: 'pessoa@example.com',
             roles: ['Manager'],
             permissions: ['arena.manage'],
           },
@@ -167,7 +167,7 @@ describe('autenticação e shell', () => {
     await user.click(await screen.findByRole('button', { name: 'Entrar com Google' }))
 
     expect(await screen.findByRole('heading', { name: 'Visão geral' })).toBeInTheDocument()
-    expect(screen.getByText(/Gustavo Drager · Gestor/)).toBeInTheDocument()
+    expect(screen.getByText(/Pessoa de Teste · Gestor/)).toBeInTheDocument()
     await waitFor(() => expect(authFetch).toHaveBeenCalledTimes(2))
 
     const loginRequest = authFetch.mock.calls[1]
@@ -184,8 +184,8 @@ describe('autenticação e shell', () => {
     document.cookie = 'lb_csrf=csrf-anterior; Path=/'
     const authenticatedUser = {
       id: 'user-1',
-      name: 'Gustavo Drager',
-      email: 'gustavo@example.com',
+      name: 'Pessoa de Teste',
+      email: 'pessoa@example.com',
       roles: ['Manager'],
       permissions: ['arena.manage'],
     }
@@ -215,8 +215,8 @@ describe('autenticação e shell', () => {
   it('altera a senha pela área da conta e exige uma nova entrada', async () => {
     const authenticatedUser = {
       id: '11111111-1111-1111-1111-111111111111',
-      name: 'Gustavo Drager',
-      email: 'gustavo@example.com',
+      name: 'Pessoa de Teste',
+      email: 'pessoa@example.com',
       roles: ['Manager'],
       permissions: ['arena.manage'],
     }
@@ -231,7 +231,7 @@ describe('autenticação e shell', () => {
       )
       .mockResolvedValueOnce(jsonResponse(authenticatedUser))
       .mockResolvedValueOnce(
-        jsonResponse({ username: 'gustavo.teste', googleLinked: false, localPasswordEnabled: true }),
+        jsonResponse({ username: 'pessoa.teste', googleLinked: false, localPasswordEnabled: true }),
       )
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
@@ -265,7 +265,7 @@ describe('autenticação e shell', () => {
     expect(JSON.parse(changeRequest[1]?.body as string)).toEqual({
       currentPassword: 'AtualSenha2026!',
       newPassword: 'NovaSenha2026!',
-      username: 'gustavo.teste',
+      username: 'pessoa.teste',
       action: 'password',
     })
     expect(getCsrfToken()).toBeNull()

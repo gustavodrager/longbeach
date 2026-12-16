@@ -1,6 +1,7 @@
 mock_provider "google" {}
 
 variables {
+  operator_email        = "operator@example.com"
   boot_image            = "projects/debian-cloud/global/images/debian-13-trixie-v20261023"
   postgres_backup_image = "southamerica-east1-docker.pkg.dev/parsero-prod-20261022/longbeach/postgres-backup@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
   caddy_image           = "docker.io/library/caddy@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
@@ -68,6 +69,12 @@ run "private_candidate_preserves_data_and_current_production" {
       local.manifest.postgres_admin_secret.version == "1" &&
     !contains([for ref in values(var.secret_refs) : ref.secret_id], "longbeach-db-migration-connection"))
     error_message = "VM PostgreSQL administration needs a separate new password reference, never the Cloud SQL migrator/admin identity."
+  }
+  assert {
+    condition = (google_iap_tunnel_instance_iam_member.operator.member == "user:operator@example.com" &&
+      google_compute_instance_iam_member.operator_os_login.member == "user:operator@example.com" &&
+    google_service_account_iam_member.operator_vm_identity.member == "user:operator@example.com")
+    error_message = "Operator IAM members must come from var.operator_email, with the same three scoped bindings."
   }
 }
 
@@ -166,4 +173,16 @@ run "reject_admin_secret_access" {
     }
   }
   expect_failures = [var.secret_refs]
+}
+
+run "reject_operator_email_with_invalid_format" {
+  command = plan
+  variables { operator_email = "not-an-email" }
+  expect_failures = [var.operator_email]
+}
+
+run "reject_operator_email_with_uppercase" {
+  command = plan
+  variables { operator_email = "Operator@example.com" }
+  expect_failures = [var.operator_email]
 }

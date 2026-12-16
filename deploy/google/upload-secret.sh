@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Secret bytes are read from a private file, never an argument or shell variable.
 source "$(cd "$(dirname "$0")" && pwd)/common.sh"
+require_google_account
 [[ $# -ge 2 ]] || fail 'Uso: upload-secret.sh SECRET_ID ARQUIVO_PRIVADO [--apply]'
 secret_id="$1"
 secret_file="$2"

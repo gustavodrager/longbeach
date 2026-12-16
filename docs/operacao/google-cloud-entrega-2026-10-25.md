@@ -8,7 +8,7 @@
 | --- | --- |
 | Site do LongBeach | <https://longbeach.quebranunca.com.br> |
 | API do LongBeach | <https://api.longbeach.quebranunca.com.br> |
-| Administração Google | Conta `parserotech@gmail.com`; autenticação e segundo fator diretamente no Google |
+| Administração Google | Conta administradora da Parsero; autenticação e segundo fator diretamente no Google |
 | Produção | [Parsero Producao — `parsero-prod-20261022`](https://console.cloud.google.com/home/dashboard?project=parsero-prod-20261022) |
 | Homologação | [Parsero Homologacao — `parsero-staging-20261022`](https://console.cloud.google.com/home/dashboard?project=parsero-staging-20261022) |
 | API | Cloud Run, serviço `longbeach-api`, região `southamerica-east1` |
@@ -34,7 +34,7 @@ Para usar o sistema, abrir o endereço habitual do LongBeach e entrar com a cont
 - Após autorização para dois salvamentos no Registro.br, o DNS da API foi transferido para o Google e conferido nos dois servidores autoritativos, no Google DNS e no acesso padrão deste Mac. A zona final mantém 25 registros e preserva os outros 24. O acesso padrão por HTTPS à prontidão da API retornou HTTP 200 no Google.
 - As rotinas foram ativadas no Google às **02h11**, mantendo a origem congelada e parada. O plano alterou somente `BackgroundJobs__Enabled=false` para `true`; a revisão **`longbeach-api-00003-gnv`** ficou `Ready`, recebendo 100% do tráfego, com a mesma imagem aprovada. Migrations, seeds e bootstrap de proprietários no startup continuam desligados.
 - A prévia Terraform final, com as variáveis privadas exatas que refletem a promoção pública e os workers ativos, concluiu às **02h13** com **zero mudanças e zero drift**. A conferência não aplicou alterações nem modificou as variáveis.
-- No Chrome normal, perfil Gustavo, o login Google retornou HTTP 200, três renovações de sessão retornaram HTTP 200 e a saída retornou HTTP 204 na revisão `longbeach-api-00003-gnv`. A interface de proprietário carregou a agenda com aulas e mensalistas reais de 19 a 25/10, caixa fechado sem erro, recebimentos e equipe. Não foram feitos lançamentos fictícios de negócio.
+- No Chrome normal, perfil do proprietário, o login Google retornou HTTP 200, três renovações de sessão retornaram HTTP 200 e a saída retornou HTTP 204 na revisão `longbeach-api-00003-gnv`. A interface de proprietário carregou a agenda com aulas e mensalistas reais de 19 a 25/10, caixa fechado sem erro, recebimentos e equipe. Não foram feitos lançamentos fictícios de negócio.
 - Um refresh inicial HTTP 400 foi preservado nas evidências, junto dos três refreshes posteriores HTTP 200. Não foi determinada a causa daquele primeiro erro; os sucessos posteriores não apagam esse registro.
 - Os logs das rotinas registraram HTTP 200 em consultas GET de quatro feeds EDI reais. Isso comprova as consultas externas observadas, não a gravação ou conciliação posterior no banco.
 

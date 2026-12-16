@@ -7,6 +7,15 @@ variable "project_id" {
   }
 }
 
+variable "operator_email" {
+  description = "E-mail Google da administradora Parsero já autorizada (apenas o endereço, sem o prefixo user:). Sem valor padrão: informe por TF_VAR_operator_email ou por um terraform.tfvars fora do Git."
+  type        = string
+  validation {
+    condition     = can(regex("^[^@:[:space:]]+@[^@:[:space:]]+[.][^@:[:space:]]+$", var.operator_email)) && var.operator_email == lower(var.operator_email)
+    error_message = "Informe um e-mail em minúsculas, como o Google o normaliza no IAM."
+  }
+}
+
 variable "boot_image" {
   description = "Reviewed immutable Debian 13 amd64 image name/self-link, not an image family. Resolve it read-only before planning."
   type        = string

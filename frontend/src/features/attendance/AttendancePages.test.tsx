@@ -900,7 +900,7 @@ it.each([
  ['/atendimento/receber/tab-a','Receber · Comanda 01 - Grupo da tarde'],
  ['/atendimento/vender?comanda=tab-a','Vender · Comanda 01 - Grupo da tarde'],
 ] as const)('mantém o nome salvo na comanda no título do destino certo: %s',async(path,title)=>{
- server({tab:{...makeTab(),number:1,name:'Grupo da tarde',customer:{id:'customer-gustavo',name:'  Cliente   Exemplo ',incomplete:false},responsible:{id:'other-payer',name:'Responsável diferente'}},pixEnabled:false});
+ server({tab:{...makeTab(),number:1,name:'Grupo da tarde',customer:{id:'customer-exemplo',name:'  Cliente   Exemplo ',incomplete:false},responsible:{id:'other-payer',name:'Responsável diferente'}},pixEnabled:false});
  mount(path);expect(await screen.findByRole('heading',{level:1,name:title})).toBeInTheDocument();
  expect(screen.queryByRole('heading',{name:/Comanda.*Responsável diferente/})).not.toBeInTheDocument();
 });
