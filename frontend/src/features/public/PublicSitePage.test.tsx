@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { AuthContext, type AuthContextValue } from '../auth/authContext'
 import type { AuthUser, UserRole } from '../auth/types'
 import { PublicSitePage } from './PublicSitePage'
+import { siteContact } from './siteContent'
 
 const clients: QueryClient[] = []
 const routers: ReturnType<typeof createMemoryRouter>[] = []
@@ -86,11 +87,27 @@ it('uma seção que falha não derruba as outras e pode ser tentada de novo', as
   expect(await screen.findByText('R$ 9,00')).toBeInTheDocument()
 })
 
-it('sem contato cadastrado não oferece link de reserva, só orienta falar com a equipe', async () => {
+it('com WhatsApp cadastrado oferece reservar a quadra e pedir aula experimental pelo WhatsApp', async () => {
   route(); mount()
   await screen.findAllByText('16:45')
-  expect(screen.queryByRole('link', { name: /Reservar/ })).not.toBeInTheDocument()
-  expect(screen.getAllByText(/fale com a equipe/i).length).toBeGreaterThan(0)
+  const reserve = screen.getAllByRole('link', { name: /Reservar/ })
+  expect(reserve.length).toBeGreaterThan(0)
+  for (const link of reserve) expect(link.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/5513997530085\?text=/)
+  expect(await screen.findByRole('link', { name: /Pedir uma aula experimental/ })).toHaveAttribute('href', expect.stringMatching(/^https:\/\/wa\.me\/5513997530085\?text=/))
+  expect(screen.queryByText(/Para reservar um horário livre/i)).not.toBeInTheDocument()
+})
+
+it('sem WhatsApp cadastrado não oferece link de reserva, só orienta falar com a equipe', async () => {
+  const original = siteContact.whatsapp
+  siteContact.whatsapp = ''
+  try {
+    route(); mount()
+    await screen.findAllByText('16:45')
+    expect(screen.queryByRole('link', { name: /Reservar/ })).not.toBeInTheDocument()
+    expect(screen.getAllByText(/fale com a equipe/i).length).toBeGreaterThan(0)
+  } finally {
+    siteContact.whatsapp = original
+  }
 })
 
 it('mostra endereço com link do mapa e Instagram no rodapé', async () => {

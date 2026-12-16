@@ -1,10 +1,10 @@
 /**
- * Dados de contato do site público, informados pelo dono em 16/12/2026; nada aqui é inventado. O WhatsApp segue vazio por decisão dele.
+ * Dados de contato do site público, informados pelo dono em 16/12/2026; nada aqui é inventado. O WhatsApp foi informado em 16/12/2026.
  * Campo vazio some da página: sem WhatsApp não há botão "Reservar", sem endereço não há bloco de endereço.
  */
 export const siteContact = {
   /** Somente dígitos com país e DDD, por exemplo 5511999999999. */
-  whatsapp: '',
+  whatsapp: '5513997530085',
   /** Usuário do Instagram, sem o @. */
   instagram: 'longbeach_arena',
   /** Endereço como deve aparecer na página. */
