@@ -140,6 +140,31 @@ public sealed class PublicSiteProjectionTests
     }
 
     [Fact]
+    public void A_meeting_moved_or_deleted_after_the_month_was_generated_frees_its_original_slot()
+    {
+        var group = Guid.NewGuid();
+        var records = Records(("rentalGroups", [new { id = group, name = "G", status = "Ativo", courtId = Court, weekDay = 4, startTime = "21:00", endTime = "22:00", startDate = "2026-01-01" }]),
+            ("rentalMonths", [new { id = Guid.NewGuid(), rentalGroupId = group, month = "2026-12" }]),
+            // o encontro de quinta, 17/12, foi movido para quarta, 16/12, no mesmo horário
+            ("reservations", [new { id = Guid.NewGuid(), courtId = Court, date = "2026-12-16", startTime = "21:00", endTime = "22:00", status = "Confirmada", rentalGroupId = group }]));
+        var days = PublicSiteProjection.Agenda(Now, 2, records).Days;
+        Assert.DoesNotContain(Assert.Single(days[1].Courts).Segments, s => s.State == "reserved");
+        Assert.Contains(Assert.Single(days[0].Courts).Segments, s => s is { Start: "21:00", End: "22:00", State: "reserved" });
+    }
+
+    [Fact]
+    public void A_generated_month_does_not_free_the_next_month_that_is_still_pending()
+    {
+        var group = Guid.NewGuid();
+        var lastDay = DateTimeOffset.Parse("2026-12-30T10:00:00-03:00");   // quarta; o grupo joga às sextas
+        var records = Records(("rentalGroups", [new { id = group, name = "G", status = "Ativo", courtId = Court, weekDay = 5, startTime = "21:00", endTime = "22:00", startDate = "2026-01-01" }]),
+            ("rentalMonths", [new { id = Guid.NewGuid(), rentalGroupId = group, month = "2026-12" }]));
+        var days = PublicSiteProjection.Agenda(lastDay, 3, records).Days;   // 30/12, 31/12 e 01/01 (sexta, mês ainda não gerado)
+        Assert.Equal("2027-01-01", days[2].Date);
+        Assert.Contains(Assert.Single(days[2].Courts).Segments, s => s is { Start: "21:00", End: "22:00", State: "reserved" });
+    }
+
+    [Fact]
     public void Court_rental_prices_come_from_the_court_registry_and_nothing_else_of_it()
     {
         var response = PublicSiteProjection.Agenda(Now, 1, Records());
