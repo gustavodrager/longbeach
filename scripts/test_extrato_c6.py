@@ -21,6 +21,13 @@ class C6ConverterTests(unittest.TestCase):
         out = c6.convert(HEAD + '\n'.join([A, A]))
         self.assertEqual(len({r[3] for r in out}), 2)
         self.assertEqual(out[0][3], c6.convert(HEAD + A)[0][3])
+    def test_row_order_does_not_change_the_ids(self):
+        oldest_first = c6.convert(HEAD + '\n'.join([A, B, A, C]))
+        newest_first = c6.convert(HEAD + '\n'.join([C, A, B, A]))
+        self.assertEqual(sorted(r[3] for r in oldest_first), sorted(r[3] for r in newest_first))
+    def test_id_formula_is_frozen_for_already_imported_months(self):
+        expected = 'C6-' + c6.hashlib.sha256(('|'.join(A.split(',')[:6]) + '|1').encode()).hexdigest()[:24]
+        self.assertEqual(c6.convert(HEAD + A)[0][3], expected)
     def test_rejects_unknown_header_empty_and_inconsistent_rows(self):
         for text in ['Data,Valor\n1,2', HEAD, HEAD + '01/11/2026,01/11/2026,X,Y,10.00,5.00,1.00', HEAD + '01/11/2026,01/11/2026,X,Y,0.00,0.00,1.00']:
             with self.assertRaises(ValueError): c6.convert(text)

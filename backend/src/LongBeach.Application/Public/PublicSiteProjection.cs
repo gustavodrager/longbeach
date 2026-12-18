@@ -45,12 +45,16 @@ public static class PublicSiteProjection
     /// Os encontros de mensalistas só viram reservas quando a gestão gera o mês. Até lá o horário fixo
     /// do grupo ativo precisa aparecer como reservado; senão o site ofereceria como livre um horário que já tem dono.
     /// Encontro já existente (mesmo cancelado) não é duplicado: cancelar libera o horário.
+    /// Depois que a gestão gera o mês, as reservas geradas são a fonte: um encontro movido para outro dia
+    /// ou excluído libera o horário original, em vez de voltar a aparecer como reservado.
     /// </summary>
     internal static IReadOnlyDictionary<string, JsonElement[]> WithPendingRentalGroups(IReadOnlyDictionary<string, JsonElement[]> records, DateOnly from, int days)
     {
         if (!records.TryGetValue("rentalGroups", out var groups) || groups.Length == 0) return records;
         var existing = (records.TryGetValue("reservations", out var reservations) ? reservations : [])
             .Select(r => (Group: OperationalValidation.Text(r, "rentalGroupId"), Date: OperationalValidation.Text(r, "date"))).Where(r => r.Group.Length > 0).ToHashSet();
+        var generated = (records.TryGetValue("rentalMonths", out var months) ? months : [])
+            .Select(m => (Group: OperationalValidation.Text(m, "rentalGroupId"), Month: OperationalValidation.Text(m, "month"))).Where(m => m.Group.Length > 0).ToHashSet();
         var added = new List<JsonElement>();
         foreach (var group in groups)
         {
@@ -61,7 +65,7 @@ public static class PublicSiteProjection
             for (var offset = 0; offset < days; offset++)
             {
                 var date = from.AddDays(offset);
-                if ((int)date.DayOfWeek != weekday || date < begins || date > ends || existing.Contains((id, date.ToString("yyyy-MM-dd")))) continue;
+                if ((int)date.DayOfWeek != weekday || date < begins || date > ends || existing.Contains((id, date.ToString("yyyy-MM-dd"))) || generated.Contains((id, date.ToString("yyyy-MM")))) continue;
                 added.Add(JsonSerializer.SerializeToElement(new
                 {
                     id = Guid.NewGuid(), courtId = OperationalValidation.Text(group, "courtId"), date = date.ToString("yyyy-MM-dd"),

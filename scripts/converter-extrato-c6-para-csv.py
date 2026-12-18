@@ -4,6 +4,10 @@
 Saída: Data;Descrição;Valor;ID;Saldo. O C6 não traz ID de transação. O ID é um hash de data de lançamento, data contábil,
 título, descrição, entrada, saída e da ordem entre linhas idênticas. Não depende do saldo nem do período do arquivo, então
 exportações cumulativas (dia 25, dia 28, mês inteiro) produzem os mesmos IDs e não duplicam ao importar.
+A ordem das linhas no arquivo não muda o conjunto de IDs: linhas idênticas recebem 1, 2, 3… e são iguais entre si.
+Não mude a fórmula do ID: novembro e dezembro de 2026 já foram importados com ela, e um ID novo duplicaria esses
+movimentos numa reimportação. Se o C6 passar a reescrever a data contábil ou o título de um movimento já exportado,
+a prévia do painel mostra os novos como "novos"; confira antes de confirmar.
 O saldo (Saldo do Dia) vai só na última linha: uma posição por arquivo.
 
 No painel, escolha o banco C6 e use sempre a mesma identificação de conta (campo "Número da conta no CSV"):

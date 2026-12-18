@@ -19,7 +19,7 @@ public sealed class PublicSiteService(LongBeachDbContext db, TimeProvider clock)
         var count = Math.Clamp(days, 1, PublicSiteProjection.MaximumAgendaDays);
         var today = ArenaClock.Today(now);
         var records = await CourtScheduleRecords.Load(db, today, today.AddDays(count - 1), ct);
-        var groups = await db.OperationalRecords.AsNoTracking().Where(row => row.Kind == "rentalGroups").ToListAsync(ct);
+        var groups = await db.OperationalRecords.AsNoTracking().Where(row => row.Kind == "rentalGroups" || row.Kind == "rentalMonths").ToListAsync(ct);
         return PublicSiteProjection.Agenda(now, count, Group(records.Concat(groups)));
     }
 
