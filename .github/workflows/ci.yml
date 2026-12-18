@@ -1,10 +1,19 @@
 name: CI
 
+# Mudanças só de documentação não rodam o CI de pull_request/push. O gate do release
+# (release-images.yml) chama este workflow por workflow_call, que ignora paths-ignore e
+# roda tudo; se não achar um CI de push aprovado para o commit, ele executa esse gate.
 on:
   pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
   push:
     branches:
       - main
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
   workflow_call:
 
 permissions:
@@ -62,15 +71,24 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           global-json-file: backend/global.json
+          # Não há packages.lock.json; a chave do cache vem dos projetos e das propriedades de build.
+          cache: true
+          cache-dependency-path: |
+            backend/**/*.csproj
+            backend/Directory.Build.props
+            tools/**/*.csproj
 
       - name: Restore
         working-directory: backend
         run: dotnet restore LongBeach.sln
 
+      # Passos abaixo não dependem da parte: rodam só na parte 1.
       - name: Install spreadsheet reader
+        if: ${{ matrix.shard == 1 }}
         run: python3 -m pip install -r scripts/requirements.txt
 
       - name: Validate import converters
+        if: ${{ matrix.shard == 1 }}
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
 
       - name: Build
@@ -78,6 +96,7 @@ jobs:
         run: dotnet build LongBeach.sln --configuration Release --no-restore
 
       - name: Build local tools without running them
+        if: ${{ matrix.shard == 1 }}
         working-directory: backend
         run: |
           for project in ../tools/*/*.csproj; do
